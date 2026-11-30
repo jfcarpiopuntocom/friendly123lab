@@ -1,0 +1,11 @@
+{
+  "ancestry": "d303b687f783d66cc432650239a31360de8ff41c",
+  "nonMergeCommits": 3265,
+  "keywordCandidates": 1014,
+  "candidatesWithTouchedTests": 373,
+  "candidatesWithoutTouchedTests": 641,
+  "distinctTouchedTestPaths": 466,
+  "limitations": [
+    "Commit subjects can omit bugs; matches can be false positives; multiple commits can fix one bug; a touched test is not proof of regression or property coverage; merged branches not reachable from pinned ancestry are excluded; no source content or author metadata copied."
+  ]
+}
