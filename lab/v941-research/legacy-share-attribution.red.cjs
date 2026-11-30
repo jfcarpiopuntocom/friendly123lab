@@ -56,3 +56,13 @@ test('equal position-only amounts do not create a monetary attribution conflict'
  const w={...v,reparto:v.reparto.slice().reverse()};
  assert.equal(R.project({sales:[v,w],group:'comisionista'}).totals.associateConflicts,0);
 });
+
+test('whitespace-only legacy names use actual fallback identity and cannot conceal conflicting attribution',()=>{
+ const v={...a,reparto:[{nombre:' ',monto:7},{nombre:' ',monto:3}]},w={...v,reparto:v.reparto.slice().reverse()};
+ for(const sales of [[v,w],[w,v]])for(const lang of ['en','es']){
+ const r=R.project({sales,lang,group:'comisionista',associateDetails:true});
+ assert.equal(r.totals.associateConflicts,1);
+ assert.equal(r.totals.commission,10);
+ assert.equal(r.groups[0].id,'__f123_comisionista_por_verificar__');
+ }
+});
