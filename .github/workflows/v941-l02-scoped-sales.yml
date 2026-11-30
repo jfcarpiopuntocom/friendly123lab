@@ -19,8 +19,8 @@ jobs:
           git init "$RUNNER_TEMP/f123"
           cd "$RUNNER_TEMP/f123"
           git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
-          git fetch --depth=1 origin 31d32eaf1274e2b7b297387e8aa4a5b18597fc39 d2908b349613ca9d05e99ba3c0da9bdf93346a93 11c7647a06536d032189c78a37ee0ec946b3a41e f61f4a24719ace85bf09e1044c7351966a85ee5c 7f24a556b81878b08763e886982796093460e908 9d8288e2fae9bb7431fcef370dfddee4981cc391 a13081799ff4377b94cc9947d12fd901781034ca
-          git checkout -b lab/live-v941-l02-scoped-sales-1130 d2908b349613ca9d05e99ba3c0da9bdf93346a93
+          git fetch --depth=1 origin 31d32eaf1274e2b7b297387e8aa4a5b18597fc39 a68a19f9266c89ac394e1d1e07a722b7280040ab 11c7647a06536d032189c78a37ee0ec946b3a41e f61f4a24719ace85bf09e1044c7351966a85ee5c 7f24a556b81878b08763e886982796093460e908 9d8288e2fae9bb7431fcef370dfddee4981cc391 a13081799ff4377b94cc9947d12fd901781034ca
+          git checkout -b lab/live-v941-l02-scoped-sales-1130 a68a19f9266c89ac394e1d1e07a722b7280040ab
           git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git d303b687f783d66cc432650239a31360de8ff41c
           npm ci --ignore-scripts --no-audit --no-fund
           node scripts/build-min-scripts.cjs --check
