@@ -357,7 +357,7 @@
     out.paymentConflicts = paymentEvidence.conflicts.filter(c=>c.records.some(p=>(p.items || []).some(it=>saleIds.has(str(it.sourceId)))));
     out.needsReview = out.paymentConflicts.length>0;
     (inp.payouts || []).concat((inp.payoutConflicts || []).flatMap(c=>c.records || [])).forEach(p=>{
-      if(p && p.status==='paid') (p.items || []).forEach(it=>{if(it.kind==='sale')facts.add(pair(it.sourceId,it.payeeId));});
+      if(p && p.status==='paid') (p.items || []).forEach(it=>{if(it.kind==='sale' && saleIds.has(str(it.sourceId)))facts.add(pair(it.sourceId,it.payeeId));});
     });
     PL.verifiedEvidence(paymentEvidence).forEach((p) => {
       if (!p || p.status !== "paid") return;
