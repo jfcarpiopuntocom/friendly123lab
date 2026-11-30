@@ -1,0 +1,36 @@
+name: Lab L02 expense scope index
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l02-expense-index.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin dc32cd8d9e435fad1d7272c7797b6ec63481cc45 fd850eafdf4c834e085f7bc00209ad467669951e
+          git checkout --detach fd850eafdf4c834e085f7bc00209ad467669951e
+          node --test --test-reporter=tap lab/v941-research/l02-expense-index.property.test.cjs
+          node --expose-gc - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict');
+          const RM=require('./docs/core/business-read-model.js'),load=s=>new Function('module','globalThis','require',s+';return module.exports')({exports:{}},{},()=>RM);
+          const a=load(cp.execFileSync('git',['show','dc32cd8d9e435fad1d7272c7797b6ec63481cc45:docs/core/finance-report.js'],{encoding:'utf8'})),b=load(fs.readFileSync('docs/core/finance-report.js','utf8'));
+          for(const groups of [10,100,500]){
+            const sales=Array.from({length:10000},(_,i)=>({id:'s'+i,fecha:'2026-11-01',cantidad:1,precioUnit:35,costoUnit:10,noCommission:true,ubicacionId:'r'+i%groups}));
+            const expenses=Array.from({length:10000},(_,i)=>({id:'g'+i,fecha:'2026-11-01',monto:1,ubicacionId:i%100===0?'todas':'r'+i%groups}));
+            const input={sales,expenses,period:{from:'2026-11-01',to:'2026-11-30'}};
+            assert.deepEqual(a.build(input,false),b.build(input,false));assert.equal(b.build(input,false)[0].result.expensesCents,1000000);
+            const x=[],y=[];function time(f){global.gc();const t=performance.now();f.build(input,false);return performance.now()-t}
+            for(let i=0;i<5;i++){if(i%2){y.push(time(b));x.push(time(a))}else{x.push(time(a));y.push(time(b))}}
+            const med=v=>v.slice().sort((a,b)=>a-b)[2];console.log('EXPENSE_BENCH',JSON.stringify({groups,before:med(x),after:med(y),x,y}));
+          }
+          NODE
+          git diff --exit-code
