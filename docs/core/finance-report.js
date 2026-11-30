@@ -26,6 +26,26 @@
     }
     return buckets;
   }
+  // General expenses belong to every scope. Preserve all copies of a receipt
+  // touching a scope, with a bounded fallback for cross-scope conflicts.
+  function expensesByScope(expenses, events, keys) {
+    const buckets=new Map(keys.map(key=>[key,[]])), general=[];
+    const scopeKey=g=>events?(g.eventoId||g.eventOccurrenceId||g.ocurrenciaId?'id:'+String(g.eventoId||g.eventOccurrenceId||g.ocurrenciaId):g.eventKey)||null:
+      !g.ubicacionId||g.ubicacionId==='todas'?null:String(g.ubicacionId);
+    let extra=0;
+    const {groups,anonymous}=RM.indexReceipts(expenses);
+    const put=records=>{
+      const touched=new Set(records.map(scopeKey));
+      if(touched.has(null)){for(const v of records)general.push(v);return true;}
+      extra+=Math.max(0,touched.size-1)*records.length;
+      if(extra>expenses.length)return false;
+      for(const key of touched){const bucket=buckets.get(key);if(bucket)for(const v of records)bucket.push(v);}
+      return true;
+    };
+    for(const v of anonymous)if(!put([v]))return null;
+    for(const g of groups.values())if(!put(g.repeats||[g.first]))return null;
+    return {buckets,general};
+  }
   function build(input, events) {
     const groups = new Map();
     for (const sale of input.sales || []) {
@@ -50,9 +70,10 @@
     const byScope=groups.size>1&&Array.isArray(input.sales)&&
       (input.adjustments==null||Array.isArray(input.adjustments)&&(!input.adjustments.length||!input.sales.some(v=>v&&v.id!=null&&String(v.id)==='')))
       ?salesByScope(input.sales,events,input.zone):null;
+    const expenseIndex=groups.size>1&&Array.isArray(input.expenses)?expensesByScope(input.expenses,events,[...groups.values()].map(g=>events?g.scope.eventKey:String(g.scope.locationId))):null;
     for (const group of groups.values()) {
       const key=events?group.scope.eventKey:String(group.scope.locationId);
-      const result = RM.businessResult({ ...input, ...(byScope?{sales:byScope.get(key)||[]}:{}), scope: group.scope });
+      const result = RM.businessResult({ ...input, ...(byScope?{sales:byScope.get(key)||[]}:{}), ...(expenseIndex?{expenses:expenseIndex.general.concat(expenseIndex.buckets.get(key)||[])}:{}), scope: group.scope });
       // Corrections can belong to a later period than the original sale. Conflicts
       // must remain visible as pending rows even when their IDs are quarantined.
       const pending = result.warnings.some(warning => ['conflicting-sale', 'conflicting-expense', 'conflicting-adjustment', 'unreconciled-commission-adjustment'].includes(warning));
