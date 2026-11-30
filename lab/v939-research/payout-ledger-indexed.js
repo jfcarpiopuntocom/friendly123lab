@@ -59,10 +59,17 @@
   // verified projection until the owner resolves it. No receipt is edited.
   function mergePaymentEvidence(records, priorConflicts) {
     const all = (records || []).concat((priorConflicts || []).flatMap(c=>c.records || []));
+    // Distinct string IDs and opIds cannot share canonical JSON or a component.
+    // This is the common case; no serialization or per-receipt graph is needed.
+    const valid=all.filter(p=>p && p.id && p.opId),ids=new Set(),ops=new Set();
+    if(valid.every(p=>{
+      if(typeof p.id!=='string'||typeof p.opId!=='string'||!Object.prototype.hasOwnProperty.call(p,'id')||!Object.prototype.hasOwnProperty.call(p,'opId')||ids.has(p.id)||ops.has(p.opId))return false;
+      ids.add(p.id);ops.add(p.opId);return true;
+    }))return {payouts:valid.sort((a,b)=>String(a.id).localeCompare(String(b.id))),conflicts:[]};
     // Canonical bytes are computed once. Connected components are merged via
     // two identity indexes and union-by-size; preserve legacy group order even
     // when localeCompare ties (e.g. Unicode normalization).
-    const unique = new Map(all.filter(p=>p && p.id && p.opId).map(p=>[stableJSON(p),p]));
+    const unique = new Map(valid.map(p=>[stableJSON(p),p]));
     const byId=new Map(),byOp=new Map(),groups=new Set();
     function root(g){while(g&&g.parent!==g){g.parent=g.parent.parent;g=g.parent;}return g;}
     let order=0;
