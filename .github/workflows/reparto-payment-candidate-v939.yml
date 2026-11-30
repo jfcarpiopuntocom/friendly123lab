@@ -1,0 +1,26 @@
+name: Lab v939 repeated beneficiary candidate compatibility
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/reparto-payment-candidate-v939.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check candidate conservation and existing regression suite without promotion
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 6f76ec5318b46cdcdb194156eda9486f073d0a19 d0a93f228c0e0d432b57f5baff7a7acf77adedf2 7f4e6de84087d956f84590af2bc15299b9b25969
+          git checkout --detach 6f76ec5318b46cdcdb194156eda9486f073d0a19
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap lab/v939-research/reparto-payment.red.cjs
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/payout-*.test.js test/commission-partial-balance.test.js lab/v939-research/payee-partition.property.test.cjs lab/v939-research/payout-tuple.property.test.cjs lab/v939-research/f27-exact-receipt.property.test.cjs
+          # No push: change to projected obligation cardinality needs separate review.
