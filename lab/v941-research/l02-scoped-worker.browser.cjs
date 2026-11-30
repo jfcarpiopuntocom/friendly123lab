@@ -1,0 +1,47 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process'),http=require('node:http');
+const {chromium,webkit}=require('playwright');
+const RM=require('../../docs/core/business-read-model.js');
+const old=new Function('module','globalThis','require',cp.execFileSync('git',['show','31d32eaf1274e2b7b297387e8aa4a5b18597fc39:docs/core/finance-report.js'],{encoding:'utf8'})+';return module.exports')({exports:{}},{},()=>RM);
+const sale=(id,loc,extra={})=>({id,ubicacionId:loc,ubicacionNombre:loc,eventoId:loc,eventoNombre:loc,fecha:'2026-11-01',cantidad:1,precioUnit:35,costoUnit:10,noCommission:true,...extra});
+const period={from:'2026-11-01',to:'2026-11-30'};
+const fixtures=[
+ {sales:[sale('c','a'),sale('c','b',{precioUnit:99,borrado:true,fecha:'2026-10-01'}),sale('good','b'),sale('other','c')],period},
+ {sales:[sale('old','a',{fecha:'2026-10-01'}),sale('new','b'),sale('c','a'),sale('c','b',{precioUnit:99})],adjustments:[{id:'x',ventaId:'old',fecha:'2026-11-10',montoComisionSocio:1,montoNetoDueno:-1},{id:'y',ventaId:'c',fecha:'2026-11-10',montoComisionSocio:1,montoNetoDueno:-1}],period},
+ {sales:[sale('','a'),sale('','b'),sale('x','c')],adjustments:[{id:'x',ventaId:'',fecha:'2026-11-10',montoComisionSocio:1,montoNetoDueno:-1}],period},
+ {sales:Array.from({length:120},(_,i)=>sale('same','r'+i)),period},
+ {sales:[sale('a',[]),sale('b',null),sale('c','r')],period},
+ {sales:Array.from({length:10000},(_,i)=>sale('s'+i,'r'+i%100)),period}
+];
+const assets=new Map(['/finance-report-worker.js','/core/business-read-model.js','/core/finance-report.js'].map(p=>[p,fs.readFileSync('docs'+p)]));
+for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]])test('L02 '+name+' actual importScripts Worker preserves rack and event projections', {timeout:60000},async()=>{
+ let browser;const requested=[],blocked=[];
+ const server=http.createServer((req,res)=>{
+ const p=req.url;requested.push(p);
+ if(p==='/'){res.writeHead(200,{'Content-Type':'text/html'});res.end('<!doctype html><title>Local synthetic report</title>');}
+ else if(assets.has(p)){res.writeHead(200,{'Content-Type':'text/javascript'});res.end(assets.get(p));}
+ else if(p==='/favicon.ico'){res.writeHead(204);res.end();}
+ else {blocked.push(p);res.writeHead(404);res.end();}
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const origin='http://127.0.0.1:'+server.address().port;
+ try{
+ browser=await engine.launch({headless:true});
+ const context=await browser.newContext({serviceWorkers:'block'});
+ await context.route('**/*',route=>{if(route.request().url().startsWith(origin+'/'))return route.continue();blocked.push(route.request().url());return route.abort();});
+ const page=await context.newPage();await page.goto(origin);
+ for(const input of fixtures)for(const events of [false,true]){
+ const got=await page.evaluate(({input,events})=>new Promise((resolve,reject)=>{
+ const w=new Worker('/finance-report-worker.js');const timer=setTimeout(()=>{w.terminate();reject(new Error('worker timeout'));},10000);
+ const finish=(fn,value)=>{clearTimeout(timer);w.terminate();fn(value);};
+ w.onerror=e=>finish(reject,new Error(e.message||'worker error'));
+ w.onmessage=e=>finish(resolve,e.data);
+ w.postMessage({input,events});
+ }),{input,events});
+ assert.equal(got.error,undefined);
+ assert.deepEqual(got.rows,old.build(input,events));
+ }
+ for(const p of assets.keys())assert.ok(requested.includes(p),'real worker fetched '+p);
+ assert.deepEqual(blocked,[]);
+ }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
+});
