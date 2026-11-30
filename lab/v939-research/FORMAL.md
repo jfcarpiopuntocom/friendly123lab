@@ -20,11 +20,11 @@ Actual JS evidence: lab gate https://github.com/jfcarpiopuntocom/friendly123lab/
 
 A single sale ID constructor/toString/__proto__ must not be a duplicate; absent product with those IDs must not appear present. RED on original source; null-prototype dictionaries preserve old property-key coercion without inherited keys; generated test covers all own Object.prototype names. Numeric/string key equivalence is a separate identity contract, not changed.
 
-## I-003 — daily projection permutation invariance (REFUTED, open)
+## I-003 — daily projection permutation invariance (counterexample fixed in lab, scoped)
 
-Source docs/core/business-read-model.js, blob da9ce70613868cd4605f6c728536809971274abc. Two records with ID same and different dates (29 Nov vs 28 Nov) produce daily count 1 when today's record appears first, 0 if reversed; monetary output null in both; businessResult warns conflicting-sale. Same multiset, different observable output. RED witness daily-permutation.red.cjs, run explicitly, not a passing gate.
+Source docs/core/business-read-model.js, blob da9ce70613868cd4605f6c728536809971274abc. Two records with ID same and different dates (29 Nov vs 28 Nov) produce daily count 1 when today's record appears first, 0 if reversed; monetary output null in both; businessResult warns conflicting-sale. Same multiset, different observable output. RED witness daily-permutation.red.cjs originally failed; now passes after 720eeb5c47f0209ac2a47161a63cdf02a25631d5.
 
-Affected consumers: src/dashboard/dashboard-main.js L1605 coerces unknown count to zero and L1873 already distinguishes null; src/app/app-inline-01.js L2755–2765 uses count in subtitle, counter and ticket mean; L8408–8409 formats WhatsApp report. Need consistent contract for unresolved count and ES/EN, not just changing daily to zero or null and hiding uncertainty. No production mutation.
+Affected consumers: src/dashboard/dashboard-main.js L1605 coerces unknown count to zero and L1873 already distinguishes null; src/app/app-inline-01.js L2755–2765 uses count in subtitle, counter and ticket mean; L8408–8409 formats WhatsApp report. The integrated daily projection counts accepted original-day sales from businessResult; unresolved conflicting/undated sale counts are null. Backend uses shared count, app uses dash for unknown, dashboard keeps null. 1000 generated permutations/replays and 2500 monthly differential histories; 50 tests passed in run 46359562375. Browser actual document/UI coverage is a separate obligation; no production mutation.
 
 ## Further obligations (UNKNOWN until evidence)
 
@@ -38,3 +38,24 @@ Affected consumers: src/dashboard/dashboard-main.js L1605 coerces unknown count 
 - Dashboard/primary app parity and 31 authorized capabilities across generated and served files.
 
 Historical regression coverage must map each unique incident to source evidence + RED + generator + GREEN/counterexample; the existing test count is not a bug census. No deployment, no credential or live data use.
+
+
+## I-004 — payout grouping equivalence (proved for finite ordinary JSON receipt abstraction)
+
+Source baseline 6b40b555a331af750a135deddacaf85b68c403ad; integrated e2d9534f44698a2f6c4f385b78fdb1b653e2fb41. A group is a connected component of the graph whose vertices are canonical unique records and whose edges mean equal id OR equal opId. The indexes point to an element of the component for each identity; root() returns its representative. At k=0 both algorithms contain zero groups. For incoming record k+1, only the components containing its id and opId can join it; there are zero, one or two distinct roots. The original algorithm filters all existing groups for those same identities, removes the joined groups, prepends the new record to their concatenation in current insertion order, and appends the merged group. The candidate finds the same roots through its two maps, orders them by latest insertion, links the lists with the new record at the head, and removes/re-adds their representative to its ordered Set. The union parent pointers preserve component membership; union by size and path compression do not alter the list. Therefore both group membership AND pre-sort group/record order agree by induction. Same canonical serialization and locale comparator yield identical representatives and conflicts (including comparator ties). The unique-ID/opId shortcut is valid for plain JSON records with own distinct string identities and ordinary item arrays: canonical duplicates and graph edges are impossible, so each singleton is its own representative. Assumptions: finite acyclic JSON records, stable fields, no accessors, proxies, concurrent mutation; malformed input exception equivalence is not certified. Legacy paid flag lookup indexes precisely the key tuples visited by old hasLedgerFact for paid evidence (including conflicts), preserving old key semantics.
+
+Complexity: common case O(n log n) including final sort and O(n) space, vs O(n²) group scans; mixed groups O(n alpha(n) + canonical bytes + sorting) plus signature cost. This is proof of equivalence to existing behavior, NOT proof that existing behavior is economically correct. 3500 differential graphs + 1500 obligation histories + 1000 historical partial payment scenarios; CI 119 pass/0 fail, 46360379489. Unique 10000 records: 744.761906→2.386344 ms (312.093×); 10001 with conflict: 725.253066→69.456565 ms (10.442×). Five samples each; no whole-app speed claim.
+
+## I-005 — receipt evidence convergence (REFUTED in integrated runtime)
+
+For valid receipts a=(id a,op x), b=(id b,op x) with identical request signatures, c=(id b,op y) with different request signature: merge(a,b) retains a and no conflict; merging c later yields two verified receipts. One-shot merge(a,b,c) yields one conflict and zero verified receipts. This violates partition-independent projection. Cause: persistence retains only representative payouts and conflicting receipts, discards same-signature aliases. Counterexample persists after I-004; test payout-convergence.red.cjs fails intentionally. No real client incident claimed.
+
+Independent experimental branch lab/v939-payout-convergence at 7f115c5b8fb10990fcd65f07a4c814557790d397 uses canonical complete evidence as join-semilattice. Set union is associative, commutative and idempotent; projection is derived from the complete set, not durable state. Run 46360269289 verified 4096 triples of subsets and 5/5 tests. This is a bounded executable model and elementary mathematical proof of the join, not yet refinement of backend import/export/sync/durable transaction contracts. Do not merge blindly with runtime optimized branch or claim production fix.
+
+## I-006 — injective obligation identity (REFUTED)
+
+key('sale','a|b','c') and key('sale','a','b|c') both equal sale|a|b|c. The ledger accepts nonempty string IDs without rejecting '|'. Tuple injectivity fails; possible conflation of obligations. Permanent RED witness payout-convergence.red.cjs. Fix requires map of all key consumers and legacy persistence format; no runtime fix here.
+
+## Evidence classification
+
+A test of the full historical SW fixture was restored from blob 0602cabe41e4a5bb87fc15ce41c8a52469520b2b. Run 46360269289 tested the recovered worker on Chromium and WebKit at commercial commit 720eeb5, 10 tests pass; not a full application release certification. Baseline code metrics are in canonical-runtime-baseline.json; excluded minified/generated/vendor artifacts are not counted as deletion. Scope remains experimental lab only.
