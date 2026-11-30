@@ -27,3 +27,41 @@ jobs:
           test "$(git hash-object docs/core/payout-ledger.js)" = e0872ff47a1f8de18aa7e4aefdf161df0f606d06
           node --version
           F123_BASE_LEDGER="$dir/ledger.js" node --test lab/v939-research/i027-batch-shares.property.test.cjs
+
+      - name: Historical core suite against base and candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=4e69948f9405f1effb96e7b1411f118e20c180e7
+          tmp="$(mktemp -d)"
+          git worktree add --detach "$tmp/base" "$base"
+          trap 'git worktree remove --force "$tmp/base"; rmdir "$tmp"' EXIT
+          tests=(test/ledger-v1.test.js test/payout-ledger-v448.test.js test/p0-v767-payout-devoluciones-agrupadas.test.js test/finance-stability-core.test.js test/house-business-result.test.js)
+          echo "I027-HISTORICAL BASE"
+          (cd "$tmp/base" && node --test "${tests[@]}")
+          echo "I027-HISTORICAL CANDIDATE"
+          node --test "${tests[@]}"
+      - name: Independent process memory samples
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=4e69948f9405f1effb96e7b1411f118e20c180e7
+          dir="$(mktemp -d)"
+          git show "$base:docs/core/ledger.js" > "$dir/ledger.js"
+          git show "$base:docs/core/payout-ledger.js" > "$dir/payout-ledger.js"
+          cat > "$dir/mem.cjs" <<'JS'
+          const L=require(process.env.TARGET),crypto=require("node:crypto");
+          const ubicaciones=Array.from({length:500},(_,j)=>({id:"u"+j,promotoraId:"x"+j}));
+          const ventas=Array.from({length:10000},(_,j)=>({id:"s"+j,productoId:"p",ubicacionId:"u"+(j%500),precioUnit:10,cantidad:1,fecha:"2026-11-30",split:{reparto:[{promotoraId:"x",monto:2},{promotoraId:"y",monto:1}]}}));
+          const result=L.buildLedger({ventas,ubicaciones});
+          console.log("I027-MEM",JSON.stringify({label:process.env.LABEL,rssKiB:process.resourceUsage().maxRSS,heapUsed:process.memoryUsage().heapUsed,entries:result.entries.length,digest:crypto.createHash("sha256").update(JSON.stringify(result)).digest("hex")}));
+          JS
+          for i in 1 2 3; do
+            if (( i % 2 )); then
+              TARGET="$dir/ledger.js" LABEL=base node "$dir/mem.cjs"
+              TARGET="$PWD/docs/core/ledger.js" LABEL=candidate node "$dir/mem.cjs"
+            else
+              TARGET="$PWD/docs/core/ledger.js" LABEL=candidate node "$dir/mem.cjs"
+              TARGET="$dir/ledger.js" LABEL=base node "$dir/mem.cjs"
+            fi
+          done
