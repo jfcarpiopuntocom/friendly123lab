@@ -1,0 +1,36 @@
+name: Lab v941 L22 earnings identity witnesses
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l22-earnings-red.yml']
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin d359b8cc31ba524871b7ca5e522dadcf0faa9e2e
+          git checkout --detach d359b8cc31ba524871b7ca5e522dadcf0faa9e2e
+          set +e
+          node --test --test-reporter=tap lab/v941-research/l22-earnings-identity.red.cjs > "$RUNNER_TEMP/red" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$code" = 1
+          grep -F 'ok 1 - L22 control: unique sale' "$RUNNER_TEMP/red"
+          grep -F 'not ok 2 - L22 RED: object key permutation' "$RUNNER_TEMP/red"
+          grep -F 'reordered JSON keys cannot erase known profit' "$RUNNER_TEMP/red"
+          grep -F 'not ok 3 - L22 RED: conflicting same-ID' "$RUNNER_TEMP/red"
+          grep -F 'conflicting net must be unknown' "$RUNNER_TEMP/red"
+          grep -F 'not ok 4 - L22 RED: conflicting product group' "$RUNNER_TEMP/red"
+          grep -F 'affected product must not certify profit' "$RUNNER_TEMP/red"
+          grep -F '# fail 3' "$RUNNER_TEMP/red"
+          grep -F '# pass 1' "$RUNNER_TEMP/red"
+          git diff --exit-code
