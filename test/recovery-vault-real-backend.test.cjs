@@ -90,8 +90,12 @@ test('unpublishable state answers 409 without data and nothing is saved', async 
   const { w, ls } = await fixture();
   await w.cajaGuardarPunto(true);
   assert.equal(listOf(w).length, 1);
-  ls._m.__fail = true; // every local write now fails: the last save is not confirmed
-  await w.fetch('/api/productos', { method: 'POST', body: JSON.stringify({ nombre: 'Lost write', barcode: 'VAULT-3', precio: 1, costo: 1, stockInicial: 1 }) });
+  ls._m.__fail = true; // every local write now fails
+  // Product creation now rolls back on durability failure (C112). Exercise a
+  // genuinely dirty in-memory write rather than an already reverted mutation.
+  const change = await w.fetch('/api/config/moneda', { method: 'PUT', body: JSON.stringify({ codigo: 'EUR' }) });
+  assert.equal(change.status, 200);
+  assert.equal((await w.request('/api/config/moneda')).codigo, 'EUR');
   const res = await w.fetch('/api/respaldo/exportar?confirmado=1&completo=1');
   assert.equal(res.status, 409);
   const body = await res.json();
@@ -99,6 +103,18 @@ test('unpublishable state answers 409 without data and nothing is saved', async 
   assert.equal(body._recuperacion, undefined);
   await w.cajaGuardarPunto(true);
   assert.equal(listOf(w).length, 1, 'no new point while the state is not confirmed');
+});
+
+test('rejected strict product create can export only the exact prior confirmed checkpoint', async () => {
+  const { w, ls, rack } = await fixture();
+  const before = await w.request('/api/respaldo/exportar?confirmado=1&completo=1');
+  ls._m.__fail = true;
+  const rejected = await w.fetch('/api/productos', { method:'POST', body:JSON.stringify({ nombre:'Lost write', barcode:'VAULT-3', precio:1, costo:1, stockInicial:1, ubicacionId:rack.id }) });
+  assert.equal(rejected.status,503);
+  assert.equal((await rejected.json()).code,'PRODUCT_DURABILITY_UNCONFIRMED');
+  const confirmed = await w.request('/api/respaldo/exportar?confirmado=1&completo=1');
+  assert.deepEqual(confirmed,before,'rolled-back RAM equals the last durable notebook exactly');
+  assert.ok(!confirmed.productos.some(p=>p.barcode==='VAULT-3'));
 });
 
 test('rotating the license code does not hide the checkpoints', async () => {
