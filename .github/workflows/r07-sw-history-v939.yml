@@ -1,0 +1,58 @@
+name: Lab v939 R07 service worker history extraction
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/r07-sw-history-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify executable equivalence and real browser SW tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-r07-sw-history lab/v939-research
+          test "$(git rev-parse origin/lab/v939-r07-sw-history)" = "f3735fd5bf71a0bca808b16b9c526fca697c84cc"
+          test "$(git rev-parse origin/lab/v939-research)" = "d294a0bfe6b0efd6f0b1f5c18bf9f46e132c59a7"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          git show HEAD:docs/sw.js > "$RUNNER_TEMP/sw-original.js"
+          git checkout origin/lab/v939-r07-sw-history -- docs/sw.js lab/v939-research/SW-CACHE-HISTORY.txt
+          npm ci --ignore-scripts --no-audit --no-fund
+          node - <<'NODE'
+          const fs=require('fs'),assert=require('assert/strict'),esbuild=require('esbuild'),zlib=require('zlib');
+          const old=fs.readFileSync(process.env.RUNNER_TEMP+'/sw-original.js','utf8'),now=fs.readFileSync('docs/sw.js','utf8'),history=fs.readFileSync('lab/v939-research/SW-CACHE-HISTORY.txt','utf8');
+          const marker=' // Historical release notes preserved in lab/v939-research/SW-CACHE-HISTORY.txt.';
+          assert.equal(now.replace(marker,()=>history),old,'history extraction must be exactly reversible');
+          const compile=s=>esbuild.transformSync(s,{loader:'js',minifyWhitespace:true,legalComments:'none',charset:'utf8',target:'esnext'}).code;
+          assert.equal(compile(old),compile(now),'compiled executable program must be identical');
+          assert.equal(old.split('\n').length,now.split('\n').length);
+          console.log('LAB_R07',JSON.stringify({oldBytes:Buffer.byteLength(old),newBytes:Buffer.byteLength(now),oldGzip:zlib.gzipSync(old).length,newGzip:zlib.gzipSync(now).length,oldBrotli:zlib.brotliCompressSync(old).length,newBrotli:zlib.brotliCompressSync(now).length}));
+          NODE
+          node --check docs/sw.js
+          node scripts/gen-manifest.js
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=40000 --test-reporter=tap test/p0-sw-document-affinity.test.cjs test/p0-sw-install-manifest.test.cjs test/p0-sw-integrity-before-activation.test.cjs test/p0-sw-identity-protocol.test.cjs test/p0-c98-sw-binary-sri.test.cjs test/sw-local-shell.test.js test/sw-dos-canales.test.js
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/sw.js|docs/version-manifest.json|lab/v939-research/SW-CACHE-HISTORY.txt) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab R07: archive SW historical comments with exact executable equivalence'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
