@@ -39,6 +39,7 @@ jobs:
           node scripts/build-min-scripts.cjs
           node scripts/build-min-scripts.cjs --check
           node scripts/gen-manifest.js
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
           node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/comision-split-fijacion-2026-10-08.test.js test/commissions-margen.test.js test/comision-por-producto.test.js test/comision-por-persona.test.js test/comision-percha-propia.test.js test/commission-partial-balance.test.js test/p0-c161-commission-split-amount-consistency.test.cjs test/house-business-result.test.js lab/v939-research/r97-split-cents.property.test.cjs
           git add -u
           git diff --cached --check
