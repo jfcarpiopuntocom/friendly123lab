@@ -6,7 +6,7 @@ fs.copyFileSync('lab/v939-research/business-read-model-candidate.js','docs/core/
 fs.unlinkSync('lab/v939-research/business-read-model-candidate.js');
 edit('docs/mock-backend.js',[['ventasCount: vh.length }, resumenSemana:', 'ventasCount: dailyProjection ? dailyProjection.ventasCount : vh.length }, resumenSemana:']]);
 edit('src/app/app-inline-01.js',[
- ['n: data.resumenDia.ventasCount }','n: data.resumenDia.ventasCount ?? "—" }'],
+ ['monto: fmtMoneyPend(data.resumenDia.gananciaHoy), n: data.resumenDia.ventasCount }','monto: fmtMoneyPend(data.resumenDia.gananciaHoy), n: data.resumenDia.ventasCount ?? "—" }'],
  ['n: data.resumenDia.ventasCount });','n: data.resumenDia.ventasCount ?? "—" });'],
  ['textContent = data.resumenDia.ventasCount;','textContent = data.resumenDia.ventasCount ?? "—";'],
  ['data.resumenDia.entra === undefined ? null : (data.resumenDia.ventasCount','data.resumenDia.entra === undefined || data.resumenDia.ventasCount == null ? null : (data.resumenDia.ventasCount'],
