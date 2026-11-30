@@ -30,8 +30,8 @@ jobs:
           git config user.name 'friendly123lab QA'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           baseline="$(printf 'Lab verified live v941; upstream f9c18bd898426c2c9cb7cbaa706007dc576629a3; no product workflows\n' | git commit-tree "$(git write-tree)")"
-          git checkout -b lab/live-v941-research "$baseline"
           rm -rf .github/workflows
+          git checkout -b lab/live-v941-research "$baseline"
           test "$(git rev-parse HEAD:supabase-relay/transport.mjs)" = "886d62c3fbce1d14c3821c2b0fadede19a2c370b"
           test "$(git rev-parse HEAD:test/supabase-relay-transport.test.js)" = "93e8368f9682fa8c5ef421eeac3c66ecdf355e96"
           git checkout cf364b9c432ae3c4b4bbd32dc649c0faab125ae3 -- supabase-relay/transport.mjs test/supabase-relay-transport.test.js
