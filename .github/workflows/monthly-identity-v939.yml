@@ -1,0 +1,64 @@
+name: Lab v939 monthly identity
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/monthly-identity-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Witness row total mismatch and verify canonical identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-research lab/v939-monthly-identity lab/v939-baseline a8840b6297588a1559322e6676fcb8aac698cfd2
+          test "$(git rev-parse origin/lab/v939-research)" = "f09cf9a62d66ad073db7d9ad68939743cd9700c9"
+          test "$(git rev-parse origin/lab/v939-monthly-identity)" = "ca22b4a7f2da16af7b5ada08b5837d7cfe11698e"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          git diff --exit-code a8840b6297588a1559322e6676fcb8aac698cfd2 HEAD -- docs/core/business-read-model.js
+          git checkout ca22b4a7f2da16af7b5ada08b5837d7cfe11698e -- lab/v939-research/monthly-identity.property.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='numeric zero duplicate|replay must not duplicate' lab/v939-research/monthly-identity.property.test.cjs > "$RUNNER_TEMP/red.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red.log"
+          test "$red" = 1
+          grep -F '# fail 2' "$RUNNER_TEMP/red.log"
+          git checkout ca22b4a7f2da16af7b5ada08b5837d7cfe11698e -- docs/core/business-read-model.js
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/business-read-model.test.js test/house-business-result.test.js test/money-read-model-corrections.test.js test/money-return-tax-corrections.test.js lab/v939-research/business-history.property.test.cjs lab/v939-research/daily-count.property.test.cjs lab/v939-research/daily-permutation.red.cjs lab/v939-research/monthly-identity.property.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const old=cp.execFileSync('git',['show','f09cf9a62d66ad073db7d9ad68939743cd9700c9:docs/core/business-read-model.js']);
+          const now=fs.readFileSync('docs/core/business-read-model.js');
+          console.log('LAB_MONTHLY_SOURCE',JSON.stringify({before:old.length,after:now.length,removed:old.length-now.length}));
+          const manifest=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          assert.equal(manifest.files['./core/business-read-model.min.js'],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/core/business-read-model.min.js')).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/core/business-read-model.js|docs/core/business-read-model.min.js|docs/version-manifest.json|lab/v939-research/monthly-identity.property.test.cjs) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: reconcile monthly rows with financial identity and remove duplicate cent conversion'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
