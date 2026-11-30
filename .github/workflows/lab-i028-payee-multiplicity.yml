@@ -21,7 +21,7 @@ jobs:
           base=4e69948f9405f1effb96e7b1411f118e20c180e7
           tmp="$(mktemp -d)"
           git worktree add --detach "$tmp/base" "$base"
-          trap 'git worktree remove --force "$tmp/base"; rmdir "$tmp"' EXIT
+          trap 'git worktree remove --force "$tmp/base"; rm -f "$tmp/red.log" "$tmp/history.log"; rmdir "$tmp"' EXIT
           test "$(git -C "$tmp/base" hash-object docs/core/payout-ledger.js)" = e0872ff47a1f8de18aa7e4aefdf161df0f606d06
           test "$(git hash-object docs/core/ledger.js)" = fa864309a41bbdabd34ee14986527a5ade54cf5f
           testfile=lab/v939-research/i028-payee-multiplicity.property.test.cjs
@@ -45,8 +45,8 @@ jobs:
           set -e
           cat "$tmp/history.log"
           test "$code" -ne 0
-          grep -Eq '(#|ℹ) pass 62 "$tmp/history.log"
-          grep -Eq '(#|ℹ) fail 1 "$tmp/history.log"
+          grep -Fq 'pass 62' "$tmp/history.log"
+          grep -Fq 'fail 1' "$tmp/history.log"
           grep -Fq 'v767: large voided-sale case gives byte-identical obligations to the pre-change code' "$tmp/history.log"
           grep -Fq 'the fixture really exercises many voided paid sales' "$tmp/history.log"
           rm "$tmp/history.log"
