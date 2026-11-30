@@ -173,7 +173,7 @@
      payment gets its own payout record with exact covered sources. */
   const payouts = [];
   // Originals remain recoverable even when two devices disagree on one intention.
-  const payoutConflicts = [], payoutQuarantine = [];
+  const payoutConflicts = [], payoutQuarantine = [], payoutAliases = [];
 
   // ==========================================================================
   // CLIENTES (JFC 2026-07-07) — cada cliente tiene un CODIGO UNICO (C-####) y
@@ -946,6 +946,7 @@
       ubicaciones: clonar(ubicaciones), productos: clonar(productos), ventas: clonar(ventas),
       movimientos: clonar(movimientos), actividadCompartida: _actividadExportable(), transferencias: clonar(transferencias), gastos: clonar(gastos), ajustesComision: clonar(ajustesComision), payouts: clonar(payoutView ? payoutView(payouts) : payouts),
       payoutConflicts:clonar(payoutConflicts), payoutQuarantine:clonar(payoutQuarantine),
+      ...(typeof payoutAliases !== 'undefined' && payoutAliases.length ? {payoutAliases:clonar(payoutAliases)} : {}),
       sucursales: clonar(sucursales), promotoras: clonar(promotoras), clientes: clonar(clientes),
       configuracion: { gastosMensuales: clonar(gastosMensuales), categoriasMeta: clonar(categoriasMeta), impuesto: ajusteImpuesto ? clonar(ajusteImpuesto) : null, lealtad: ajusteLealtad ? clonar(ajusteLealtad) : null, retencion: ajusteRetencion ? clonar(ajusteRetencion) : null, moneda: ajusteMoneda ? clonar(ajusteMoneda) : null },
       usuarios: clonar(usuarios),
@@ -997,6 +998,7 @@
     if (body.ajustesComision && !Array.isArray(body.ajustesComision)) return "The commission adjustments section is corrupt.";
     if (body.payouts && !Array.isArray(body.payouts)) return "The commission payments section is corrupt.";
     if (body.payoutConflicts && (!Array.isArray(body.payoutConflicts) || body.payoutConflicts.some(c=>!c || typeof c.key!=='string' || !Array.isArray(c.records) || c.records.some(p=>_payoutCore().validatePayoutRecord(p))))) return 'The payment conflict evidence is corrupt.';
+    if (body.payoutAliases && (!Array.isArray(body.payoutAliases) || body.payoutAliases.some(p=>_payoutCore().validatePayoutRecord(p)))) return 'The payment alias evidence is corrupt.';
     if (body.payoutQuarantine && (!Array.isArray(body.payoutQuarantine) || body.payoutQuarantine.some(q=>!q || !q.record || typeof q.reason!=='string'))) return 'The payment quarantine evidence is corrupt.';
     if (Array.isArray(body.payouts)) {
       const idsPay = new Set(), opsPay = new Set();
@@ -1058,6 +1060,7 @@
     ajustesComision.length = 0; ajustesComision.push(...(Array.isArray(body.ajustesComision) ? body.ajustesComision : []));
     payouts.length = 0; payouts.push(...(Array.isArray(body.payouts) ? body.payouts.filter((p) => p && p.id && p.opId) : []));
     payoutConflicts.splice(0,payoutConflicts.length,...(body.payoutConflicts || []));
+    payoutAliases.splice(0,payoutAliases.length,...(body.payoutAliases || []));
     payoutQuarantine.splice(0,payoutQuarantine.length,...(body.payoutQuarantine || []));
     if (Array.isArray(body.sucursales)) { sucursales.length = 0; sucursales.push(...body.sucursales); }
     if (Array.isArray(body.promotoras)) { promotoras.length = 0; promotoras.push(...body.promotoras); }
@@ -4470,9 +4473,10 @@
 
   function _mergePayoutEvidence(remoto, rolRemoto) {
     const core=_payoutCore(); if(!core || !core.mergePaymentEvidence) return false;
-    const before=JSON.stringify([payouts,payoutConflicts,payoutQuarantine]);
+    const before=JSON.stringify([payouts,payoutConflicts,payoutQuarantine,payoutAliases]);
     const incoming=(Array.isArray(remoto.payouts)?remoto.payouts:[]).concat(
-      (Array.isArray(remoto.payoutConflicts)?remoto.payoutConflicts:[]).flatMap(c=>Array.isArray(c && c.records)?c.records:[]));
+      (Array.isArray(remoto.payoutConflicts)?remoto.payoutConflicts:[]).flatMap(c=>Array.isArray(c && c.records)?c.records:[]),
+      Array.isArray(remoto.payoutAliases)?remoto.payoutAliases:[]);
     const valid=[];
     incoming.forEach(p=>{
       const reason=core.validatePayoutRecord(p,rolRemoto);
@@ -4485,10 +4489,11 @@
       if(q && q.record && typeof q.reason==='string' && !payoutQuarantine.some(x=>JSON.stringify(x)===JSON.stringify(q)))payoutQuarantine.push(clonar(q));
     });
     payoutQuarantine.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
-    const merged=core.mergePaymentEvidence(payouts.concat(valid),payoutConflicts);
+    const merged=core.mergePaymentEvidence(payouts.concat(payoutAliases,valid),payoutConflicts,true);
     payouts.splice(0,payouts.length,...merged.payouts);
     payoutConflicts.splice(0,payoutConflicts.length,...merged.conflicts);
-    return before!==JSON.stringify([payouts,payoutConflicts,payoutQuarantine]);
+    payoutAliases.splice(0,payoutAliases.length,...merged.aliases);
+    return before!==JSON.stringify([payouts,payoutConflicts,payoutQuarantine,payoutAliases]);
   }
   function _serializarMergeCanonico(valor) {
     if (Array.isArray(valor)) return "[" + valor.map(_serializarMergeCanonico).join(",") + "]";
@@ -5792,6 +5797,7 @@
         ajustesComision: ajustesComision.map((a) => Object.assign({}, a)),
         payouts: _payoutCore() && _payoutCore().compatiblePayouts ? _payoutCore().compatiblePayouts(payouts) : payouts.map((p) => Object.assign({}, p)),
         payoutConflicts:clonar(payoutConflicts), payoutQuarantine:clonar(payoutQuarantine),
+      ...(typeof payoutAliases !== 'undefined' && payoutAliases.length ? {payoutAliases:clonar(payoutAliases)} : {}),
         transferencias: transferencias.map((t) => Object.assign({}, t)),
         /* DISPOSITIVOS (apodos) POR EL SYNC NUEVO (v298). Este aparato publica SU
            propia entrada {id,apodo,rol}; el dueño de la entrada es autoritativo. Se
@@ -6072,6 +6078,7 @@
         ajustesComision: optArr("ajustesComision"),
         payouts: optArr("payouts"),
         payoutConflicts: optArr("payoutConflicts"),
+        payoutAliases: optArr("payoutAliases"),
         payoutQuarantine: optArr("payoutQuarantine"),
         transferencias: optArr("transferencias"),
         pinsRol: f.pinsRol || null
