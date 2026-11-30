@@ -1,0 +1,66 @@
+name: Lab v939 RISK75 F27 exact receipt
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/f27-exact-receipt-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Exact cent RED GREEN and served browser compatibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-f27-exact-cents lab/v939-research lab/v939-baseline
+          test "$(git rev-parse origin/lab/v939-f27-exact-cents)" = "eacc29efaf39680efacbf990d0bc1a0b4a02ff7d"
+          test "$(git rev-parse origin/lab/v939-research)" = "97d23f5f1ead4ac9eea9fdfcbaf41ae1777edc2d"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          git checkout origin/lab/v939-f27-exact-cents -- lab/v939-research/f27-exact-receipt.property.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='unsafe intermediate' lab/v939-research/f27-exact-receipt.property.test.cjs > "$RUNNER_TEMP/red.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red.log"
+          test "$red" = 1
+          grep -F 'not ok 1 - F27: unsafe intermediate' "$RUNNER_TEMP/red.log"
+          git checkout origin/lab/v939-f27-exact-cents -- docs/core/payout-ledger.js
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/payout-*.test.js test/commission-partial-balance.test.js lab/v939-research/f27-exact-receipt.property.test.cjs lab/v939-research/payout-graph.property.test.cjs
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node - <<'NODE'
+          const {chromium,webkit}=require('playwright'),assert=require('assert/strict'),fs=require('fs');
+          (async()=>{for(const engine of [chromium,webkit]){
+          const browser=await engine.launch({headless:true});try{
+          const page=await browser.newPage();await page.route('**/*',r=>r.abort());
+          await page.addScriptTag({content:fs.readFileSync('docs/core/payout-ledger.min.js','utf8')});
+          const result=await page.evaluate(()=>{const m=Number.MAX_SAFE_INTEGER,items=[{kind:'sale',sourceId:'a',payeeId:'p',amountCents:m},{kind:'sale',sourceId:'b',payeeId:'p',amountCents:2},{kind:'sale',sourceId:'c',payeeId:'p',amountCents:m,offset:true}];const p={id:'r',opId:'o',status:'paid',locationId:'r',payeeId:'p',amountCents:1,items};return [OCPayoutLedger.validatePayoutRecord(p),OCPayoutLedger.validatePayoutRecord({...p,amountCents:2})]});
+          assert.deepEqual(result,['Payment items do not reconcile to cash paid.',null]);console.log('F27_BROWSER_PASS',engine.name());
+          }finally{await browser.close()}}})().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/core/payout-ledger.js|docs/core/payout-ledger.min.js|docs/version-manifest.json|lab/v939-research/f27-exact-receipt.property.test.cjs) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab F27: preserve exact receipt net through integer cancellation'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
