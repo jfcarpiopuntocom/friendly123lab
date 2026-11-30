@@ -1,0 +1,40 @@
+name: Lab v939 payment convergence and SW replay
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/prove-payout-convergence-v939.yml']
+permissions:
+  contents: read
+jobs:
+  evidence-join:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Exhaustive bounded proof and generated histories
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/evidence"
+          cd "$RUNNER_TEMP/evidence"
+          git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly123lab.git fc1fd7bf1ef17c8de0cf8cc52b94f6ffc1c8c0e0
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = fc1fd7bf1ef17c8de0cf8cc52b94f6ffc1c8c0e0
+          node --test --test-reporter=tap lab/v939-research/payout-evidence-join.test.cjs
+  service-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Historical worker regression in real Chromium and WebKit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/browser"
+          cd "$RUNNER_TEMP/browser"
+          git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly123lab.git 720eeb5c47f0209ac2a47161a63cdf02a25631d5
+          git checkout --detach FETCH_HEAD
+          test "$(git hash-object lab/v939-research/fixtures/sw-89551cc07db38e0eaa8c8f690f17720c3097ab1f.js)" = 0602cabe41e4a5bb87fc15ce41c8a52469520b2b
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-concurrency=1 --test-reporter=tap test/p0-sw-document-affinity.test.cjs
