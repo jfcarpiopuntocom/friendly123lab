@@ -31,12 +31,8 @@
  function quantity(v){const n=finite(v);return n!==null&&n>0?n:null;}
  function sum(values){let n=0;for(const v of values||[]){if(typeof v!=='number'||!Number.isFinite(v))return null;n+=v;if(!Number.isFinite(n)||Math.abs(n)>Number.MAX_SAFE_INTEGER)return null;}return n;}
  function daily(sales,date,zone){
-  let count=0;const seen=new Set();
-  for(const v of sales||[]){if(!v||v.anulada||v.borrado)continue;if(v.id&&seen.has(String(v.id)))continue;if(v.id)seen.add(String(v.id));
-   if(day(v.fechaLocal||v.fecha,zone)===date)count++;
-  }
   const r=businessResult({sales,period:{from:date,to:date},zone});
-  return {entra:r.netCents===null?null:r.netCents/100,sale:r.costCents===null?null:r.costCents/100,gananciaHoy:r.netCents===null||r.costCents===null?null:(r.netCents-r.costCents)/100,ventasCount:count};
+  return {entra:r.netCents===null?null:r.netCents/100,sale:r.costCents===null?null:r.costCents/100,gananciaHoy:r.netCents===null||r.costCents===null?null:(r.netCents-r.costCents)/100,ventasCount:date&&day(date,zone)===date?r.salesCount:null};
  }
  // Read-only period projection: returns belong to their recorded return day.
  // Missing reversal dates or costs make the result explicitly incomplete.
@@ -48,13 +44,13 @@
    const returnDay=v.devuelta?day(v.fechaDevolucion,zone):'';
    if(original&&original.slice(0,7)!==month&&(!v.devuelta||returnDay&&returnDay.slice(0,7)!==month))continue;
    if(units===null||units<=0||price===null||!original){out.invalid++;continue;}
-   const amounts=saleAmounts(v),amount=amounts.revenueCents,c=amounts.costCents;
+   const amount=saleAmounts(v).revenueCents;
    if(!Number.isSafeInteger(amount)){out.invalid++;continue;}
-   function add(date,sign){if(date.slice(0,7)!==month)return;out.rows.push({id:v.productoId||v.id||v.productoNombre,sourceId:v.id==null?null:String(v.id),product:v.productoNombre||v.nombre||'',units:sign*units,amountCents:sign*amount,returned:sign<0});if(sign>0)out.salesCents+=amount;else out.returnedCents+=amount;if(c===null||!Number.isSafeInteger(c))out.costCents=null;else if(out.costCents!==null)out.costCents+=sign*c;}
+   function add(date,sign){if(date.slice(0,7)!==month)return;out.rows.push({id:v.productoId||v.id||v.productoNombre,sourceId:v.id==null?null:String(v.id),product:v.productoNombre||v.nombre||'',units:sign*units,amountCents:sign*amount,returned:sign<0});}
    add(original,1);
-   if(v.devuelta){const returned=day(v.fechaDevolucion,zone);if(returned)add(returned,-1);else {out.undatedReturns++;out.costCents=null;}}
+   if(v.devuelta){const returned=day(v.fechaDevolucion,zone);if(returned)add(returned,-1);else out.undatedReturns++;}
   }
-  for(const g of expenses||[]){if(!g||g.borrado)continue;const expenseDay=day(g.fecha,zone);if(!expenseDay){out.undatedExpenses++;out.unassignedExpenses.push(g);out.expensesCents=null;continue;}if(expenseDay.slice(0,7)!==month)continue;out.expenses.push(g);const amount=finite(g.monto),c=amount===null?null:Math.round(amount*100);if(c===null||!Number.isSafeInteger(c))out.expensesCents=null;else if(out.expensesCents!==null)out.expensesCents+=c;}
+  for(const g of expenses||[]){if(!g||g.borrado)continue;const expenseDay=day(g.fecha,zone);if(!expenseDay){out.undatedExpenses++;out.unassignedExpenses.push(g);continue;}if(expenseDay.slice(0,7)!==month)continue;out.expenses.push(g);}
   // Keep the legacy report's row layout; all monetary totals use the same core.
   const shared=businessResult({sales,expenses,month,zone});
   for(const field of ['salesCents','returnedCents','netCents','costCents','expensesCents'])out[field]=shared[field];
@@ -122,7 +118,7 @@
   const inScope=v=>scope.eventOccurrenceId?String(v.eventoId||v.eventoOccurrenceId||v.ocurrenciaId||'')===String(scope.eventOccurrenceId):scope.eventKey?eventKey(v,zone)===scope.eventKey:scope.locationId?String(v.ubicacionId||'')===String(scope.locationId):true;
   const saleRelevant=v=>{const d=day(v.fechaLocal||v.fecha,zone),r=v.devuelta?day(v.fechaDevolucion,zone):'';return !d||inPeriod(d)||v.devuelta&&(!r||inPeriod(r));};
   const expenseRelevant=g=>!day(g.fecha,zone)||inPeriod(day(g.fecha,zone));
-  const out={salesCents:0,returnedCents:0,netCents:0,customerGrossCents:0,taxCents:0,costCents:0,artistShareCents:0,houseShareCents:0,
+  const out={salesCount:0,salesCents:0,returnedCents:0,netCents:0,customerGrossCents:0,taxCents:0,costCents:0,artistShareCents:0,houseShareCents:0,
    commissionPayableCents:0,commissionReceivableCents:0,
    expensesCents:0,directExpensesCents:0,generalExpensesCents:0,contributionCents:null,houseAfterExpensesCents:null,
    cashCents:null,houseAdjustmentsCents:0,sourceIds:{sales:[],expenses:[],adjustments:[]},warnings:[],coverage:{sales:coverage.sales!==false,expenses:coverage.expenses!==false,adjustments:coverage.adjustments!==false},
@@ -164,6 +160,7 @@
   for(const v of sales){
    if(v.borrado||v.anulada||!inScope(v)||!saleRelevant(v))continue;
    const original=day(v.fechaLocal||v.fecha,zone),returned=v.devuelta?day(v.fechaDevolucion,zone):'';
+   if(original&&inPeriod(original)&&out.salesCount!==null)out.salesCount++;else if(!original&&(from||to))out.salesCount=null;
    const a=saleAmounts(v);if(v.id!=null)out.sourceIds.sales.push(String(v.id));
    if(v.comisionAjusteRetroIncluido&&returned&&inPeriod(original)!==inPeriod(returned)){
     out.houseShareCents=null;out.artistShareCents=null;directionUnknown=true;warnings.add('retroactive-return-period-pending');
@@ -234,6 +231,7 @@
    const field=direct?'directExpensesCents':'generalExpensesCents';out[field]=sum([out[field],c]);
    if(g.categoria==='inventory'){out.inventoryExpenseUnclassified=true;warnings.add('unclassified-inventory-expense');}
   }
+  if(saleConflict||invalidPeriod||!out.coverage.sales||coverage.coherent===false)out.salesCount=null;
   if(saleConflict||unknownReturn||invalidPeriod||!out.coverage.sales){for(const k of ['salesCents','returnedCents','netCents','customerGrossCents','taxCents','costCents','artistShareCents','houseShareCents'])out[k]=null;}
   if(expenseConflict||invalidPeriod||!out.coverage.expenses){for(const k of ['expensesCents','directExpensesCents','generalExpensesCents'])out[k]=null;}
   if(!out.coverage.sales)warnings.add('missing-sales-coverage');if(!out.coverage.expenses)warnings.add('missing-expenses-coverage');if(invalidPeriod)warnings.add('invalid-period');

@@ -2752,17 +2752,17 @@ async function cargarHoy(){
   // tampoco le revela la ganancia al encargado — solo el conteo de ventas.
   const esDuenoHoy = (window.OCAuth && window.OCAuth.puedeGestionar && window.OCAuth.puedeGestionar());
   document.getElementById("heroSubtitulo").textContent = esDuenoHoy
-    ? tf("hoy.subOwner", { monto: fmtMoneyPend(data.resumenDia.gananciaHoy), n: data.resumenDia.ventasCount })
-    : tf("hoy.subStaff", { n: data.resumenDia.ventasCount });
+    ? tf("hoy.subOwner", { monto: fmtMoneyPend(data.resumenDia.gananciaHoy), n: data.resumenDia.ventasCount ?? "—" })
+    : tf("hoy.subStaff", { n: data.resumenDia.ventasCount ?? "—" });
   document.querySelectorAll(".fin-dueno").forEach(el => el.style.display = esDuenoHoy ? "" : "none");
 
   document.getElementById("resEntra").textContent = fmtMoneyPend(data.resumenDia.entra);
   document.getElementById("resSale").textContent = fmtMoneyPend(data.resumenDia.sale);
   document.getElementById("resGanancia").textContent = fmtMoneyPend(data.resumenDia.gananciaHoy);
   document.getElementById("resInventario").textContent = fmtMoneyPend(data.resumenDia.inventarioValorizado);
-  document.getElementById("resVentasCount").textContent = data.resumenDia.ventasCount;
+  document.getElementById("resVentasCount").textContent = data.resumenDia.ventasCount ?? "—";
   // v506: con "entra" desconocido (null) el promedio tambien es desconocido; antes null/n = 0 -> "$0.00".
-  const ticketProm = data.resumenDia.entra === null || data.resumenDia.entra === undefined ? null : (data.resumenDia.ventasCount > 0 ? data.resumenDia.entra / data.resumenDia.ventasCount : 0);
+  const ticketProm = data.resumenDia.entra === null || data.resumenDia.entra === undefined || data.resumenDia.ventasCount == null ? null : (data.resumenDia.ventasCount > 0 ? data.resumenDia.entra / data.resumenDia.ventasCount : 0);
   document.getElementById("resTicketProm").textContent = fmtMoneyPend(ticketProm);
 
   const puntito = (color) => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:9px;flex-shrink:0;"></span>`;
@@ -8405,8 +8405,8 @@ async function enviarResumenWhatsApp(){
   const L = ["*Daily summary — friendly-123*"];
   // v506: el mensaje que el dueno manda por WhatsApp no puede decir $0 si el monto es desconocido.
   L.push(rd.entra === null || rd.entra === undefined
-    ? `Today's sales: amount pending, it could not be confirmed in ${rd.ventasCount || 0} sale(s).`
-    : `Today's sales: ${fmtMoney(rd.entra)} in ${rd.ventasCount || 0} sale(s).`);
+    ? `Today's sales: amount pending, it could not be confirmed in ${rd.ventasCount ?? "—"} sale(s).`
+    : `Today's sales: ${fmtMoney(rd.entra)} in ${rd.ventasCount ?? "—"} sale(s).`);
   // JFC 2026-09-23: los pendientes se detallan por producto (antes solo "N rack(s)").
   if (totalPend > 0) {
     L.push(`Pending commissions: ${fmtMoney(totalPend)}.`);

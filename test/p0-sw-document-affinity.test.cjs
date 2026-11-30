@@ -3,7 +3,9 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const {chromium,webkit}=require('playwright');
 const {waitResolved}=require('./helpers/wait-resolved.cjs');
 const production=fs.readFileSync('docs/sw.js','utf8');
-const legacy=execFileSync('git',['show','89551cc07db38e0eaa8c8f690f17720c3097ab1f:docs/sw.js'],{encoding:'utf8'});
+const historicalFixture='lab/v939-research/fixtures/sw-89551cc07db38e0eaa8c8f690f17720c3097ab1f.js';
+assert.equal(execFileSync('git',['hash-object',historicalFixture],{encoding:'utf8'}).trim(),'0602cabe41e4a5bb87fc15ce41c8a52469520b2b');
+const legacy=fs.readFileSync(historicalFixture,'utf8');
 const narrow=src=>src.replace(/const SHELL = \[[\s\S]*?\n\];/,'const SHELL = ["./index.html","./late.js"];');
 const current=narrow(production),old=narrow(legacy);
 const shell=src=>/^const CACHE = "([^"]+)";/m.exec(src)[1];
