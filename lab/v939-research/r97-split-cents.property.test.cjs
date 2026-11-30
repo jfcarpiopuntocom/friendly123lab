@@ -36,3 +36,14 @@ test('R97: 10000 fractional legacy histories obey exact recorded cents',()=>{
  conserved(R(t,gross,r(150000)/100,r(200000)/1000));
  }
 });
+
+test('R97: optional PocketBase adapter conserves the same recorded cents',()=>{
+ const vm=require('node:vm'),src=fs.readFileSync('docs/pocketbase-client.js','utf8'),i=src.lastIndexOf('})();');
+ const w={localStorage:{getItem:k=>k==='F123_PB_URL'?'http://pb.fixture.invalid':null},fetch:async()=>{throw Error('no network')},console:{info(){},error(){},log(){},warn(){}},document:{addEventListener(){}},Response,URL,URLSearchParams,JSON,Date};w.window=w;vm.createContext(w);
+ vm.runInContext(src.slice(0,i)+'window.__split=calcularSplitVenta;\n'+src.slice(i),w);
+ for(const [gross,min,pct] of [[.055,0,10],[1,.055,0],[.035,.001,50]]){
+ const v=w.__split({tipo:'socio',comisionSocio:pct,minimoGarantizado:min},gross,0,0);
+ conserved(v);const expected=R({...base,pct,minimoGarantizado:min},gross,0,0);
+ for(const k of ['montoBruto','montoComisionSocio','montoNetoDueno'])assert.equal(v[k],expected[k]);
+ }
+});
