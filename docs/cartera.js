@@ -45,8 +45,9 @@
     var out = [];
     Object.keys(grupos).forEach(function (k) {
       var g = grupos[k];
-      var an = g.filter(_anidado);
-      var pl = g.filter(function (h) { return !_anidado(h); });
+      if (g.length === 1) { out.push(g[0]); return; }
+      var an = [], pl = [];
+      g.forEach(function (h) { (_anidado(h) ? an : pl).push(h); });
       /* Un anidado + un plano en la misma ventana = el par que dejo el bug.
          Se cuenta una sola vez. Si son todos de la misma forma, son
          movimientos distintos de verdad y van todos. */
