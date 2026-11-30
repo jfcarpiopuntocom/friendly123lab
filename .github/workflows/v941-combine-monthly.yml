@@ -1,0 +1,58 @@
+name: Lab v941 combine verified monthly simplification
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-combine-monthly.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Reconcile verified disjoint modules and preserve new RED witness
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 22de65b9611088910769fa343781d4c78b8d9766 a3bdcc49010b9bbf0807fac208b38518cb2ce60e 2c0661fd97e8e11c3d0ad3e526689e7cb828b8fc a13081799ff4377b94cc9947d12fd901781034ca lab/live-v941-research
+          test "$(git rev-parse origin/lab/live-v941-research)" = "22de65b9611088910769fa343781d4c78b8d9766"
+          git checkout -b lab/live-v941-research 22de65b9611088910769fa343781d4c78b8d9766
+          test "$(git hash-object docs/core/business-read-model.js)" = 26f05c058e6afb694fe28c085b939f5c40f0c7e6
+          git checkout a3bdcc49010b9bbf0807fac208b38518cb2ce60e -- docs/core/business-read-model.js lab/v941-research/monthly-dead-totals.property.test.cjs
+          git checkout 2c0661fd97e8e11c3d0ad3e526689e7cb828b8fc -- lab/v941-research/f27-business-net.red.cjs
+          set +e
+          node --test --test-reporter=tap lab/v941-research/f27-business-net.red.cjs > "$RUNNER_TEMP/f27" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/f27"
+          test "$code" = 1
+          grep -F '# pass 1' "$RUNNER_TEMP/f27"
+          grep -F '# fail 1' "$RUNNER_TEMP/f27"
+          grep -F 'safe exact net cannot depend on intermediate overflow' "$RUNNER_TEMP/f27"
+          git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git d303b687f783d66cc432650239a31360de8ff41c
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/business-read-model.test.js test/house-business-result.test.js test/risk75-monthly-identity.test.cjs test/invariantes.test.js test/stock-journal-invariants.test.cjs lab/v939-research/invariantes.property.test.cjs lab/v941-research/monthly-dead-totals.property.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),crypto=require('crypto'),assert=require('assert/strict'),m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          for(const p of ['invariantes.js','core/business-read-model.min.js','cartera.min.js'])assert.equal(m.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in docs/core/business-read-model.js|docs/core/business-read-model.min.js|docs/version-manifest.json|lab/v941-research/monthly-dead-totals.property.test.cjs|lab/v941-research/f27-business-net.red.cjs) ;; *) echo "Unexpected changed file: $p"; exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab v941: consolidate verified monthly simplification and preserve F27 RED'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-research
+          git rev-parse HEAD
