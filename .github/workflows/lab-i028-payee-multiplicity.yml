@@ -1,0 +1,42 @@
+name: Lab I028 payee multiplicity
+on:
+  push:
+    branches: [lab/v939-i028-payee-multiplicity-1130]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Reproduce historical RED, then candidate GREEN
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=4e69948f9405f1effb96e7b1411f118e20c180e7
+          tmp="$(mktemp -d)"
+          git worktree add --detach "$tmp/base" "$base"
+          trap 'git worktree remove --force "$tmp/base"; rmdir "$tmp"' EXIT
+          test "$(git -C "$tmp/base" hash-object docs/core/payout-ledger.js)" = e0872ff47a1f8de18aa7e4aefdf161df0f606d06
+          test "$(git hash-object docs/core/ledger.js)" = fa864309a41bbdabd34ee14986527a5ade54cf5f
+          testfile=lab/v939-research/i028-payee-multiplicity.property.test.cjs
+          set +e
+          F123_I028_ROOT="$tmp/base" node --test "$testfile" > "$tmp/red.log" 2>&1
+          code=$?
+          set -e
+          cat "$tmp/red.log"
+          test "$code" -ne 0
+          grep -q 'fail 5' "$tmp/red.log"
+          grep -q 'pass 1' "$tmp/red.log"
+          rm "$tmp/red.log"
+          node --test "$testfile"
+          tests=(test/ledger-v1.test.js test/payout-ledger-v448.test.js test/p0-v767-payout-devoluciones-agrupadas.test.js test/commission-partial-balance.test.js test/commissions-hugo-paco-luis.test.js test/payout-audit-2026-10-07.test.js test/payout-anulada-retencion-2026-10-07.test.js)
+          echo I028-HISTORICAL-BASE
+          (cd "$tmp/base" && node --test "${tests[@]}")
+          echo I028-HISTORICAL-CANDIDATE
+          node --test "${tests[@]}"
