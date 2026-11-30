@@ -51,18 +51,18 @@
   const out={salesCents:0,returnedCents:0,netCents:0,costCents:0,expensesCents:0,marginCents:0,marginLessExpensesCents:0,rows:[],expenses:[],undatedReturns:0,undatedExpenses:0,unassignedExpenses:[],invalid:0};
   const seen=new Set();
   for(const v of sales||[]){if(!v||v.borrado||v.anulada)continue;const key=receiptKey(v);if(key!==null){if(seen.has(key))continue;seen.add(key);}
-   const units=finite(v.cantidad),price=finite(v.precioUnit),cost=finite(v.costoUnit),original=saleDay(v,zone);
+   const units=finite(v.cantidad),price=finite(v.precioUnit),original=saleDay(v,zone);
    const returnDay=v.devuelta?day(v.fechaDevolucion,zone):'';
    if(original&&original.slice(0,7)!==month&&(!v.devuelta||returnDay&&returnDay.slice(0,7)!==month))continue;
    if(units===null||units<=0||price===null||!original){out.invalid++;continue;}
-   const amounts=saleAmounts(v),amount=amounts.revenueCents,c=amounts.costCents;
+   const amount=saleAmounts(v).revenueCents;
    if(!Number.isSafeInteger(amount)){out.invalid++;continue;}
-   function add(date,sign){if(date.slice(0,7)!==month)return;out.rows.push({id:v.productoId||v.id||v.productoNombre,sourceId:v.id==null?null:String(v.id),product:v.productoNombre||v.nombre||'',units:sign*units,amountCents:sign*amount,returned:sign<0});if(sign>0)out.salesCents+=amount;else out.returnedCents+=amount;if(c===null||!Number.isSafeInteger(c))out.costCents=null;else if(out.costCents!==null)out.costCents+=sign*c;}
+   function add(date,sign){if(date.slice(0,7)!==month)return;out.rows.push({id:v.productoId||v.id||v.productoNombre,sourceId:v.id==null?null:String(v.id),product:v.productoNombre||v.nombre||'',units:sign*units,amountCents:sign*amount,returned:sign<0});}
    add(original,1);
-   if(v.devuelta){const returned=day(v.fechaDevolucion,zone);if(returned)add(returned,-1);else {out.undatedReturns++;out.costCents=null;}}
+   if(v.devuelta){if(returnDay)add(returnDay,-1);else out.undatedReturns++;}
   }
   seen.clear();
-  for(const g of expenses||[]){if(!g||g.borrado)continue;const expenseDay=day(g.fecha,zone);if(!expenseDay){out.undatedExpenses++;out.unassignedExpenses.push(g);out.expensesCents=null;continue;}if(expenseDay.slice(0,7)!==month)continue;const key=receiptKey(g);if(key!==null){if(seen.has(key))continue;seen.add(key);}out.expenses.push(g);const amount=finite(g.monto),c=amount===null?null:Math.round(amount*100);if(c===null||!Number.isSafeInteger(c))out.expensesCents=null;else if(out.expensesCents!==null)out.expensesCents+=c;}
+  for(const g of expenses||[]){if(!g||g.borrado)continue;const expenseDay=day(g.fecha,zone);if(!expenseDay){out.undatedExpenses++;out.unassignedExpenses.push(g);continue;}if(expenseDay.slice(0,7)!==month)continue;const key=receiptKey(g);if(key!==null){if(seen.has(key))continue;seen.add(key);}out.expenses.push(g);}
   // Keep the legacy report's row layout; all monetary totals use the same core.
   const shared=businessResult({sales,expenses,month,zone});
   for(const field of ['salesCents','returnedCents','netCents','costCents','expensesCents'])out[field]=shared[field];
