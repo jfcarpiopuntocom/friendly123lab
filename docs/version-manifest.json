@@ -34,7 +34,7 @@
     "./sync-yjs.min.js": "sha256-fb7917046de751240c2575173d263ac6dd1744cfca100cae56b72cdb1399e159",
     "./owner-approved-inventory-repair.js": "sha256-02a1fd60b355ecf58900eec1defffd0bd0397088eaa8c2e5a74d5901af7b7095",
     "./sync-latencia.min.js": "sha256-65156112ed57c12b3276864dfe085e5a78cdd5cc959592e00e452f7ef3da900d",
-    "./invariantes.js": "sha256-4df7170b0f6f1227ce3b6ffadf9feaac7843d63cb274699a3b6ab230ff8ecdbc",
+    "./invariantes.js": "sha256-104364773437ae2822800d0af16146af03e73bd106db3ca3a84d4d96fc6536f0",
     "./licencia-prueba.min.js": "sha256-c1ae04997d873d9db82db82d6cfc5fa6863cb6d08893d06cd28c4afb89239394",
     "./vendor/yjs-bundle.min.js": "sha256-a723f1618428ef38937626e8b72165a31ac41894fe7ab07f83d9bbb6cdd0176a",
     "./vendor/yparty-piloto.min.js": "sha256-6d8de35545d6248b2038513b9b348db0b69a9b6a5e79b97edb4bcfee62926b83",
