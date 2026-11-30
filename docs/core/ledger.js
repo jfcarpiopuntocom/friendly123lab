@@ -223,7 +223,7 @@
       a.debitCents += l.debitCents; a.creditCents += l.creditCents;
       if (l.account === "2000") {
         const k = l.personId || UNASSIGNED;
-        byPerson[k] = (byPerson[k] || 0) + l.creditCents - l.debitCents; // pasivo: Haber - Debe = Pendiente
+        Object.defineProperty(byPerson, k, {value:(Object.hasOwn(byPerson,k) ? byPerson[k] : 0) + l.creditCents - l.debitCents, enumerable:true, writable:true, configurable:true}); // pasivo: Haber - Debe = Pendiente
       }
     }));
     ACCOUNTS.forEach((c) => {
