@@ -17,3 +17,19 @@ test('replayed manual charge opId counts once, irrespective of receipt IDs or en
   assert.equal(R.calcularSaldo(h,'syn',[]).saldo,-n,'replayed charge opId');
  }
 });
+
+test('allocation addressed to a replay alias is retained without duplicating the charge',()=>{
+ const a=cargo('a','charge-1',false),b=cargo('b','charge-1',true);
+ const p={id:'p',tipo:'cartera_abono',ts:1790000000001,datos:{clienteId:'syn',monto:10,opId:'p1'}};
+ const alloc={id:'alloc',tipo:'cartera_aplicacion',ts:1790000000002,datos:{clienteId:'syn',abonoId:'p',cargoKey:'cargo:b',monto:10,accion:'aplicar',opId:'alloc-1'}};
+ for(const records of [[a,b,p,alloc],[alloc,p,b,a]]){
+ const before=JSON.stringify(records),out=R.calcularSaldo(records,'syn',[]);
+ assert.equal(out.saldo,-25);assert.equal(out.movimientos.filter(m=>m.tipo==='cargo').length,1);
+ assert.equal(out.movimientos.find(m=>m.tipo==='cargo').pendiente,25);
+ assert.equal(out.conflictosAplicacion,0);assert.equal(JSON.stringify(records),before);
+ }
+});
+test('same fact ID used by distinct manual charge opIds remains provisional',()=>{
+ const out=R.calcularSaldo([cargo('same','x',false),cargo('same','y',true)],'syn',[]);
+ assert.equal(out.saldo,-70);assert.ok(out.conflictosIdentidadExperimental>0);
+});
