@@ -73,4 +73,4 @@ function decode(manifest,digest,body){
  let p;while(!(p=it.next()).done)for(const x of p.value)records.push(x);
  return {...p.value,records};
 }
-module.exports={encode,encodeTo,read,readFrom,decode,MAX_RAW,MAX_WIRE};
+module.exports={encode,encodeTo,read,readFrom,decode,validateManifest:validate,MAX_RAW,MAX_WIRE};
