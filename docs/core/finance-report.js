@@ -10,7 +10,7 @@
   function salesByScope(sales, events, zone) {
     const buckets=new Map(),scopeKey=v=>events?RM.eventKey(v,zone):String(v.ubicacionId||'');
     const put=(key,records)=>{
-      if(!key)return;
+      if(key==null)return;
       let bucket=buckets.get(key);if(!bucket)buckets.set(key,bucket=[]);
       for(const v of records)bucket.push(v);
     };
@@ -19,7 +19,7 @@
     for(const v of anonymous)put(scopeKey(v),[v]);
     for(const g of groups.values()){
       if(!g.repeats){put(scopeKey(g.first),[g.first]);continue;}
-      const keys=new Set(g.repeats.map(scopeKey));keys.delete('');keys.delete(null);
+      const keys=new Set(g.repeats.map(scopeKey));keys.delete(null);keys.delete(undefined);
       // Cap additional references under adversarial cross-scope conflicts.
       extra+=Math.max(0,keys.size-1)*g.repeats.length;if(extra>sales.length)return null;
       for(const key of keys)put(key,g.repeats);
