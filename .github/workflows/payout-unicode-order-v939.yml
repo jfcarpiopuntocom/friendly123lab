@@ -1,0 +1,66 @@
+name: Lab F12 Unicode receipt identity
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/payout-unicode-order-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify Unicode multiset semantics and prior payment contracts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-research c6c7f6618464424867c1faa06d52a410a17ec65c 5e95bcd2c0296eb61f4bfe0ea0e7a342eda1af98
+          test "$(git rev-parse origin/lab/v939-research)" = "25331fc71710d41cb7d5dcd6329f66706c189c40"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          git checkout 5e95bcd2c0296eb61f4bfe0ea0e7a342eda1af98 -- lab/v939-research/payout-unicode-order.property.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='equivalent multisets' lab/v939-research/payout-unicode-order.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$red" = 1
+          grep -F 'not ok 1 - F12 Unicode: equivalent multisets' "$RUNNER_TEMP/red"
+          grep -F '1 !== 0' "$RUNNER_TEMP/red"
+          git diff c6c7f6618464424867c1faa06d52a410a17ec65c 5e95bcd2c0296eb61f4bfe0ea0e7a342eda1af98 -- docs/core/payout-ledger.js | git apply --index
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=60000 test/ledger-v1.test.js test/payout-ledger-v448.test.js test/payout-audit-2026-10-07.test.js test/payout-idempotencia-2026-10-07.test.js test/payout-fijacion-2026-10-07.test.js test/payout-anulada-retencion-2026-10-07.test.js test/product-sheet-direction-continuity.test.js lab/v939-research/payment-projection-reuse.property.test.cjs lab/v939-research/payout-unicode-order.property.test.cjs
+          node - <<'NODE'
+          const cp=require('child_process'),assert=require('assert/strict'),R=require('./docs/core/payout-ledger.js');
+          const O=new Function('module','globalThis',cp.execFileSync('git',['show','25331fc71710d41cb7d5dcd6329f66706c189c40:docs/core/payout-ledger.js'],{encoding:'utf8'})+';return module.exports;')({exports:{}},{});
+          const items=Array.from({length:10000},(_,i)=>({kind:'sale',sourceId:'s'+(10000-i),payeeId:'p',amountCents:1}));
+          const p={id:'r',opId:'o',status:'paid',locationId:'l',payeeId:'p',amountCents:items.length,items},q={...p,items:[...items].reverse()};
+          assert.deepEqual(R.mergePaymentEvidence([p,q]),O.mergePaymentEvidence([p,q]));
+          const a=[],b=[],measure=f=>{const t=performance.now();f.mergePaymentEvidence([p,q]);return performance.now()-t};
+          for(let i=0;i<7;i++){if(i%2){b.push(measure(R));a.push(measure(O))}else{a.push(measure(O));b.push(measure(R))}}
+          const med=x=>[...x].sort((a,b)=>a-b)[3];
+          console.log('LAB_UNICODE',JSON.stringify({items:items.length,before:a,after:b,p50Before:med(a),p50After:med(b),ratio:med(a)/med(b)}));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/core/payout-ledger.js|docs/core/payout-ledger.min.js|docs/version-manifest.json|lab/v939-research/payout-unicode-order.property.test.cjs) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab F12: order-independent canonical payment item signatures'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
