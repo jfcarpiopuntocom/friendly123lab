@@ -101,7 +101,8 @@
       const d=RM.saleDay(v,zone);
       const returnDay=v.devuelta?RM.day(v.fechaDevolucion,zone):'';
       const signs=[within(d)?1:0,v.devuelta&&within(returnDay)?-1:0].filter(Boolean);
-      if(!signs.length)continue;
+      const unknownReturn=v.devuelta&&!returnDay&&(within(d)||!d);
+      if(!signs.length&&!unknownReturn)continue;
       if(id&&!conflicting){if(seen.has(id))continue;seen.add(id);}
       let key,name;
       if(by==='weekday')key=name=d?new Date(d+'T12:00:00Z').getUTCDay():null;
@@ -109,7 +110,7 @@
       else [key,name]=(GROUPS[by]||GROUPS.product)(v,zone);
       key=key===null||key===undefined||key===''?'—':String(key);
       if(!groups.has(key))groups.set(key,blank(key,name==null||name===''?key:name));
-      if(conflicting){invalidate(total);invalidate(groups.get(key));continue;}
+      if(conflicting||unknownReturn){invalidate(total);invalidate(groups.get(key));continue;}
       const amounts=RM.saleAmounts(v);
       for(const sign of signs){add(groups.get(key),amounts,sign);add(total,amounts,sign);}
     }
