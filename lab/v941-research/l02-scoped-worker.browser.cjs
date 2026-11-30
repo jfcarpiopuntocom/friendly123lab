@@ -6,6 +6,9 @@ const old=new Function('module','globalThis','require',cp.execFileSync('git',['s
 const sale=(id,loc,extra={})=>({id,ubicacionId:loc,ubicacionNombre:loc,eventoId:loc,eventoNombre:loc,fecha:'2026-11-01',cantidad:1,precioUnit:35,costoUnit:10,noCommission:true,...extra});
 const period={from:'2026-11-01',to:'2026-11-30'};
 const fixtures=[
+ {sales:[sale('a','r1'),sale('b','r2'),sale('c','r3')],expenses:[{id:'conflict',ubicacionId:'r1',fecha:'2026-11-01',monto:2},{id:'conflict',ubicacionId:'todas',fecha:'2026-11-01',monto:3},{id:'good',ubicacionId:'r2',fecha:'2026-11-01',monto:4}],period},
+ {sales:[sale('a','r1',{precioUnit:90071992547409.9,costoUnit:0}),sale('b','r1',{fecha:'2026-10-01',precioUnit:0,costoUnit:1,devuelta:true,fechaDevolucion:'2026-11-02'}),sale('c','r2',{precioUnit:0,costoUnit:0})],expenses:[{id:'g',fecha:'2026-11-01',monto:1,ubicacionId:'r1',eventoId:'r1'}],period},
+
  {sales:[sale('c','a'),sale('c','b',{precioUnit:99,borrado:true,fecha:'2026-10-01'}),sale('good','b'),sale('other','c')],period},
  {sales:[sale('old','a',{fecha:'2026-10-01'}),sale('new','b'),sale('c','a'),sale('c','b',{precioUnit:99})],adjustments:[{id:'x',ventaId:'old',fecha:'2026-11-10',montoComisionSocio:1,montoNetoDueno:-1},{id:'y',ventaId:'c',fecha:'2026-11-10',montoComisionSocio:1,montoNetoDueno:-1}],period},
  {sales:[sale('','a'),sale('','b'),sale('x','c')],adjustments:[{id:'x',ventaId:'',fecha:'2026-11-10',montoComisionSocio:1,montoNetoDueno:-1}],period},
@@ -40,6 +43,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]])test('L02 '
  }),{input,events});
  assert.equal(got.error,undefined);
  assert.deepEqual(got.rows,old.build(input,events));
+ if(input===fixtures[0])assert.equal(got.rows[0].result.expensesCents,null);
+ if(input===fixtures[1])assert.equal(got.rows[0].result.contributionCents,Number.MAX_SAFE_INTEGER);
+
  }
  for(const p of assets.keys())assert.ok(requested.includes(p),'real worker fetched '+p);
  assert.deepEqual(blocked,[]);
