@@ -1,0 +1,43 @@
+name: Lab v941 L23 combined finance indices
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l23-finance-indices.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Same core, fixed corpus, all three indexed inputs versus full scan
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 4f82c31da4fd2d8acea77375620cde3f5e72a059 81e668c36dc90d6ee28e0ef650d6a959b881d76d 31d32eaf1274e2b7b297387e8aa4a5b18597fc39
+          git checkout --detach 4f82c31da4fd2d8acea77375620cde3f5e72a059
+          node --expose-gc - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict');
+          const RM=require('./docs/core/business-read-model.js');
+          const source=ref=>cp.execFileSync('git',['show',ref+':docs/core/finance-report.js'],{encoding:'utf8'});
+          const sources={full:source('31d32eaf1274e2b7b297387e8aa4a5b18597fc39'),prior:source('81e668c36dc90d6ee28e0ef650d6a959b881d76d'),all:fs.readFileSync('docs/core/finance-report.js','utf8')};
+          const load=(s,r=RM)=>new Function('module','globalThis','require',s+';return module.exports')({exports:{}},{},()=>r);
+          const apis=Object.fromEntries(Object.entries(sources).map(([k,v])=>[k,load(v)]));
+          const med=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
+          for(const groups of [10,100,500]){
+            const n=10000,sales=Array.from({length:n},(_,i)=>({id:'s'+i,ubicacionId:'r'+i%groups,fecha:i%2?'2026-10-01':'2026-11-01',cantidad:1,precioUnit:35,costoUnit:5,noCommission:true}));
+            const expenses=Array.from({length:n},(_,i)=>({id:'g'+i,ubicacionId:'r'+i%groups,fecha:'2026-11-01',monto:1}));
+            const adjustments=Array.from({length:n},(_,i)=>({id:'a'+i,ventaId:'s'+i,fecha:'2026-11-10',montoComisionSocio:1,montoNetoDueno:-1}));
+            const input={sales,expenses,adjustments,period:{from:'2026-11-01',to:'2026-11-30'}},expected=apis.full.build(input,false);
+            assert.equal(expected[0].result.netCents,17500000);assert.equal(expected[0].result.expensesCents,1000000);assert.equal(expected[0].result.houseAdjustmentsCents,-1000000);
+            for(const api of Object.values(apis))assert.deepEqual(api.build(input,false),expected);
+            const keys=Object.keys(apis),samples=Object.fromEntries(keys.map(k=>[k,[]]));
+            for(let i=0;i<3;i++)for(const k of keys.slice(i).concat(keys.slice(0,i))){global.gc();const start=performance.now();apis[k].build(input,false);samples[k].push(performance.now()-start);}
+            const counts={};for(const k of keys){const c={sales:0,expenses:0,adjustments:0};load(sources[k],{...RM,businessResult(i){for(const p of Object.keys(c))c[p]+=(i[p]||[]).length;return RM.businessResult(i)}}).build(input,false);counts[k]=c;}
+            console.log('L23_ALL',JSON.stringify({groups,n,median:Object.fromEntries(keys.map(k=>[k,med(samples[k])])),samples,counts}));
+          }
+          NODE
+          git diff --exit-code
