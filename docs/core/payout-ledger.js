@@ -59,19 +59,41 @@
   // verified projection until the owner resolves it. No receipt is edited.
   function mergePaymentEvidence(records, priorConflicts) {
     const all = (records || []).concat((priorConflicts || []).flatMap(c=>c.records || []));
-    const unique = [...new Map(all.filter(p=>p && p.id && p.opId).map(p=>[stableJSON(p),p])).values()];
-    const groups = [];
-    unique.forEach(p=>{
-      const joined=groups.filter(g=>g.some(x=>x.id===p.id || x.opId===p.opId));
-      const group=[p].concat(...joined);
-      joined.forEach(g=>groups.splice(groups.indexOf(g),1)); groups.push(group);
-    });
+    // Distinct string IDs and opIds cannot share canonical JSON or a component.
+    // This is the common case; no serialization or per-receipt graph is needed.
+    const valid=all.filter(p=>p && p.id && p.opId),ids=new Set(),ops=new Set();
+    if(valid.every(p=>{
+      if(typeof p.id!=='string'||typeof p.opId!=='string'||!Object.prototype.hasOwnProperty.call(p,'id')||!Object.prototype.hasOwnProperty.call(p,'opId')||!Array.isArray(p.items)||p.items.some(it=>!it||typeof it!=='object')||ids.has(p.id)||ops.has(p.opId))return false;
+      ids.add(p.id);ops.add(p.opId);return true;
+    }))return {payouts:valid.sort((a,b)=>String(a.id).localeCompare(String(b.id))),conflicts:[]};
+    // Canonical bytes are computed once. Connected components are merged via
+    // two identity indexes and union-by-size; preserve legacy group order even
+    // when localeCompare ties (e.g. Unicode normalization).
+    const unique = new Map(valid.map(p=>[stableJSON(p),p]));
+    const byId=new Map(),byOp=new Map(),groups=new Set();
+    function root(g){while(g&&g.parent!==g){g.parent=g.parent.parent;g=g.parent;}return g;}
+    let order=0;
+    for(const [bytes,p] of unique){
+      const a=root(byId.get(p.id)),b=root(byOp.get(p.opId));
+      const joined=a&&b&&a!==b?[a,b].sort((x,y)=>x.order-y.order):a||b?[a||b]:[];
+      const node={p,bytes,next:null};
+      let tail=node,size=1,g={parent:null,size:1};
+      for(const x of joined){
+        tail.next=x.head;tail=x.tail;size+=x.size;groups.delete(x);
+        if(x.size>g.size)g=x;
+      }
+      for(const x of joined)x.parent=g;
+      g.parent=g;g.head=node;g.tail=tail;g.size=size;g.order=order++;
+      byId.set(p.id,g);byOp.set(p.opId,g);groups.add(g);
+    }
     const payouts=[],conflicts=[];
-    groups.forEach(g=>{
-      g.sort((a,b)=>stableJSON(a).localeCompare(stableJSON(b)));
-      payouts.push(g[0]);
-      if(new Set(g.map(requestSignature)).size>1)conflicts.push({key:g.map(p=>String(p.opId)).sort()[0],records:g});
-    });
+    for(const g of groups){
+      const members=[];for(let n=g.head;n;n=n.next)members.push(n);
+      members.sort((a,b)=>a.bytes.localeCompare(b.bytes));
+      const records=members.map(n=>n.p);
+      payouts.push(records[0]);
+      if(new Set(records.map(requestSignature)).size>1)conflicts.push({key:records.map(p=>String(p.opId)).sort()[0],records});
+    }
     payouts.sort((a,b)=>String(a.id).localeCompare(String(b.id)));
     conflicts.sort((a,b)=>a.key.localeCompare(b.key));
     return {payouts,conflicts};
@@ -185,17 +207,23 @@
     return out;
   }
 
-  function hasLedgerFact(payouts, obligation) {
-    const k = key(obligation.kind, obligation.sourceId, obligation.payeeId);
-    return (Array.isArray(payouts) ? payouts : []).some((p) => p && p.status === "paid" && (Array.isArray(p.items) ? p.items : []).some((it) => key(it.kind, it.sourceId, it.payeeId) === k));
-  }
-
   function buildObligations(input) {
     const sales = Array.isArray(input && input.sales) ? input.sales : [];
     const adjustments = Array.isArray(input && input.adjustments) ? input.adjustments : [];
     const locations = Array.isArray(input && input.locations) ? input.locations : [];
     const payouts = verifiedPayouts(Array.isArray(input && input.payouts) ? input.payouts : [], input && input.payoutConflicts);
     const evidence = (input && input.payouts || []).concat((input && input.payoutConflicts || []).flatMap(c=>c.records || []));
+    // Legacy paid flags are suppressed by any ledger evidence (including conflicts).
+    // Build this index only if a legacy flag is encountered; same key as before.
+    let ledgerKeys;
+    function hasLedgerFact(o){
+      if(!ledgerKeys){
+        ledgerKeys=new Set();
+        for(const p of evidence)if(p&&p.status==="paid"&&Array.isArray(p.items))
+          for(const it of p.items)ledgerKeys.add(key(it.kind,it.sourceId,it.payeeId));
+      }
+      return ledgerKeys.has(key(o.kind,o.sourceId,o.payeeId));
+    }
     const month = String(input && input.month || "");
     const locationId = input && input.locationId != null ? String(input.locationId) : null;
     const locMap = new Map(locations.map((u) => [String(u.id), u]));
@@ -226,7 +254,7 @@
       if (locationId && String(v.ubicacionId) !== locationId) return;
       obligationsForSale(v, locMap.get(String(v.ubicacionId))).forEach((o) => {
         const total = Math.abs(o.amountCents);
-        const legacy = o.legacyPaid && !hasLedgerFact(evidence, o) ? total : 0;
+        const legacy = o.legacyPaid && !hasLedgerFact(o) ? total : 0;
         const byPayout = applied.get(key(o.kind, o.sourceId, o.payeeId)) || 0;
         const paidCents = legacy + byPayout;
         const overpaidCents = Math.max(0, paidCents - total);
@@ -269,7 +297,7 @@
     };
     const consumedReturn = (o) => {
       const abs = Math.abs(o.amountCents);
-      const legacy = o.legacyPaid && !hasLedgerFact(evidence, o) ? abs : 0;
+      const legacy = o.legacyPaid && !hasLedgerFact(o) ? abs : 0;
       return o.amountCents < 0 ? Math.min(abs, legacy + (applied.get(key(o.kind, o.sourceId, o.payeeId)) || 0)) : 0;
     };
     // Lo ya consumido por devoluciones de una venta, por persona. Sin filtro de mes: es un hecho
@@ -316,7 +344,7 @@
       if (locationId && String(v.ubicacionId) !== locationId) return;
       obligationsForSale(Object.assign({}, v, { anulada: false }), locMap.get(String(v.ubicacionId))).forEach((s) => {
         if (s.amountCents <= 0) return;
-        const legacy = s.legacyPaid && !hasLedgerFact(evidence, s) ? s.amountCents : 0;
+        const legacy = s.legacyPaid && !hasLedgerFact(s) ? s.amountCents : 0;
         const paidGross = legacy + (applied.get(key("sale", s.sourceId, s.payeeId)) || 0);
         // v598: lo que una devolucion ya recupero no se vuelve a descontar aqui.
         const paidSale = Math.max(0, paidGross - consumedReturnsFor(v, s.payeeId));
@@ -347,7 +375,7 @@
         /* Negative adjustments reduce the next amount due; they are not themselves
            a cash payout. They remain pending until a payout consumes the net balance. */
         const abs = Math.abs(o.amountCents);
-        const legacy = o.legacyPaid && !hasLedgerFact(evidence, o) ? abs : 0;
+        const legacy = o.legacyPaid && !hasLedgerFact(o) ? abs : 0;
         const byPayout = applied.get(key(o.kind, o.sourceId, o.payeeId)) || 0;
         const paidCents = o.amountCents < 0 ? Math.min(abs, legacy + byPayout) : legacy + byPayout;
         const remainder = abs - paidCents;
