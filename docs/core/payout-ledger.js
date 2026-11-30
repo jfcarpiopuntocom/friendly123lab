@@ -132,12 +132,32 @@
 
   function obligationsForFact(kind, fact, parts, fallbackPayee, fallbackAmount) {
     const reparto = Array.isArray(parts) ? parts.filter(Boolean) : [];
-    return (reparto.length ? reparto : [null]).map((r, i) => ({
+    const rows = (reparto.length ? reparto : [null]).map((r, i) => ({
       kind, sourceId: String(fact.id), payeeId: r ? String(r.promotoraId || "") || null : fallbackPayee(),
       amountCents: cents(r ? r.monto : fallbackAmount),
       order: String(fact.fecha || "") + "|" + String(i).padStart(4, "0"),
       locationId: String(fact.ubicacionId || ""), legacyPaid: !!fact.liquidada
     })).filter(x => x.amountCents !== 0);
+    // A receipt identifies a source/payee, not an individual role in reparto.
+    // The usual single-payee-part and distinct-payee paths keep their rows.
+    if (rows.length < 2 || new Set(rows.map(r => r.payeeId)).size === rows.length) return rows;
+    const byPayee = new Map(), ambiguous = new Set();
+    for (const row of rows) {
+      const prior = byPayee.get(row.payeeId);
+      if (!prior) byPayee.set(row.payeeId, {...row});
+      else if (Math.sign(prior.amountCents) !== Math.sign(row.amountCents) ||
+               !Number.isSafeInteger(prior.amountCents) || !Number.isSafeInteger(row.amountCents) ||
+               !Number.isSafeInteger(prior.amountCents + row.amountCents)) ambiguous.add(row.payeeId);
+      else prior.amountCents += row.amountCents;
+    }
+    // Mixed-sign and unsafe totals are outside this refinement. Do not net
+    // or silently drop historical rows without a separate domain contract.
+    const seen = new Set();
+    return rows.filter(row => {
+      if (ambiguous.has(row.payeeId)) return true;
+      if (seen.has(row.payeeId)) return false;
+      seen.add(row.payeeId); return true;
+    }).map(row => ambiguous.has(row.payeeId) ? row : byPayee.get(row.payeeId));
   }
 
   function obligationsForSale(v, location) {
