@@ -5,19 +5,23 @@ const {createHash}=require("node:crypto");
 const {gzipSync,gunzipSync}=require("node:zlib");
 const MAX_RAW=8*1024*1024, MAX_WIRE=MAX_RAW+65536;
 const sha=b=>createHash("sha256").update(b).digest("hex");
-function encode(records,size,compressed=true){
+function encodeTo(records,size,emit,compressed=true){
  if(!Array.isArray(records)||!Number.isSafeInteger(size)||size<1||size>4096)throw Error("invalid batch");
- const entries=[],buffers=[];
+ const entries=[];
  for(let i=0;i<records.length;i+=size){
   const raw=Buffer.from(JSON.stringify(records.slice(i,i+size)));
   if(raw.length>MAX_RAW)throw Error("raw size limit");
   const wire=compressed?gzipSync(raw,{level:6}):raw;
   if(wire.length>MAX_WIRE)throw Error("wire size limit");
   entries.push({start:i,count:Math.min(size,records.length-i),raw:raw.length,wire:wire.length,hash:sha(raw)});
-  buffers.push(wire);
+  emit(wire);
  }
  const manifest=Buffer.from(JSON.stringify({version:1,compressed,count:records.length,entries}));
- return {manifest,digest:sha(manifest),body:Buffer.concat(buffers)};
+ return {manifest,digest:sha(manifest)};
+}
+function encode(records,size,compressed=true){
+ const buffers=[];
+ return {...encodeTo(records,size,wire=>buffers.push(wire),compressed),body:Buffer.concat(buffers)};
 }
 function validate(manifest,digest){
  if(sha(manifest)!==digest)throw Error("manifest digest");
@@ -33,12 +37,12 @@ function validate(manifest,digest){
 }
 // Each segment is verified in isolation before yield. The final complete
 // marker requires all declared segments and no trailing bytes.
-function* read(manifest,digest,body){
+function* readFrom(manifest,digest,take){
  const m=validate(manifest,digest);
- let offset=0,count=0;
+ let count=0;
  for(const e of m.entries){
-  if(body.length-offset<e.wire)return {complete:false,count,reason:"truncated"};
-  const wire=body.subarray(offset,offset+e.wire);
+  const wire=take(e.wire);
+  if(!Buffer.isBuffer(wire)||wire.length!==e.wire)return {complete:false,count,reason:"truncated"};
   let raw,records;
   try{
    raw=m.compressed?gunzipSync(wire,{maxOutputLength:e.raw}):wire;
@@ -46,13 +50,22 @@ function* read(manifest,digest,body){
    records=JSON.parse(raw.toString("utf8"));
    if(!Array.isArray(records)||records.length!==e.count)throw Error("count");
   }catch(_){return {complete:false,count,reason:"invalid-segment"};}
-  offset+=e.wire;count+=e.count;yield records;
+  count+=e.count;yield records;
  }
- return {complete:offset===body.length,count,reason:offset===body.length?null:"trailing-data"};
+ const extra=take(1);
+ if(!Buffer.isBuffer(extra))throw Error("invalid reader");
+ const complete=extra.length===0;
+ return {complete,count,reason:complete?null:"trailing-data"};
+}
+function* read(manifest,digest,body){
+ let offset=0;
+ return yield* readFrom(manifest,digest,n=>{
+  const bytes=body.subarray(offset,offset+n);offset+=bytes.length;return bytes;
+ });
 }
 function decode(manifest,digest,body){
  const it=read(manifest,digest,body),records=[];
  let p;while(!(p=it.next()).done)for(const x of p.value)records.push(x);
  return {...p.value,records};
 }
-module.exports={encode,read,decode,MAX_RAW,MAX_WIRE};
+module.exports={encode,encodeTo,read,readFrom,decode,MAX_RAW,MAX_WIRE};
