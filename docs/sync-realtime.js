@@ -1565,13 +1565,14 @@
   async function indexarFichas(entradas) {
     var out = Object.create(null);
     // Bound concurrent digests; a full notebook must not enqueue thousands of crypto jobs at once.
-    for (var i = 0; i < entradas.length; i += 128) {
-      await Promise.all(entradas.slice(i, i + 128).map(async function (e) {
-        var serial = JSON.stringify(e.registro), firma = await firmaFicha(serial);
-        var dato = e.registro.dato, k = e.pref;
-        if (dato) k += !identidadPorContenido(e.registro.lista) && dato.id != null && dato.id !== "" ? String(dato.id) : firma;
-        out[k] = { registro: JSON.parse(serial), firma: firma, tam: serial.length };
+    var snapshot = entradas.map(function (e) { return {pref:e.pref, serial:JSON.stringify(e.registro)}; });
+    for (var i = 0; i < snapshot.length; i += 128) {
+      var lote = await Promise.all(snapshot.slice(i, i + 128).map(async function (e) {
+        var registro = JSON.parse(e.serial), dato = registro.dato, firma = await firmaFicha(e.serial), k = e.pref;
+        if (dato) k += !identidadPorContenido(registro.lista) && dato.id != null && dato.id !== "" ? String(dato.id) : firma;
+        return [k, { registro: registro, firma: firma, tam: e.serial.length }];
       }));
+      lote.forEach(function (par) { out[par[0]] = par[1]; });
     }
     return out;
   }
@@ -1648,7 +1649,7 @@
       for (var i = 0; i < enviadosAhora; i++) {
         var id = "fi-" + uuidCorto(), lam = lamportActual();
         var buf = await cifrar(claveActual, { tipo: TIPO_FICHAS, deviceId: deviceId(), lamport: lam, payload: trozos[i].datos });
-        if (ws !== sock || sock.readyState !== WebSocket.OPEN) return;
+        if (ws !== sock || sock.readyState !== WebSocket.OPEN || generacionFicha !== _conexionGeneracion || fk !== claveFirmasFichas(sock)) return;
         _fichasEnVuelo[id] = { key: fk, firmas: trozos[i].firmas };
         sock.send(JSON.stringify({ k: "op", ack: 1, id: id, lam: lam, c: ab2b64(buf) }));
       }
