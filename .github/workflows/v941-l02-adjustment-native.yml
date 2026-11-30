@@ -1,0 +1,25 @@
+name: Lab v941 L02 native adjustment scope
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l02-adjustment-native.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Chromium and WebKit real Worker over loopback
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 1e43509c80a358c59aecc9c4722dd45f7843cb20 81e668c36dc90d6ee28e0ef650d6a959b881d76d
+          git checkout --detach 1e43509c80a358c59aecc9c4722dd45f7843cb20
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node --test --test-reporter=tap lab/v941-research/l02-scoped-worker.browser.cjs
+          git diff --exit-code
