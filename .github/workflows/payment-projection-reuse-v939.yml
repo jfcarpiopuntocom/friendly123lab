@@ -1,0 +1,61 @@
+name: Lab payment projection reuse
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/payment-projection-reuse-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify candidate and exact prior projection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-research dd16bf6ed95b5fe163ed75b161e4155322278334
+          test "$(git rev-parse origin/lab/v939-research)" = "c6c7f6618464424867c1faa06d52a410a17ec65c"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          git checkout dd16bf6ed95b5fe163ed75b161e4155322278334 -- docs/core/ledger.js docs/core/payout-ledger.js lab/v939-research/payment-projection-reuse.property.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=30000 test/ledger-v1.test.js test/payout-ledger-v448.test.js test/payout-audit-2026-10-07.test.js test/payout-idempotencia-2026-10-07.test.js test/payout-fijacion-2026-10-07.test.js test/payout-anulada-retencion-2026-10-07.test.js test/product-sheet-direction-continuity.test.js lab/v939-research/payment-projection-reuse.property.test.cjs
+          node - <<'NODE'
+          const cp=require('child_process'),assert=require('assert/strict');
+          const P=require('./docs/core/payout-ledger.js'),R=require('./docs/core/ledger.js');
+          const load=(path,dep)=>new Function('module','globalThis','require',cp.execFileSync('git',['show','c6c7f6618464424867c1faa06d52a410a17ec65c:'+path],{encoding:'utf8'})+';return module.exports;')({exports:{}},{},()=>dep);
+          const O=load('docs/core/ledger.js',load('docs/core/payout-ledger.js'));
+          const sales=Array.from({length:5000},(_,i)=>({id:'s'+i,productoId:'p',precioUnit:10,cantidad:1,ubicacionId:'r',fecha:'2026-01-01',split:{montoBruto:10,montoComisionSocio:1,montoNetoDueno:9},socioId:'a'}));
+          const payouts=sales.flatMap((s,i)=>{const p={id:'p'+i,opId:'op'+i,status:'paid',locationId:'r',payeeId:'a',amountCents:100,items:[{kind:'sale',sourceId:s.id,payeeId:'a',amountCents:100}]};return [p,{...p,id:'alias'+i}];});
+          const ledger={entries:sales.map(s=>({id:'v'+s.id,factKind:'venta',factId:s.id,lines:[{account:'2000',personId:'a',productId:'p',creditCents:100,debitCents:0}]}))};
+          const input={productId:'p',sales,ledger,payouts};
+          assert.deepEqual(R.productSheet(input),O.productSheet(input));
+          const a=[],b=[],measure=f=>{const t=performance.now();f.productSheet(input);return performance.now()-t};
+          for(let i=0;i<7;i++){if(i%2){b.push(measure(R));a.push(measure(O))}else{a.push(measure(O));b.push(measure(R))}}
+          const med=x=>[...x].sort((a,b)=>a-b)[3];
+          console.log('LAB_REUSE',JSON.stringify({receipts:payouts.length,before:a,after:b,p50Before:med(a),p50After:med(b),ratio:med(a)/med(b)}));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/core/ledger.js|docs/core/ledger.min.js|docs/core/payout-ledger.js|docs/core/payout-ledger.min.js|docs/version-manifest.json|lab/v939-research/payment-projection-reuse.property.test.cjs) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: reuse reconciliation within pure payment projections'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
