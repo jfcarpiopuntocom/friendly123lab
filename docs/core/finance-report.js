@@ -44,13 +44,10 @@
     channel:v=>[v.canalVenta,v.canalVenta],
     event:(v,z)=>[RM.eventKey(v,z),v.eventoNombre||v.nombreEvento]
   };
-  function hour(iso,zone){
-    const date=new Date(iso);
-    if(!Number.isFinite(date.valueOf()))return null;
-    return new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'2-digit',hourCycle:'h23'}).format(date);
-  }
   function earnings(input={},by='product'){
     const zone=input.zone||'America/Guayaquil',period=input.period||{},groups=new Map();
+    let hourFormatter;
+    const hour=iso=>{const date=new Date(iso);return Number.isFinite(date.valueOf())?(hourFormatter||(hourFormatter=new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'2-digit',hourCycle:'h23'}))).format(date):null;};
     const within=date=>!!date&&(!period.from||date>=period.from)&&(!period.to||date<=period.to);
     const blank=(key,name)=>({key,name,units:0,netCents:0,costCents:0,commissionCents:0,
       profitCents:0,marginPct:null,salesWithoutCost:0});
@@ -74,14 +71,14 @@
       if(!v)continue;
       const id=v.id==null?'':String(v.id),conflicting=conflicts.has(id);
       if(!conflicting&&(v.borrado||v.anulada))continue;
-      const d=RM.day(v.fechaLocal||v.fecha,zone);
+      const d=RM.saleDay(v,zone);
       const returnDay=v.devuelta?RM.day(v.fechaDevolucion,zone):'';
       const signs=[within(d)?1:0,v.devuelta&&within(returnDay)?-1:0].filter(Boolean);
       if(!signs.length)continue;
       if(id&&!conflicting){if(seen.has(id))continue;seen.add(id);}
       let key,name;
       if(by==='weekday')key=name=d?new Date(d+'T12:00:00Z').getUTCDay():null;
-      else if(by==='hour')key=name=hour(v.fecha,zone);
+      else if(by==='hour')key=name=hour(v.fecha);
       else [key,name]=(GROUPS[by]||GROUPS.product)(v,zone);
       key=key===null||key===undefined||key===''?'—':String(key);
       if(!groups.has(key))groups.set(key,blank(key,name==null||name===''?key:name));
