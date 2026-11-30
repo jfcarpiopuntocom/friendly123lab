@@ -1,0 +1,25 @@
+name: Lab v941 L01 L23 density and ablation
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l01-l23-density.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Compare actual source variants and peak process memory
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin e7f05e0d4a927c5098a6d394f8750b383c81758f 86c387228d19d231de6bf0ba5c5626efb15077b7
+          git checkout --detach e7f05e0d4a927c5098a6d394f8750b383c81758f
+          test "$(git hash-object docs/cartera.js)" = 43a1b6ccbe66820ae771ec8139e1c6ffe073f843
+          node --version
+          node --expose-gc lab/v941-research/l01-l23-density.cjs
+          git diff --exit-code
