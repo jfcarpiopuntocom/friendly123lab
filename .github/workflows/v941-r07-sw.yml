@@ -1,0 +1,56 @@
+name: Lab v941 R07 service worker equivalence
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-r07-sw.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify and integrate only exact candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/live-v941-research 729a3d90fb2846df5bb2861ded03585fcc104291
+          test "$(git rev-parse origin/lab/live-v941-research)" = "3658879022ad9941ac989879ef878a8ff57f1246"
+          git checkout -b lab/live-v941-research origin/lab/live-v941-research
+          cp docs/sw.js "$RUNNER_TEMP/original.js"
+          git checkout 729a3d90fb2846df5bb2861ded03585fcc104291 -- docs/sw.js lab/v941-research/SW-CACHE-HISTORY.txt test/sw-dos-canales.test.js
+          npm ci --ignore-scripts --no-audit --no-fund
+          node - <<'NODE'
+          const fs=require('fs'),assert=require('assert/strict'),esbuild=require('esbuild'),zlib=require('zlib');
+          const old=fs.readFileSync(process.env.RUNNER_TEMP+'/original.js','utf8'),now=fs.readFileSync('docs/sw.js','utf8'),h=fs.readFileSync('lab/v941-research/SW-CACHE-HISTORY.txt','utf8');
+          assert.equal(now.replace(' // Historical release notes preserved in lab/v941-research/SW-CACHE-HISTORY.txt.',()=>h),old);
+          const compile=s=>esbuild.transformSync(s,{loader:'js',minifyWhitespace:true,legalComments:'none',charset:'utf8',target:'esnext'}).code;
+          assert.equal(compile(old),compile(now));
+          console.log('R07_V941',JSON.stringify({oldBytes:Buffer.byteLength(old),newBytes:Buffer.byteLength(now),oldGzip:zlib.gzipSync(old).length,newGzip:zlib.gzipSync(now).length}));
+          NODE
+          node scripts/gen-manifest.js
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          cp docs/sw.js "$RUNNER_TEMP/candidate.js"
+          cp "$RUNNER_TEMP/original.js" docs/sw.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=70000 --test-reporter=tap test/sw-dos-canales.test.js
+          cp "$RUNNER_TEMP/candidate.js" docs/sw.js
+          # Historical fixture required by document affinity test
+          git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git 89551cc07db38e0eaa8c8f690f17720c3097ab1f
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=70000 --test-reporter=tap test/p0-sw-document-affinity.test.cjs test/p0-sw-install-manifest.test.cjs test/p0-sw-integrity-before-activation.test.cjs test/p0-sw-identity-protocol.test.cjs test/p0-c98-sw-binary-sri.test.cjs test/sw-local-shell.test.js test/sw-dos-canales.test.js
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in docs/sw.js|docs/version-manifest.json|lab/v941-research/SW-CACHE-HISTORY.txt|test/sw-dos-canales.test.js) ;; *) exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab v941 R07: reversible SW history extraction verified'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-research
+          git rev-parse HEAD
