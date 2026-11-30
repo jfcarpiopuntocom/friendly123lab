@@ -1,0 +1,62 @@
+name: Lab stock PN actor identity and historical v602
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/stock-pn-own-keys-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify exact historical source and actor identity across stock paths
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-research e9aa1c86c22f2cee5a192579c163b8f6e71fce0c
+          test "$(git rev-parse origin/lab/v939-research)" = "89215c90d5ab79c91d1ff3008e5137adad08fd91"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git 015d57accc8d35766614f0f2fee0eb0de87146f7 6f427f6f4c582ed6b4eda0ecdaad5492e0fd99d9
+          git checkout e9aa1c86c22f2cee5a192579c163b8f6e71fce0c -- lab/v939-research/stock-pn-own-keys.property.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap lab/v939-research/stock-pn-own-keys.property.test.cjs > "$RUNNER_TEMP/red.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red.log"
+          test "$red" = 1
+          grep -F 'ok 1 - v602 exact historical RED' "$RUNNER_TEMP/red.log"
+          grep -F 'ok 2 - v602 property' "$RUNNER_TEMP/red.log"
+          grep -F 'not ok 3 - PN: accepted immutable stock fact' "$RUNNER_TEMP/red.log"
+          grep -F 'not ok 4 - PN: same-epoch Yjs merge' "$RUNNER_TEMP/red.log"
+          grep -F 'not ok 5 - PN: actual Yjs witness index' "$RUNNER_TEMP/red.log"
+          grep -F 'not ok 6 - PN: 2000 finite same-base histories' "$RUNNER_TEMP/red.log"
+          git checkout e9aa1c86c22f2cee5a192579c163b8f6e71fce0c -- docs/mock-backend.js docs/sync-yjs.js
+          node --check docs/mock-backend.js
+          node --check docs/sync-yjs.js
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap lab/v939-research/stock-pn-own-keys.property.test.cjs test/incident-v602-relay-null-stock-epoch.test.cjs test/p0-movement-witness-opid.test.cjs test/p0-stock-witness-durable-rollback.test.cjs test/p0-v759-stock-testigo.test.cjs test/stock-base-conflicto-v515.test.js test/fable-v750-stock-abc.test.cjs test/stock-epoch-legacy-convergence.test.cjs test/stock-epoch-legacy-convergencia-v651.test.js test/p0-epoch-deterministic-convergence.test.cjs test/incident-stale-stock-metadata-v558.test.js test/incident-stock-monotonic-clock-v559.test.js test/stock-union-fria-v644.test.js test/stock-zero-replay-v445.test.js test/stock-journal-invariants.test.cjs test/stock-journal-yjs.test.cjs
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/mock-backend.js|docs/mock-backend.min.js|docs/sync-yjs.js|docs/sync-yjs.min.js|docs/version-manifest.json|lab/v939-research/stock-pn-own-keys.property.test.cjs) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: preserve all own PN actor identities and historical clock properties'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
