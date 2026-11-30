@@ -118,8 +118,9 @@
   const scoped=!!(scope.eventOccurrenceId||scope.eventKey||scope.locationId);
   const inPeriod=date=>!!date&&(!from||date>=from)&&(!to||date<=to);
   const inScope=v=>scope.eventOccurrenceId?String(v.eventoId||v.eventoOccurrenceId||v.ocurrenciaId||'')===String(scope.eventOccurrenceId):scope.eventKey?eventKey(v,zone)===scope.eventKey:scope.locationId?String(v.ubicacionId||'')===String(scope.locationId):true;
-  const saleRelevant=v=>{const d=day(v.fechaLocal||v.fecha,zone),r=v.devuelta?day(v.fechaDevolucion,zone):'';return !d||inPeriod(d)||v.devuelta&&(!r||inPeriod(r));};
-  const expenseRelevant=g=>!day(g.fecha,zone)||inPeriod(day(g.fecha,zone));
+  const dates=v=>[day(v.fechaLocal||v.fecha,zone),v.devuelta?day(v.fechaDevolucion,zone):''];
+  const saleRelevant=(v,[d,r]=dates(v))=>!d||inPeriod(d)||v.devuelta&&(!r||inPeriod(r));
+  const expenseRelevant=(g,d=day(g.fecha,zone))=>!d||inPeriod(d);
   const out={salesCount:0,salesCents:0,returnedCents:0,netCents:0,customerGrossCents:0,taxCents:0,costCents:0,artistShareCents:0,houseShareCents:0,
    commissionPayableCents:0,commissionReceivableCents:0,
    expensesCents:0,directExpensesCents:0,generalExpensesCents:0,contributionCents:null,houseAfterExpensesCents:null,
@@ -160,8 +161,9 @@
   }
   const sales=unique(input.sales,'sale',v=>inScope(v)&&saleRelevant(v));
   for(const v of sales){
-   if(v.borrado||v.anulada||!inScope(v)||!saleRelevant(v))continue;
-   const original=day(v.fechaLocal||v.fecha,zone),returned=v.devuelta?day(v.fechaDevolucion,zone):'';
+   if(v.borrado||v.anulada||!inScope(v))continue;
+   const [original,returned]=dates(v);
+   if(!saleRelevant(v,[original,returned]))continue;
    if(original&&inPeriod(original)&&out.salesCount!==null)out.salesCount++;else if(!original&&(from||to))out.salesCount=null;
    const a=saleAmounts(v);if(v.id!=null)out.sourceIds.sales.push(String(v.id));
    if(v.comisionAjusteRetroIncluido&&returned&&inPeriod(original)!==inPeriod(returned)){
@@ -217,7 +219,9 @@
   };
   const expenses=unique(input.expenses,'expense',g=>expenseRelevant(g)&&expenseInScope(g));
   for(const g of expenses){
-   if(g.borrado||!expenseRelevant(g))continue;
+   if(g.borrado)continue;
+   const expenseDay=day(g.fecha,zone);
+   if(!expenseRelevant(g,expenseDay))continue;
    const eId=g.eventoId||g.eventOccurrenceId||g.ocurrenciaId;
    let direct=!!(eId||g.eventKey||g.ubicacionId&&g.ubicacionId!=='todas');
    if(scope.eventOccurrenceId||scope.eventKey){
@@ -226,7 +230,7 @@
     else direct=false;
    }else if(scope.locationId){if(g.ubicacionId&&g.ubicacionId!=='todas'&&String(g.ubicacionId)!==String(scope.locationId))continue;direct=String(g.ubicacionId||'')===String(scope.locationId);}
    const amount=cents(finite(g.monto));
-   const c=amount!==null&&day(g.fecha,zone)?amount:null;
+   const c=amount!==null&&expenseDay?amount:null;
    if(c===null)warnings.add('invalid-expense');
    if(g.id!=null)out.sourceIds.expenses.push(String(g.id));
    out.expensesCents=sum([out.expensesCents,c]);
