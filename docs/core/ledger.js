@@ -242,7 +242,7 @@
     const ventas = dedupe(inp.ventas, (v) => str(v.id)).map((x) => x.f);
     const ajustes = dedupe(inp.ajustes, (a) => str(a.id)).map((x) => x.f);
     const paymentEvidence = PL.mergePaymentEvidence(inp.payouts || [], inp.payoutConflicts || []);
-    const payouts = PL.verifiedPayouts(inp.payouts || [], inp.payoutConflicts || []);
+    const payouts = PL.verifiedEvidence(paymentEvidence);
     const allReceipts = (inp.payouts || []).concat((inp.payoutConflicts || []).flatMap(c=>c.records || []));
     paymentEvidence.conflicts.forEach(c=>errors.push({factKind:'pago',factId:c.key,motivo:'payment conflict: receipts require owner review'}));
     const gastos = dedupe(inp.gastos, (g) => str(g.id)).map((x) => x.f);
@@ -354,7 +354,7 @@
     (inp.payouts || []).concat((inp.payoutConflicts || []).flatMap(c=>c.records || [])).forEach(p=>{
       if(p && p.status==='paid') (p.items || []).forEach(it=>{if(it.kind==='sale')facts.add(pair(it.sourceId,it.payeeId));});
     });
-    PL.verifiedPayouts(inp.payouts || [], inp.payoutConflicts || []).forEach((p) => {
+    PL.verifiedEvidence(paymentEvidence).forEach((p) => {
       if (!p || p.status !== "paid") return;
       const sign = p.reversalOf ? -1 : 1;
       (Array.isArray(p.items) ? p.items : []).forEach((it) => {
