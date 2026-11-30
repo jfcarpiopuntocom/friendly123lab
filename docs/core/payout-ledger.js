@@ -52,7 +52,7 @@
   function requestSignature(p) {
     return stableJSON({payeeId:p.payeeId || null, locationId:p.locationId || '', period:p.period || '',
       amountCents:p.amountCents, method:p.method || null, reference:p.reference || '', note:p.note || '', reversalOf:p.reversalOf || null,
-      items:(p.items || []).map(it=>({key:itemKey(it),amountCents:it.amountCents,offset:it.offset === true ? true : it.offset === false ? false : null})).sort((a,b)=>stableJSON(a).localeCompare(stableJSON(b)))});
+      items:(p.items || []).map(it=>stableJSON({key:itemKey(it),amountCents:it.amountCents,offset:it.offset === true ? true : it.offset === false ? false : null})).sort()});
   }
   // A canonical transport representative is not a financial winner. Every
   // different request is retained in conflict evidence and excluded from the
