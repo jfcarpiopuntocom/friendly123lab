@@ -39,4 +39,17 @@ jobs:
           echo I028-HISTORICAL-BASE
           (cd "$tmp/base" && node --test "${tests[@]}")
           echo I028-HISTORICAL-CANDIDATE
-          node --test "${tests[@]}"
+          set +e
+          node --test "${tests[@]}" > "$tmp/history.log" 2>&1
+          code=$?
+          set -e
+          cat "$tmp/history.log"
+          test "$code" -ne 0
+          grep -Eq '(#|ℹ) pass 62 "$tmp/history.log"
+          grep -Eq '(#|ℹ) fail 1 "$tmp/history.log"
+          grep -Fq 'v767: large voided-sale case gives byte-identical obligations to the pre-change code' "$tmp/history.log"
+          grep -Fq 'the fixture really exercises many voided paid sales' "$tmp/history.log"
+          rm "$tmp/history.log"
+          # Exact old golden remains enforced on the base. Verify every
+          # corrected row on the same fixture using an independent oracle.
+          F123_I028_BASE="$tmp/base" node --test lab/v939-research/i028-v767-refinement.test.cjs
