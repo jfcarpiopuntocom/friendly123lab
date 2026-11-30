@@ -6,17 +6,22 @@ const {gzipSync,gunzipSync}=require("node:zlib");
 const MAX_RAW=8*1024*1024, MAX_WIRE=MAX_RAW+65536;
 const sha=b=>createHash("sha256").update(b).digest("hex");
 function encodeTo(records,size,emit,compressed=true){
- if(!Array.isArray(records)||!Number.isSafeInteger(size)||size<1||size>4096)throw Error("invalid batch");
- const entries=[];
- for(let i=0;i<records.length;i+=size){
-  const raw=Buffer.from(JSON.stringify(records.slice(i,i+size)));
+ if(!records||typeof records[Symbol.iterator]!=="function"||!Number.isSafeInteger(size)||size<1||size>4096)throw Error("invalid batch");
+ const entries=[];let batch=[],count=0;
+ function flush(){
+  const raw=Buffer.from(JSON.stringify(batch));
   if(raw.length>MAX_RAW)throw Error("raw size limit");
   const wire=compressed?gzipSync(raw,{level:6}):raw;
   if(wire.length>MAX_WIRE)throw Error("wire size limit");
-  entries.push({start:i,count:Math.min(size,records.length-i),raw:raw.length,wire:wire.length,hash:sha(raw)});
+  const next=count+batch.length;
+  if(!Number.isSafeInteger(next))throw Error("count");
   emit(wire);
+  entries.push({start:count,count:batch.length,raw:raw.length,wire:wire.length,hash:sha(raw)});
+  count=next;batch=[];
  }
- const manifest=Buffer.from(JSON.stringify({version:1,compressed,count:records.length,entries}));
+ for(const record of records){batch.push(record);if(batch.length===size)flush();}
+ if(batch.length)flush();
+ const manifest=Buffer.from(JSON.stringify({version:1,compressed,count,entries}));
  return {manifest,digest:sha(manifest)};
 }
 function encode(records,size,compressed=true){
