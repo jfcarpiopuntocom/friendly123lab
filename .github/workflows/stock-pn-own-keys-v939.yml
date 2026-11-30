@@ -20,11 +20,11 @@ jobs:
           git init "$RUNNER_TEMP/f123"
           cd "$RUNNER_TEMP/f123"
           git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
-          git fetch --depth=1 origin lab/v939-research e9aa1c86c22f2cee5a192579c163b8f6e71fce0c
+          git fetch --depth=1 origin lab/v939-research 49f3c8f8a057fab0ab939588a1885722c92b0e67
           test "$(git rev-parse origin/lab/v939-research)" = "89215c90d5ab79c91d1ff3008e5137adad08fd91"
           git checkout -b lab/v939-research origin/lab/v939-research
           git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git 015d57accc8d35766614f0f2fee0eb0de87146f7 6f427f6f4c582ed6b4eda0ecdaad5492e0fd99d9
-          git checkout e9aa1c86c22f2cee5a192579c163b8f6e71fce0c -- lab/v939-research/stock-pn-own-keys.property.test.cjs
+          git checkout 49f3c8f8a057fab0ab939588a1885722c92b0e67 -- lab/v939-research/stock-pn-own-keys.property.test.cjs
           npm ci --ignore-scripts --no-audit --no-fund
           set +e
           node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap lab/v939-research/stock-pn-own-keys.property.test.cjs > "$RUNNER_TEMP/red.log" 2>&1
@@ -37,8 +37,9 @@ jobs:
           grep -F 'not ok 3 - PN: accepted immutable stock fact' "$RUNNER_TEMP/red.log"
           grep -F 'not ok 4 - PN: same-epoch Yjs merge' "$RUNNER_TEMP/red.log"
           grep -F 'not ok 5 - PN: actual Yjs witness index' "$RUNNER_TEMP/red.log"
+          if grep -F 'Unexpected content type' "$RUNNER_TEMP/red.log"; then exit 1; fi
           grep -F 'not ok 6 - PN: 2000 finite same-base histories' "$RUNNER_TEMP/red.log"
-          git checkout e9aa1c86c22f2cee5a192579c163b8f6e71fce0c -- docs/mock-backend.js docs/sync-yjs.js
+          git checkout 49f3c8f8a057fab0ab939588a1885722c92b0e67 -- docs/mock-backend.js docs/sync-yjs.js
           node --check docs/mock-backend.js
           node --check docs/sync-yjs.js
           node scripts/build-min-scripts.cjs
