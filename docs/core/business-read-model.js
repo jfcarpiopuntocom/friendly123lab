@@ -30,6 +30,8 @@
  function margin(p){const price=finite(p&&p.precio),cost=finite(p&&p.costo);return price===null||cost===null?null:Math.round((price-cost)*100)/100;}
  function quantity(v){const n=finite(v);return n!==null&&n>0?n:null;}
  function sum(values){let n=0;for(const v of values||[]){if(typeof v!=='number'||!Number.isFinite(v))return null;n+=v;if(!Number.isFinite(n)||Math.abs(n)>Number.MAX_SAFE_INTEGER)return null;}return n;}
+ // Same left-to-right, fail-closed arithmetic as sum([a,b]), without a temporary array.
+ function add(a,b){if(!Number.isFinite(a)||Math.abs(a)>Number.MAX_SAFE_INTEGER||!Number.isFinite(b))return null;const n=0+a+b;return Number.isFinite(n)&&Math.abs(n)<=Number.MAX_SAFE_INTEGER?n:null;}
  function daily(sales,date,zone){
   const r=businessResult({sales,period:{from:date,to:date},zone});
   return {entra:r.netCents===null?null:r.netCents/100,sale:r.costCents===null?null:r.costCents/100,gananciaHoy:r.netCents===null||r.costCents===null?null:(r.netCents-r.costCents)/100,ventasCount:date&&day(date,zone)===date?r.salesCount:null};
@@ -87,8 +89,8 @@
   const taxCents=tax==null?0:typeof tax==='object'&&['incluido','agregado'].includes(tax.modo)?cents(finite(tax.monto)):null;
   const validTax=taxCents!==null&&(tax==null||tax.modo==='agregado'||amountCents!==null&&taxCents<=amountCents);
   const includedTax=validTax?(tax&&tax.modo==='incluido'?taxCents:0):null;
-  const revenueCents=sum([amountCents,includedTax===null?null:-includedTax]);
-  const customerGrossCents=validTax?sum([amountCents,tax&&tax.modo==='agregado'?taxCents:0]):null;
+  const revenueCents=add(amountCents,includedTax===null?null:-includedTax);
+  const customerGrossCents=validTax?add(amountCents,tax&&tax.modo==='agregado'?taxCents:0):null;
   const split=v&&v.split;
   let artist=finite(v&&v.comisionAsociado),house=finite(v&&v.netoCasa);
   if(split){if(artist===null)artist=finite(split.montoComisionSocio);if(house===null)house=finite(split.montoNetoDueno);}
@@ -96,10 +98,10 @@
   if(!missingProductSplit&&v&&v.noCommission===true&&!split){if(artist===null)artist=0;if(house===null)house=amountCents===null?null:amountCents/100;}
   if(!missingProductSplit&&v&&v.modoComision==='counter'&&artist===0&&house===null)house=amountCents===null?null:amountCents/100;
   let artistCents=cents(artist),grossHouseCents=cents(house);
-  const splitConflict=amountCents!==null&&artistCents!==null&&grossHouseCents!==null&&sum([artistCents,grossHouseCents])!==amountCents;
+  const splitConflict=amountCents!==null&&artistCents!==null&&grossHouseCents!==null&&add(artistCents,grossHouseCents)!==amountCents;
   if(splitConflict||missingProductSplit){artistCents=null;grossHouseCents=null;}
   // The agreed commission remains frozen; included tax is remitted by the house.
-  const houseCents=sum([grossHouseCents,includedTax===null?null:-includedTax]);
+  const houseCents=add(grossHouseCents,includedTax===null?null:-includedTax);
   return {units,amountCents,revenueCents,customerGrossCents,taxCents:validTax?taxCents:null,costCents,artistCents,houseCents,grossHouseCents,splitConflict};
  }
  function eventKey(v,zone){
@@ -118,8 +120,8 @@
   const scoped=!!(scope.eventOccurrenceId||scope.eventKey||scope.locationId);
   const inPeriod=date=>!!date&&(!from||date>=from)&&(!to||date<=to);
   const inScope=v=>scope.eventOccurrenceId?String(v.eventoId||v.eventoOccurrenceId||v.ocurrenciaId||'')===String(scope.eventOccurrenceId):scope.eventKey?eventKey(v,zone)===scope.eventKey:scope.locationId?String(v.ubicacionId||'')===String(scope.locationId):true;
-  const saleRelevant=v=>{const d=day(v.fechaLocal||v.fecha,zone),r=v.devuelta?day(v.fechaDevolucion,zone):'';return !d||inPeriod(d)||v.devuelta&&(!r||inPeriod(r));};
-  const expenseRelevant=g=>!day(g.fecha,zone)||inPeriod(day(g.fecha,zone));
+  const saleRelevant=(v,d=day(v.fechaLocal||v.fecha,zone),r=v.devuelta?day(v.fechaDevolucion,zone):'')=>!d||inPeriod(d)||v.devuelta&&(!r||inPeriod(r));
+  const expenseRelevant=(g,d=day(g.fecha,zone))=>!d||inPeriod(d);
   const out={salesCount:0,salesCents:0,returnedCents:0,netCents:0,customerGrossCents:0,taxCents:0,costCents:0,artistShareCents:0,houseShareCents:0,
    commissionPayableCents:0,commissionReceivableCents:0,
    expensesCents:0,directExpensesCents:0,generalExpensesCents:0,contributionCents:null,houseAfterExpensesCents:null,
@@ -132,7 +134,7 @@
   function applyDirection(v,artist,house,sign){
    if(!v){directionUnknown=true;warnings.add('missing-adjustment-sale');return;}
    const receivable=v.direccionComision==='asociadoPaga',field=receivable?'commissionReceivableCents':'commissionPayableCents',amount=receivable?house:artist;
-   out[field]=sum([out[field],amount===null?null:sign*amount]);
+   out[field]=add(out[field],amount===null?null:sign*amount);
   }
   const stable=v=>v&&typeof v==='object'?Array.isArray(v)?'['+v.map(stable).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v);
   function unique(records,kind,relevant){
@@ -160,8 +162,9 @@
   }
   const sales=unique(input.sales,'sale',v=>inScope(v)&&saleRelevant(v));
   for(const v of sales){
-   if(v.borrado||v.anulada||!inScope(v)||!saleRelevant(v))continue;
+   if(v.borrado||v.anulada||!inScope(v))continue;
    const original=day(v.fechaLocal||v.fecha,zone),returned=v.devuelta?day(v.fechaDevolucion,zone):'';
+   if(!saleRelevant(v,original,returned))continue;
    if(original&&inPeriod(original)&&out.salesCount!==null)out.salesCount++;else if(!original&&(from||to))out.salesCount=null;
    const a=saleAmounts(v);if(v.id!=null)out.sourceIds.sales.push(String(v.id));
    if(v.comisionAjusteRetroIncluido&&returned&&inPeriod(original)!==inPeriod(returned)){
@@ -173,10 +176,10 @@
    if(a.taxCents===null)warnings.add('invalid-tax');
    if(a.houseCents===null||a.artistCents===null)warnings.add('missing-split');
    if(a.costCents===null)warnings.add('missing-cost');
-   const apply=sign=>{out.netCents=sum([out.netCents,a.revenueCents===null?null:sign*a.revenueCents]);out.customerGrossCents=sum([out.customerGrossCents,a.customerGrossCents===null?null:sign*a.customerGrossCents]);out.taxCents=sum([out.taxCents,a.taxCents===null?null:sign*a.taxCents]);out.costCents=sum([out.costCents,a.costCents===null?null:sign*a.costCents]);out.houseShareCents=sum([out.houseShareCents,a.houseCents===null?null:sign*a.houseCents]);out.artistShareCents=sum([out.artistShareCents,a.artistCents===null?null:sign*a.artistCents]);};
-   if(inPeriod(original)||!from&&!to&&!original){out.salesCents=sum([out.salesCents,a.revenueCents]);apply(1);applyDirection(v,a.artistCents,a.grossHouseCents,1);}
+   const apply=sign=>{out.netCents=add(out.netCents,a.revenueCents===null?null:sign*a.revenueCents);out.customerGrossCents=add(out.customerGrossCents,a.customerGrossCents===null?null:sign*a.customerGrossCents);out.taxCents=add(out.taxCents,a.taxCents===null?null:sign*a.taxCents);out.costCents=add(out.costCents,a.costCents===null?null:sign*a.costCents);out.houseShareCents=add(out.houseShareCents,a.houseCents===null?null:sign*a.houseCents);out.artistShareCents=add(out.artistShareCents,a.artistCents===null?null:sign*a.artistCents);};
+   if(inPeriod(original)||!from&&!to&&!original){out.salesCents=add(out.salesCents,a.revenueCents);apply(1);applyDirection(v,a.artistCents,a.grossHouseCents,1);}
    if(v.devuelta){
-    if(returned&&inPeriod(returned)||!from&&!to&&!returned){out.returnedCents=sum([out.returnedCents,a.revenueCents]);apply(-1);applyDirection(v,a.artistCents,a.grossHouseCents,-1);}
+    if(returned&&inPeriod(returned)||!from&&!to&&!returned){out.returnedCents=add(out.returnedCents,a.revenueCents);apply(-1);applyDirection(v,a.artistCents,a.grossHouseCents,-1);}
     else if(!returned){unknownReturn=true;warnings.add('undated-return');}
    }
   }
@@ -201,10 +204,10 @@
    if(a.tipo==='recalculo-retroactivo'&&sale&&sale.comisionAjusteRetroIncluido)continue;
    const artist=signedCents(a.montoComisionSocio),house=signedCents(a.montoNetoDueno);
    if(a.tipo==='devolucion'&&sale&&sale.devuelta){const original=saleAmounts(sale);if(original.artistCents!==null&&original.grossHouseCents!==null&&artist===-original.artistCents&&house===-original.grossHouseCents&&day(a.fecha,zone)===day(sale.fechaDevolucion,zone))continue;}
-   if(!day(a.fecha,zone)||artist===null||house===null||sum([artist,house])!==0||a.tipo==='devolucion'||a.tipo==='recalculo-retroactivo'){
+   if(!day(a.fecha,zone)||artist===null||house===null||add(artist,house)!==0||a.tipo==='devolucion'||a.tipo==='recalculo-retroactivo'){
     adjustmentConflict=true;warnings.add('unreconciled-commission-adjustment');continue;
    }
-   out.houseShareCents=sum([out.houseShareCents,house]);out.artistShareCents=sum([out.artistShareCents,artist]);out.houseAdjustmentsCents=sum([out.houseAdjustmentsCents,house]);applyDirection(sale,artist,house,1);
+   out.houseShareCents=add(out.houseShareCents,house);out.artistShareCents=add(out.artistShareCents,artist);out.houseAdjustmentsCents=add(out.houseAdjustmentsCents,house);applyDirection(sale,artist,house,1);
    if(a.id!=null)out.sourceIds.adjustments.push(String(a.id));
   }
   if(adjustmentConflict){out.houseShareCents=null;out.artistShareCents=null;out.houseAdjustmentsCents=null;}
@@ -217,7 +220,9 @@
   };
   const expenses=unique(input.expenses,'expense',g=>expenseRelevant(g)&&expenseInScope(g));
   for(const g of expenses){
-   if(g.borrado||!expenseRelevant(g))continue;
+   if(g.borrado)continue;
+   const expenseDay=day(g.fecha,zone);
+   if(!expenseRelevant(g,expenseDay))continue;
    const eId=g.eventoId||g.eventOccurrenceId||g.ocurrenciaId;
    let direct=!!(eId||g.eventKey||g.ubicacionId&&g.ubicacionId!=='todas');
    if(scope.eventOccurrenceId||scope.eventKey){
@@ -226,11 +231,11 @@
     else direct=false;
    }else if(scope.locationId){if(g.ubicacionId&&g.ubicacionId!=='todas'&&String(g.ubicacionId)!==String(scope.locationId))continue;direct=String(g.ubicacionId||'')===String(scope.locationId);}
    const amount=cents(finite(g.monto));
-   const c=amount!==null&&day(g.fecha,zone)?amount:null;
+   const c=amount!==null&&expenseDay?amount:null;
    if(c===null)warnings.add('invalid-expense');
    if(g.id!=null)out.sourceIds.expenses.push(String(g.id));
-   out.expensesCents=sum([out.expensesCents,c]);
-   const field=direct?'directExpensesCents':'generalExpensesCents';out[field]=sum([out[field],c]);
+   out.expensesCents=add(out.expensesCents,c);
+   const field=direct?'directExpensesCents':'generalExpensesCents';out[field]=add(out[field],c);
    if(g.categoria==='inventory'){out.inventoryExpenseUnclassified=true;warnings.add('unclassified-inventory-expense');}
   }
   if(saleConflict||invalidPeriod||!out.coverage.sales||coverage.coherent===false)out.salesCount=null;
