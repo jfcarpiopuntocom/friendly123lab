@@ -1,0 +1,29 @@
+name: Lab Supabase HEAD quota protection
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/f39-supabase-head.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 4e69948f9405f1effb96e7b1411f118e20c180e7 cf364b9c432ae3c4b4bbd32dc649c0faab125ae3
+          git checkout --detach 4e69948f9405f1effb96e7b1411f118e20c180e7
+          git checkout cf364b9c432ae3c4b4bbd32dc649c0faab125ae3 -- test/supabase-relay-transport.test.js
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='HEAD quota' test/supabase-relay-transport.test.js > "$RUNNER_TEMP/red" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$red" = 1
+          grep -F 'must not request legacy replay' "$RUNNER_TEMP/red"
+          git checkout cf364b9c432ae3c4b4bbd32dc649c0faab125ae3 -- supabase-relay/transport.mjs
+          node --test --test-reporter=tap test/supabase-relay-transport.test.js test/supabase-relay-gateway.test.js
