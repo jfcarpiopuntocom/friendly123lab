@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - name: Verify executable equivalence and real browser SW tests
         env:
@@ -21,7 +21,7 @@ jobs:
           cd "$RUNNER_TEMP/f123"
           git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
           git fetch --depth=1 origin lab/v939-r07-sw-history lab/v939-research
-          test "$(git rev-parse origin/lab/v939-r07-sw-history)" = "f3735fd5bf71a0bca808b16b9c526fca697c84cc"
+          test "$(git rev-parse origin/lab/v939-r07-sw-history)" = "cb8ef23f9e54bc9bb865a60e191f86d47521f1df"
           test "$(git rev-parse origin/lab/v939-research)" = "d294a0bfe6b0efd6f0b1f5c18bf9f46e132c59a7"
           git checkout -b lab/v939-research origin/lab/v939-research
           git show HEAD:docs/sw.js > "$RUNNER_TEMP/sw-original.js"
@@ -40,12 +40,18 @@ jobs:
           node --check docs/sw.js
           node scripts/gen-manifest.js
           ./node_modules/.bin/playwright install --with-deps chromium webkit
+          # First run the original worker with the corrected manifest fixture.
+          cp docs/sw.js "$RUNNER_TEMP/sw-candidate.js"
+          cp "$RUNNER_TEMP/sw-original.js" docs/sw.js
+          git checkout origin/lab/v939-r07-sw-history -- test/sw-dos-canales.test.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=70000 --test-reporter=tap test/sw-dos-canales.test.js
+          cp "$RUNNER_TEMP/sw-candidate.js" docs/sw.js
           node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=40000 --test-reporter=tap test/p0-sw-document-affinity.test.cjs test/p0-sw-install-manifest.test.cjs test/p0-sw-integrity-before-activation.test.cjs test/p0-sw-identity-protocol.test.cjs test/p0-c98-sw-binary-sri.test.cjs test/sw-local-shell.test.js test/sw-dos-canales.test.js
           git add -u
           git diff --cached --check
           git diff --cached --name-only | while read -r p; do
             case "$p" in
-              docs/sw.js|docs/version-manifest.json|lab/v939-research/SW-CACHE-HISTORY.txt) ;;
+              docs/sw.js|docs/version-manifest.json|lab/v939-research/SW-CACHE-HISTORY.txt|test/sw-dos-canales.test.js) ;;
               *) echo "Unexpected changed file: $p"; exit 1;;
             esac
           done
