@@ -1,0 +1,70 @@
+name: Lab v939 restoration chains
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/integrate-restoration-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Reproduce stack overflow and inherited-ID bug then verify fix
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123-lab"
+          cd "$RUNNER_TEMP/f123-lab"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-research lab/v939-baseline
+          test "$(git rev-parse origin/lab/v939-research)" = "bf97771c1d96614e34e0113cf7821e2681bb4572"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='inherited property|12000 undo' lab/v939-research/cartera-restoration.property.test.cjs > "$RUNNER_TEMP/restore-red.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/restore-red.log"
+          test "$red" = 1
+          grep -F 'not ok' "$RUNNER_TEMP/restore-red.log"
+          grep -F 'Maximum call stack size exceeded' "$RUNNER_TEMP/restore-red.log"
+          grep -F '# fail 2' "$RUNNER_TEMP/restore-red.log"
+          mv lab/v939-research/cartera-indexed.js docs/cartera.js
+          node --check docs/cartera.js
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/customer-debt-follows-sale.test.js test/customer-debt-sale-link.test.js test/customer-debt-double-entry.test.js test/customer-payment-recovery.test.js test/sale-credit-corrections-v489.test.js test/sold-walkin-to-fiado-v489.test.js test/fiado-durable-venta-v519.test.js test/fiados-pagado-por-consumo-v557.test.js lab/v939-research/cartera-restoration.property.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const load=s=>new Function('window',s+';return window.AMG.Cartera;')({});
+          const a=load(cp.execFileSync('git',['show','9d45dd77b9530982e54fa27cb7ed85cabcc57cc3:docs/cartera.js'],{encoding:'utf8'})),b=load(fs.readFileSync('docs/cartera.js','utf8')),min=load(fs.readFileSync('docs/cartera.min.js','utf8'));
+          const chain=n=>Array.from({length:n},(_,i)=>({id:'s'+i,clienteId:'syn',fecha:'2026-11-25',cantidad:1,precioUnit:10,anulada:i<n-1,restauracionDe:i?'s'+(i-1):undefined,info:{formaPago:'fiado',fiadoAtomico:true}}));
+          const data=chain(5000);
+          assert.deepEqual(a.calcularSaldo([],'syn',data),b.calcularSaldo([],'syn',data));
+          assert.deepEqual(min.calcularSaldo([],'syn',data),b.calcularSaldo([],'syn',data));
+          function stats(fn){const x=[];for(let i=0;i<5;i++){const t=performance.now();fn();x.push(performance.now()-t)}x.sort((a,b)=>a-b);return {p50:x[2],samples:x}}
+          const before=stats(()=>a.calcularSaldo([],'syn',data)),after=stats(()=>b.calcularSaldo([],'syn',data));
+          console.log('LAB_RESTORE_BENCH',JSON.stringify({records:data.length,before,after,ratio:before.p50/after.p50}));
+          const manifest=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));assert.equal(manifest.files['./cartera.min.js'],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/cartera.min.js')).digest('hex'));
+          NODE
+          git diff --check
+          git diff --stat
+          git diff --name-only | while read -r p; do
+            case "$p" in
+              docs/cartera.js|docs/cartera.min.js|docs/version-manifest.json|lab/v939-research/cartera-indexed.js) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          git commit -m 'lab: bound restoration lookup cost and stack usage per financial cut'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
