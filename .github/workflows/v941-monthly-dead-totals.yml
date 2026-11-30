@@ -21,6 +21,8 @@ jobs:
           git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
           git fetch --depth=1 origin a13081799ff4377b94cc9947d12fd901781034ca a1a5639216b32e14a42f073124dd93b9caeccf8a
           git checkout -b lab/live-v941-monthly-dead-totals-1130 a1a5639216b32e14a42f073124dd93b9caeccf8a
+          git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git d303b687f783d66cc432650239a31360de8ff41c
+          git cat-file -e d303b687f783d66cc432650239a31360de8ff41c:docs/core/business-read-model.js
           npm ci --ignore-scripts --no-audit --no-fund
           node scripts/build-min-scripts.cjs
           node scripts/build-min-scripts.cjs --check
