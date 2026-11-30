@@ -1,0 +1,32 @@
+name: Lab v939 repeated beneficiary role counterexample
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/reparto-payment-witness-v939.yml']
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Reproduce double application in pure core and actual sale API
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin bb4b7a91a716572be582f5ddc9a629b1f310cfb2
+          git checkout --detach bb4b7a91a716572be582f5ddc9a629b1f310cfb2
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap lab/v939-research/reparto-payment.red.cjs > "$RUNNER_TEMP/red.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red.log"
+          test "$red" = 1
+          grep -F '# fail 2' "$RUNNER_TEMP/red.log"
+          test "$(grep -c '2000 !== 1000' "$RUNNER_TEMP/red.log")" = 2
+          test "$(grep -c 'one paid receipt must not be applied to both roles' "$RUNNER_TEMP/red.log")" = 2
