@@ -14,15 +14,19 @@ function* records(n,entropy){
 }
 function writeAll(fd,b){let off=0;while(off<b.length){const n=fs.writeSync(fd,b,off,b.length-off);if(!n)throw Error("write stalled");off+=n;}}
 function take(fd,n){const b=Buffer.alloc(n);let off=0;while(off<n){const k=fs.readSync(fd,b,off,n-off,null);if(!k)break;off+=k;}return b.subarray(0,off);}
-function* lines(source){for(const v of source)yield JSON.stringify(v)+"\n";}
+function* lines(source,batchSize=1){
+ let batch=[];
+ for(const v of source){batch.push(JSON.stringify(v)+"\n");if(batch.length===batchSize){yield batch.join("");batch=[];}}
+ if(batch.length)yield batch.join("");
+}
 async function run(n,entropy,mode){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"l15-stream-")),file=path.join(dir,"history");
  try{
   const inputHash=createHash("sha256");let inputCount=0;
   function* source(){for(const v of records(n,entropy)){inputHash.update(JSON.stringify(v)+"\n");inputCount++;yield v;}}
   let manifest,bytes;const begin=performance.now();
-  if(mode==="gzip-stream"){
-   await pipeline(Readable.from(lines(source())),createGzip({level:6}),fs.createWriteStream(file));
+  if(mode.startsWith("gzip-stream")){
+   await pipeline(Readable.from(lines(source(),mode==="gzip-stream-batch"?256:1)),createGzip({level:6}),fs.createWriteStream(file));
    bytes=fs.statSync(file).size+64; // external expected record digest, comparable trust assumption
   }else{
    const fd=fs.openSync(file,"w");try{manifest=C.encodeTo(source(),Number(mode),b=>writeAll(fd,b));}finally{fs.closeSync(fd);}
@@ -31,7 +35,7 @@ async function run(n,entropy,mode){
   const expected=inputHash.digest("hex"),encodeMs=performance.now()-begin;
   const outputHash=createHash("sha256");let count=0,firstMs=null;const start=performance.now();
   const consume=v=>{if(firstMs===null)firstMs=performance.now()-start;outputHash.update(JSON.stringify(v)+"\n");count++;};
-  if(mode==="gzip-stream"){
+  if(mode.startsWith("gzip-stream")){
    const stream=fs.createReadStream(file),gunzip=createGunzip();
    // Pipeline errors must propagate even if readline stops early.
    const done=pipeline(stream,gunzip);done.catch(()=>{});
