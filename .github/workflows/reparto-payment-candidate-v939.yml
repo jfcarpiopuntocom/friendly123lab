@@ -18,8 +18,8 @@ jobs:
           git init "$RUNNER_TEMP/f123"
           cd "$RUNNER_TEMP/f123"
           git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
-          git fetch --depth=1 origin 6f76ec5318b46cdcdb194156eda9486f073d0a19 d0a93f228c0e0d432b57f5baff7a7acf77adedf2 7f4e6de84087d956f84590af2bc15299b9b25969
-          git checkout --detach 6f76ec5318b46cdcdb194156eda9486f073d0a19
+          git fetch --depth=1 origin b63494fcd0d9bb551761dda6bfcafc9ccef93593 d0a93f228c0e0d432b57f5baff7a7acf77adedf2 7f4e6de84087d956f84590af2bc15299b9b25969
+          git checkout --detach b63494fcd0d9bb551761dda6bfcafc9ccef93593
           npm ci --ignore-scripts --no-audit --no-fund
           node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap lab/v939-research/reparto-payment.red.cjs
           node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/payout-*.test.js test/commission-partial-balance.test.js lab/v939-research/payee-partition.property.test.cjs lab/v939-research/payout-tuple.property.test.cjs lab/v939-research/f27-exact-receipt.property.test.cjs
