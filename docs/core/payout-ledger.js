@@ -57,6 +57,7 @@
   // A canonical transport representative is not a financial winner. Every
   // different request is retained in conflict evidence and excluded from the
   // verified projection until the owner resolves it. No receipt is edited.
+  function compareCanonical(a,b) { return a.localeCompare(b) || (a < b ? -1 : a > b ? 1 : 0); }
   function mergePaymentEvidence(records, priorConflicts) {
     const all = (records || []).concat((priorConflicts || []).flatMap(c=>c.records || []));
     // Distinct string IDs and opIds cannot share canonical JSON or a component.
@@ -65,7 +66,7 @@
     if(valid.every(p=>{
       if(typeof p.id!=='string'||typeof p.opId!=='string'||!Object.prototype.hasOwnProperty.call(p,'id')||!Object.prototype.hasOwnProperty.call(p,'opId')||!Array.isArray(p.items)||p.items.some(it=>!it||typeof it!=='object')||ids.has(p.id)||ops.has(p.opId))return false;
       ids.add(p.id);ops.add(p.opId);return true;
-    }))return {payouts:valid.sort((a,b)=>String(a.id).localeCompare(String(b.id))),conflicts:[]};
+    }))return {payouts:valid.sort((a,b)=>compareCanonical(String(a.id),String(b.id))),conflicts:[]};
     // Canonical bytes are computed once. Connected components are merged via
     // two identity indexes and union-by-size; preserve legacy group order even
     // when localeCompare ties (e.g. Unicode normalization).
@@ -89,13 +90,13 @@
     const payouts=[],conflicts=[];
     for(const g of groups){
       const members=[];for(let n=g.head;n;n=n.next)members.push(n);
-      members.sort((a,b)=>a.bytes.localeCompare(b.bytes));
+      members.sort((a,b)=>compareCanonical(a.bytes,b.bytes));
       const records=members.map(n=>n.p);
       payouts.push(records[0]);
       if(new Set(records.map(requestSignature)).size>1)conflicts.push({key:records.map(p=>String(p.opId)).sort()[0],records});
     }
-    payouts.sort((a,b)=>String(a.id).localeCompare(String(b.id)));
-    conflicts.sort((a,b)=>a.key.localeCompare(b.key));
+    payouts.sort((a,b)=>compareCanonical(String(a.id),String(b.id)));
+    conflicts.sort((a,b)=>compareCanonical(a.key,b.key));
     return {payouts,conflicts};
   }
   function verifiedPayouts(payouts, conflicts) {
