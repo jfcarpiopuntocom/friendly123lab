@@ -18,3 +18,29 @@ test('runtime join RED: batching cannot change verified payments after equivalen
  assert.equal(r.verified.length,0,'split arrival must exclude the same connected conflict as single batch');
  assert.equal(r.conflicts.length,1);assert.equal(r.conflicts[0].records.length,3);
 });
+
+test('runtime join: evidence survives backup round trip, forwarding and retry',async()=>{
+ const app=browser();await send(app,[a,b]);
+ const snapshot=await app.request('/api/respaldo/exportar');
+ assert.equal(snapshot.payouts.length,1);assert.equal(snapshot.payoutAliases.length,1);
+ const recovered=browser();await recovered.request('/api/respaldo/importar','POST',snapshot);
+ const receiver=browser();await receiver.receive(recovered);
+ const before=await receiver.request('/api/respaldo/exportar');
+ assert.equal(before.payoutAliases.length,1);
+ await send(receiver,[c]);await send(receiver,[a,b,c]);
+ const result=await view(receiver);assert.equal(result.verified.length,0);assert.equal(result.conflicts.length,1);assert.equal(result.conflicts[0].records.length,3);
+});
+test('runtime join: all 24 permutations and partitions preserve the same conflict',async()=>{
+ const orders=[[a,b,c],[a,c,b],[b,a,c],[b,c,a],[c,a,b],[c,b,a]];
+ for(const order of orders)for(let mask=0;mask<4;mask++){
+ const app=browser();let batch=[];
+ for(let i=0;i<3;i++){batch.push(order[i]);if(i===2||(mask&(1<<i))){await send(app,batch);batch=[];}}
+ const result=await view(app);
+ assert.equal(result.verified.length,0,'mask '+mask);assert.equal(result.conflicts.length,1);
+ assert.deepEqual(result.conflicts[0].records.map(p=>p.id+':'+p.opId).sort(),['a:x','b:x','b:y']);
+ }
+});
+test('runtime join: same receipt replay cannot grow the alias set',async()=>{
+ const app=browser();for(let i=0;i<10;i++)await send(app,[a,b]);
+ const e=await app.request('/api/respaldo/exportar');assert.equal(e.payouts.length,1);assert.equal(e.payoutAliases.length,1);assert.equal(e.payoutConflicts.length,0);
+});
