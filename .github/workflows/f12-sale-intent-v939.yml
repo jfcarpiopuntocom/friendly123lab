@@ -1,0 +1,34 @@
+name: Lab v939 F12 sale intent counterexamples
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/f12-sale-intent-v939.yml']
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Exact replay positive control and divergent request RED
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin fc72e520537aae16ef4923459495aef9995819aa
+          git checkout --detach fc72e520537aae16ef4923459495aef9995819aa
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap lab/v939-research/f12-sale-intent.red.cjs > "$RUNNER_TEMP/f12.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/f12.log"
+          test "$red" = 1
+          grep -F 'ok 1 - F12 control: exact sale replay' "$RUNNER_TEMP/f12.log"
+          grep -F 'not ok 2 - F12 RED: same opId and quantity but different explicit sale price' "$RUNNER_TEMP/f12.log"
+          grep -F 'not ok 3 - F12 RED: same opId and quantity but changed payment medium' "$RUNNER_TEMP/f12.log"
+          grep -F '# fail 2' "$RUNNER_TEMP/f12.log"
+          test "$(grep -c '200 !== 409' "$RUNNER_TEMP/f12.log")" = 2
