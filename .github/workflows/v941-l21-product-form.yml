@@ -1,0 +1,53 @@
+name: Lab v941 L21 product form equivalence
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l21-product-form.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Verify exact form markup, build, keyboard and durable creation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 111bdc9016dcc9d4aa778f2872bbe45a5978a651 9ca6fbcc8b42b2816d73dda79c3146e7c458980c 11c7647a06536d032189c78a37ee0ec946b3a41e lab/live-v941-research
+          test "$(git rev-parse origin/lab/live-v941-research)" = "111bdc9016dcc9d4aa778f2872bbe45a5978a651"
+          git checkout -b lab/live-v941-research 111bdc9016dcc9d4aa778f2872bbe45a5978a651
+          test "$(git hash-object src/app/app-inline-01.js)" = "$(git rev-parse 11c7647a06536d032189c78a37ee0ec946b3a41e:src/app/app-inline-01.js)"
+          git checkout 9ca6fbcc8b42b2816d73dda79c3146e7c458980c -- src/app/app-inline-01.js lab/v941-research/l21-product-form-equivalence.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-app-entry.cjs
+          node scripts/build-app-entry.cjs --check
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 test/incident-v605-aviso-guardado-y-alta.test.cjs test/p0-c112-product-create-durable-ack.test.cjs test/product-variants.test.js test/product-sheet-direction-continuity.test.js lab/v941-research/l21-product-form-equivalence.test.cjs lab/v941-research/finance-day-hour.property.test.cjs
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/ux-port31-product-stock-keyboard.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const p='src/app/app-inline-01.js',old=cp.execFileSync('git',['show','11c7647a06536d032189c78a37ee0ec946b3a41e:'+p]),now=fs.readFileSync(p);
+          const bundle='docs/app-inline-01.min.js',before=cp.execFileSync('git',['show','11c7647a06536d032189c78a37ee0ec946b3a41e:'+bundle]),after=fs.readFileSync(bundle);
+          console.log('L21_FORM_BYTES',JSON.stringify({sourceBefore:old.length,sourceAfter:now.length,sourceSaved:old.length-now.length,bundleBefore:before.length,bundleAfter:after.length}));
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));for(const p of ['app-inline-01.min.js','core/business-read-model.min.js','core/finance-report.js'])assert.equal(m.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in src/app/app-inline-01.js|docs/app-inline-01.min.js|docs/version-manifest.json|lab/v941-research/l21-product-form-equivalence.test.cjs) ;; *) echo "Unexpected file $p"; exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab L21: share exact product creation markup after verified parity'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-research
+          git rev-parse HEAD
