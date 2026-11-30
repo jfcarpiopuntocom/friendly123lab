@@ -255,14 +255,17 @@
 
     const saleById = new Map(ventas.map((v) => [str(v.id),v]));
     const returnById = new Map(ajustes.filter((a) => a.tipo === "devolucion").map((a) => [str(a.id),a]));
-    const shares = sharesBySale(ventas, locations);
-    ventas.forEach((v) => {
-      const ret = v.devuelta && returnById.get(str(v.devolucionId));
-      // Date the economic reversal in the open return period, not the sale's
-      // original month. Use a projection; never rewrite an input fact.
-      const projected = ret && str(ret.ventaId) === str(v.id) ? Object.assign({},v,{fechaDevolucion:ret.fecha}) : v;
-      if (str(v.id)) entriesForSale(projected, shares.get(str(v.id)) || [], errors, raw);
-    });
+    // Bound the temporary shares projection; never retain one copy for the whole history.
+    for (let i = 0; i < ventas.length; i += 256) {
+      const batch = ventas.slice(i, i + 256), shares = sharesBySale(batch, locations);
+      batch.forEach((v) => {
+        const ret = v.devuelta && returnById.get(str(v.devolucionId));
+        // Date the economic reversal in the open return period, not the sale's
+        // original month. Use a projection; never rewrite an input fact.
+        const projected = ret && str(ret.ventaId) === str(v.id) ? Object.assign({},v,{fechaDevolucion:ret.fecha}) : v;
+        if (str(v.id)) entriesForSale(projected, shares.get(str(v.id)) || [], errors, raw);
+      });
+    }
 
     /* Compromisos por persona (sobre ventas vigentes + ajustes): sirven para ajustes y pagos legados. */
     const obs = PL.buildObligations({ sales: ventas.filter((v) => str(v.id)), adjustments: ajustes.filter((a) => str(a.id)), locations, payouts:inp.payouts || [], payoutConflicts:inp.payoutConflicts || [] });
