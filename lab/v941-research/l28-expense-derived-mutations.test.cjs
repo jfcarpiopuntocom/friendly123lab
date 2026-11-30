@@ -16,7 +16,7 @@ function generalProperty(R){assert.deepEqual(R.build(normal,false).slice(1).map(
 function exactProperty(R){assert.equal(R.businessResult(hi).contributionCents,Number.MAX_SAFE_INTEGER,'L28 exact derived contribution');}
 test('positive control: actual source satisfies all three properties',()=>{conflictProperty(load(source));generalProperty(load(source));exactProperty(loadCore(core));});
 test('mutant dropping conflicting direct copies is killed',()=>{
- const s=edit(source,'if(keys.has(ALL)){put(ALL,g.repeats);continue;}','if(keys.has(ALL)){put(ALL,g.repeats.filter(v=>scopeKey(v)===ALL));continue;}');
+ const s=edit(source,'if(key===ALL){put(ALL,copies);return true;}','if(key===ALL){put(ALL,copies.filter(v=>scopeKey(v)===ALL));return true;}');
  assert.throws(()=>conflictProperty(load(s)),/L28 expense conflicting copies/);
 });
 test('mutant dropping all general expenses is killed',()=>{
