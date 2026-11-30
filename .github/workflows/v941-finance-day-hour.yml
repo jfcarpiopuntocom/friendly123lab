@@ -1,0 +1,68 @@
+name: Lab v941 finance day and hour
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-finance-day-hour.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify business-day identity and formatter cost
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 11c7647a06536d032189c78a37ee0ec946b3a41e 0b181be5493800744e6830d5193454dda241bddf f61f4a24719ace85bf09e1044c7351966a85ee5c 7f24a556b81878b08763e886982796093460e908 9d8288e2fae9bb7431fcef370dfddee4981cc391 a13081799ff4377b94cc9947d12fd901781034ca
+          git checkout -b lab/live-v941-finance-day-hour-1130 0b181be5493800744e6830d5193454dda241bddf
+          git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git d303b687f783d66cc432650239a31360de8ff41c
+          for p in business-read-model finance-report; do
+            cp docs/core/$p.js "$RUNNER_TEMP/$p.js"
+            git show 11c7647a06536d032189c78a37ee0ec946b3a41e:docs/core/$p.js > docs/core/$p.js
+          done
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='corrected business day must agree' lab/v941-research/finance-day-hour.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$code" = 1
+          grep -F 'corrected business day must include sale' "$RUNNER_TEMP/red"
+          for p in business-read-model finance-report; do cp "$RUNNER_TEMP/$p.js" docs/core/$p.js; done
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=120000 --test-reporter=tap test/finance-stability-core.test.js test/business-read-model.test.js test/house-business-result.test.js test/risk75-monthly-identity.test.cjs test/dashboard-d3-cuanto-me-dejo.test.js lab/v941-research/monthly-dead-totals.property.test.cjs lab/v941-research/f27-exact-net.property.test.cjs lab/v941-research/f27-business-net.red.cjs lab/v941-research/l22-earnings-identity.red.cjs lab/v941-research/l22-earnings-index.property.test.cjs lab/v941-research/f27-earnings-exact.property.test.cjs lab/v941-research/finance-day-hour.property.test.cjs
+          node --expose-gc - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const load=(p,r)=>new Function('module','globalThis','require',cp.execFileSync('git',['show','11c7647a06536d032189c78a37ee0ec946b3a41e:'+p],{encoding:'utf8'})+';return module.exports')({exports:{}},{},()=>r);
+          const old=load('docs/core/finance-report.js',load('docs/core/business-read-model.js')),now=require('./docs/core/finance-report.js');
+          const med=v=>v.slice().sort((a,b)=>a-b)[2];
+          for(const n of [1000,10000]){
+            const sales=Array.from({length:n},(_,i)=>({id:'s'+i,fecha:new Date(Date.UTC(2026,10,1,i%24,i%60)).toISOString(),cantidad:1,precioUnit:35,costoUnit:10,noCommission:true,productoId:'p'+i%20}));
+            const input={sales,zone:'America/Guayaquil'};
+            assert.deepEqual(old.earnings(input,'hour'),now.earnings(input,'hour'));
+            const a=[],b=[];function time(f){global.gc();const t=performance.now();f.earnings(input,'hour');return performance.now()-t}
+            for(let i=0;i<5;i++){if(i%2){b.push(time(now));a.push(time(old))}else{a.push(time(old));b.push(time(now))}}
+            console.log('HOUR_BENCH',JSON.stringify({n,before:med(a),after:med(b),ratio:med(a)/med(b),a,b}));
+          }
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));for(const p of ['core/business-read-model.min.js','core/business-read-model.js','core/finance-report.js'])assert.equal(m.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in docs/core/business-read-model.min.js|docs/version-manifest.json) ;; *) echo "Unexpected changed file: $p"; exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: rebuild shared business day and hourly projection'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-finance-day-hour-1130
+          git rev-parse HEAD
