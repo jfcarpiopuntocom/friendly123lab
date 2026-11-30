@@ -138,27 +138,40 @@
       order: String(fact.fecha || "") + "|" + String(i).padStart(4, "0"),
       locationId: String(fact.ubicacionId || ""), legacyPaid: !!fact.liquidada
     })).filter(x => x.amountCents !== 0);
-    // A receipt identifies a source/payee, not an individual role in reparto.
-    // The usual single-payee-part and distinct-payee paths keep their rows.
     if (rows.length < 2 || (rows.length === 2 && rows[0].payeeId !== rows[1].payeeId)) return rows;
-    if (rows.length > 2 && new Set(rows.map(r => r.payeeId)).size === rows.length) return rows;
-    const byPayee = new Map(), ambiguous = new Set();
-    for (const row of rows) {
-      const prior = byPayee.get(row.payeeId);
-      if (!prior) byPayee.set(row.payeeId, {...row});
-      else if (Math.sign(prior.amountCents) !== Math.sign(row.amountCents) ||
-               !Number.isSafeInteger(prior.amountCents) || !Number.isSafeInteger(row.amountCents) ||
-               !Number.isSafeInteger(prior.amountCents + row.amountCents)) ambiguous.add(row.payeeId);
-      else prior.amountCents += row.amountCents;
+    return consolidatePayeeRows(rows);
+  }
+
+  function canAddParts(a, b) {
+    return Math.sign(a) === Math.sign(b) && Number.isSafeInteger(a) &&
+      Number.isSafeInteger(b) && Number.isSafeInteger(a + b);
+  }
+
+  // Receipts cover a source/payee, not individual roles. Keep the hot
+  // distinct-payee path separate. Do not net mixed signs or unsafe totals.
+  function consolidatePayeeRows(rows) {
+    if (rows.length === 2) {
+      const a = rows[0], b = rows[1];
+      if (canAddParts(a.amountCents, b.amountCents)) {
+        a.amountCents += b.amountCents;
+        rows.pop();
+      }
+      return rows;
     }
-    // Mixed-sign and unsafe totals are outside this refinement. Do not net
-    // or silently drop historical rows without a separate domain contract.
-    const seen = new Set();
+    const groups = new Map();
+    for (const row of rows) {
+      const g = groups.get(row.payeeId);
+      if (!g) groups.set(row.payeeId, {first:row, sum:row.amountCents, valid:true});
+      else if (g.valid && canAddParts(g.sum, row.amountCents)) g.sum += row.amountCents;
+      else g.valid = false;
+    }
     return rows.filter(row => {
-      if (ambiguous.has(row.payeeId)) return true;
-      if (seen.has(row.payeeId)) return false;
-      seen.add(row.payeeId); return true;
-    }).map(row => ambiguous.has(row.payeeId) ? row : byPayee.get(row.payeeId));
+      const g = groups.get(row.payeeId);
+      if (!g.valid) return true;
+      if (g.first !== row) return false;
+      row.amountCents = g.sum;
+      return true;
+    });
   }
 
   function obligationsForSale(v, location) {
