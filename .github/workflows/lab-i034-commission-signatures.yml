@@ -22,6 +22,7 @@ jobs:
           dir="$(mktemp -d)"
           git show "$base:docs/core/commission-history.js" > "$dir/commission-history.js"
           test "$(git hash-object "$dir/commission-history.js")" = 1a07748f6d150e26578b040f3a5d2440e929222a
+          node -e 'const fs=require("node:fs"),crypto=require("node:crypto");const m=JSON.parse(fs.readFileSync("docs/version-manifest.json"));const h="sha256-"+crypto.createHash("sha256").update(fs.readFileSync("docs/core/commission-history.js")).digest("hex");if(m.files["./core/commission-history.js"]!==h)throw Error("I034 manifest mismatch");console.log("I034 manifest verified",h);'
           F123_BASE_COMMISSION="$dir/commission-history.js" node --test lab/v941-research/i034-commission-signatures.property.test.cjs
           tests=(test/p0-c149-commission-split-order-identity.test.cjs test/p0-c151-single-payee-commission.test.cjs test/p0-c172-commissions-date-formatter-cache.test.cjs test/p0-c174-commissions-business-zone-parity.test.cjs test/p0-c175-commissions-client-id-conflict.test.cjs test/p0-c175-commissions-inverted-range-no-false-zero.test.cjs test/p0-c247-filtros-acumulativos.test.cjs test/p0-belen-commissions-all-dates.test.cjs)
           git worktree add --detach "$dir/base" "$base"
