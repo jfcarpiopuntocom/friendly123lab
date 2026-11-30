@@ -18,5 +18,6 @@ jobs:
           git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
           git fetch --depth=1 origin 0a4d8f6f4dc709b651cd2684a3319c4612473bc3 aaff88dbe74268040718118854f064909ed1ca35
           git checkout --detach 0a4d8f6f4dc709b651cd2684a3319c4612473bc3
+          npm ci --ignore-scripts --no-audit --no-fund
           node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/p0-c142-commission-conflict-local-day.test.cjs test/p0-c149-commission-split-order-identity.test.cjs test/p0-c172-commissions-date-formatter-cache.test.cjs test/p0-c175-commissions-client-id-conflict.test.cjs test/p0-c175-commissions-inverted-range-no-false-zero.test.cjs test/p0-belen-commissions-all-dates.test.cjs lab/v941-research/commission-lazy-signatures.property.test.cjs lab/v941-research/commission-replay-unicode.property.test.cjs lab/v941-research/legacy-share-attribution.red.cjs
           git diff --exit-code
