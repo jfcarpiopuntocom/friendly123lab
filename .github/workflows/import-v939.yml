@@ -21,22 +21,32 @@ jobs:
           source_tree=9d9f972fa2f1eecae5e01e55fd9b21e32d75aced
           git init --bare "$RUNNER_TEMP/f123-import.git"
           cd "$RUNNER_TEMP/f123-import.git"
-          git -c protocol.file.allow=never fetch --no-tags https://github.com/jfcarpiopuntocom/friendly-123.git "$source_sha"
+          git -c protocol.file.allow=never fetch --no-tags --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git "$source_sha"
           test "$(git rev-parse FETCH_HEAD)" = "$source_sha"
           test "$(git rev-parse FETCH_HEAD^{tree})" = "$source_tree"
           git show FETCH_HEAD:docs/version-manifest.json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["version"]=="v0.9.39" and d["shell"]=="f123-shell-v939"'
+          # Create an orphan snapshot: never activate production CI or import its history.
+          export GIT_INDEX_FILE="$RUNNER_TEMP/v939-index"
+          git read-tree "$source_sha"
+          git ls-files -z -- .github/workflows | git update-index --force-remove -z --stdin
+          snapshot_tree="$(git write-tree)"
+          git diff --name-only "$source_tree" "$snapshot_tree" | python3 -c 'import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith(".github/workflows/") for x in p), p; print("Excluded upstream workflows:",len(p))'
+          git -c user.name="friendly123lab" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit-tree "$snapshot_tree" -m "Lab snapshot of v0.9.39 $source_sha; production workflows excluded" > "$RUNNER_TEMP/snapshot-sha"
+          snapshot_sha="$(cat "$RUNNER_TEMP/snapshot-sha")"
+          test "$(git rev-parse "$snapshot_sha^{tree}")" = "$snapshot_tree"
+          echo "Snapshot SHA=$snapshot_sha; source SHA=$source_sha; tree=$snapshot_tree"
           dest="https://github.com/jfcarpiopuntocom/friendly123lab.git"
           auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           echo "::add-mask::$auth"
           # No force overwrite: if either branch exists with different SHA, fail.
           for ref in lab/v939-baseline lab/v939-research; do
             actual="$(git -c "http.extraheader=AUTHORIZATION: basic $auth" ls-remote "$dest" "refs/heads/$ref" | cut -f1)"
-            if [ -n "$actual" ] && [ "$actual" != "$source_sha" ]; then
+            if [ -n "$actual" ] && [ "$actual" != "$snapshot_sha" ]; then
               echo "Ref already exists with different SHA: $ref"; exit 1
             fi
           done
-          git -c "http.extraheader=AUTHORIZATION: basic $auth" push --atomic "$dest" "$source_sha:refs/heads/lab/v939-baseline" "$source_sha:refs/heads/lab/v939-research"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" push --atomic "$dest" "$snapshot_sha:refs/heads/lab/v939-baseline" "$snapshot_sha:refs/heads/lab/v939-research"
           for ref in lab/v939-baseline lab/v939-research; do
-            test "$(git -c "http.extraheader=AUTHORIZATION: basic $auth" ls-remote "$dest" "refs/heads/$ref" | cut -f1)" = "$source_sha"
+            test "$(git -c "http.extraheader=AUTHORIZATION: basic $auth" ls-remote "$dest" "refs/heads/$ref" | cut -f1)" = "$snapshot_sha"
           done
-          echo "Verified exact SHA and tree; no main changes, no app execution."
+          echo "Verified all non-workflow files match source; no main changes, no app execution."
