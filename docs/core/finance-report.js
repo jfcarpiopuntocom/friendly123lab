@@ -65,9 +65,18 @@
       row.profitCents=RM.sum([row.profitCents,profit===null?null:sign*profit]);
       if(amounts.costCents===null)row.salesWithoutCost++;
     };
-    // Keep first occurrence of same immutable opId; conflicting duplicate IDs
-    // mark the aggregate unknown rather than silently adding incompatible money.
-    const seen=new Map();
+    // Inspect identity evidence before period/row filtering; a conflicting
+    // version may have moved the sale to another product or period.
+    const seen=new Map(),conflicts=new Set(),emitted=new Set(),affected=new Set();
+    for(const v of input.sales||[]){
+      if(!v||v.id==null||v.id==='')continue;
+      const id=String(v.id),canonical=JSON.stringify(v);
+      if(seen.has(id)&&seen.get(id)!==canonical)conflicts.add(id);
+      else seen.set(id,canonical);
+    }
+    const unknown=row=>{
+      for(const k of ['units','netCents','costCents','commissionCents','profitCents','salesWithoutCost'])row[k]=null;
+    };
     for(const v of input.sales||[]){
       if(!v||v.borrado||v.anulada)continue;
       const d=RM.day(v.fechaLocal||v.fecha,zone);
@@ -75,13 +84,9 @@
       const signs=[within(d)?1:0,v.devuelta&&within(returnDay)?-1:0].filter(Boolean);
       if(!signs.length)continue;
       const id=v.id==null?'':String(v.id);
-      if(id){
-        const canonical=JSON.stringify(v),prior=seen.get(id);
-        if(prior!==undefined){
-          if(prior!==canonical){total.costCents=null;total.profitCents=null;total.marginPct=null;}
-          continue;
-        }
-        seen.set(id,canonical);
+      if(id&&!conflicts.has(id)){
+        if(emitted.has(id))continue;
+        emitted.add(id);
       }
       let key,name;
       if(by==='weekday')key=name=d?new Date(d+'T12:00:00Z').getUTCDay():null;
@@ -89,9 +94,12 @@
       else [key,name]=(GROUPS[by]||GROUPS.product)(v,zone);
       key=key===null||key===undefined||key===''?'—':String(key);
       if(!groups.has(key))groups.set(key,blank(key,name==null||name===''?key:name));
+      if(conflicts.has(id)){affected.add(key);continue;}
       const amounts=RM.saleAmounts(v);
       for(const sign of signs){add(groups.get(key),amounts,sign);add(total,amounts,sign);}
     }
+    if(affected.size)unknown(total);
+    for(const key of affected)unknown(groups.get(key));
     const rows=[total,...groups.values()];
     for(const row of rows)row.marginPct=row.profitCents===null||row.netCents===null||
       row.netCents===0?null:Math.round(row.profitCents*1000/row.netCents)/10;
