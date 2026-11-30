@@ -50,8 +50,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]])test('L02 '
  if(input===fixtures[0]){assert.ok(got.rows[1].result.warnings.includes('conflicting-adjustment'));assert.ok(got.rows[2].result.warnings.includes('conflicting-adjustment'));}
  if(input===fixtures[1])assert.equal(got.rows[1].result.houseAdjustmentsCents,-100);
  if(input===fixtures[3])assert.equal(got.rows[0].result.houseAdjustmentsCents,-100000);
- if(input===fixtures[0])assert.equal(got.rows[0].result.expensesCents,null);
- if(input===fixtures[1])assert.equal(got.rows[0].result.contributionCents,Number.MAX_SAFE_INTEGER);
+ if(input===fixtures[4])assert.equal(got.rows[0].result.expensesCents,null);
+ if(input===fixtures[5])assert.equal(got.rows[0].result.contributionCents,Number.MAX_SAFE_INTEGER);
 
  }
  for(const p of assets.keys())assert.ok(requested.includes(p),'real worker fetched '+p);
