@@ -1,0 +1,27 @@
+name: Lab v939 browser and commercial integrity
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/browser-runtime-v939.yml']
+permissions:
+  contents: read
+jobs:
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Verify candidate on real Chromium and WebKit, no deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123-lab"
+          cd "$RUNNER_TEMP/f123-lab"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 501626d069b8929672896c0f6c24c5694781636d 9d45dd77b9530982e54fa27cb7ed85cabcc57cc3
+          git checkout --detach 501626d069b8929672896c0f6c24c5694781636d
+          git worktree add --detach "$RUNNER_TEMP/f123-baseline" 9d45dd77b9530982e54fa27cb7ed85cabcc57cc3
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node lab/v939-research/browser-runtime-bench.cjs "$RUNNER_TEMP/f123-baseline" "$RUNNER_TEMP/f123-lab"
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-concurrency=1 --test-reporter=tap test/p0-commerce-integrity.test.cjs test/p0-sw-document-affinity.test.cjs
