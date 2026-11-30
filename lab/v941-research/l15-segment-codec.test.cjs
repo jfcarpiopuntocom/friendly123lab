@@ -77,3 +77,20 @@ function bench(){
 }
 if(process.env.L15_BENCH==="1")test("benchmark synthetic histories",bench);
 module.exports={corpus};
+
+test("actual file source/sink: fragmented reads, complete and truncated prefix",()=>{
+ const fs=require("node:fs"),os=require("node:os"),path=require("node:path");
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"l15-")),file=path.join(dir,"body");
+ try{
+  const sales=corpus(101,true),fd=fs.openSync(file,"w");
+  let x;try{x=C.encodeTo(sales,7,b=>{let off=0;while(off<b.length){const n=fs.writeSync(fd,b,off,Math.min(19,b.length-off));if(n<=0)throw Error("write stalled");off+=n;}});}finally{fs.closeSync(fd);}
+  const original=C.encode(sales,7);assert.deepEqual(x.manifest,original.manifest);assert.deepEqual(fs.readFileSync(file),original.body);
+  function consume(){const fd=fs.openSync(file,"r"),out=[];try{
+   const reader=C.readFrom(x.manifest,x.digest,n=>{const buf=Buffer.alloc(n);let off=0;while(off<n){const k=fs.readSync(fd,buf,off,Math.min(13,n-off),null);if(!k)break;off+=k;}return buf.subarray(0,off);});
+   let p;while(!(p=reader.next()).done)out.push(...p.value);return {...p.value,records:out};
+  }finally{fs.closeSync(fd);}}
+  assert.deepEqual(consume(),{complete:true,count:101,reason:null,records:sales});
+  const m=JSON.parse(x.manifest),cut=m.entries[0].wire+m.entries[1].wire+1;fs.truncateSync(file,cut);
+  assert.deepEqual(consume(),{complete:false,count:14,reason:"truncated",records:sales.slice(0,14)});
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
