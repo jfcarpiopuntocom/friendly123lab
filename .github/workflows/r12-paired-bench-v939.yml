@@ -1,0 +1,24 @@
+name: Lab v939 R12 paired benchmark
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/r12-paired-bench-v939.yml']
+permissions:
+  contents: read
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Warm and alternate measurements, no write permissions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 68d4b65cbc3e57b88825a26701067e20348f999f a8840b6297588a1559322e6676fcb8aac698cfd2
+          git checkout --detach 68d4b65cbc3e57b88825a26701067e20348f999f
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-name-pattern='paired randomized-order' lab/v939-research/r12-lazy-sale-history.property.test.cjs
