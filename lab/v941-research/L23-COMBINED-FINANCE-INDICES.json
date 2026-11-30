@@ -1,0 +1,139 @@
+{
+  "baseline": "31d32eaf1274e2b7b297387e8aa4a5b18597fc39",
+  "prior": "81e668c36dc90d6ee28e0ef650d6a959b881d76d",
+  "candidate": "4f82c31da4fd2d8acea77375620cde3f5e72a059",
+  "runtimeIntegrated": "4b049b128000cd6d062cf57b260d1b9ad2831201",
+  "run": 46539413609,
+  "method": "Same current business-read-model core, 10000 sales (half historical), 10000 direct expenses and 10000 adjustments, three rotated samples with GC outside timing, exact output parity and independent money oracle. Counts are inputs delivered to core, not internal reads. Synthetic Node, not UI or physical devices.",
+  "rows": [
+    {
+      "groups": 10,
+      "n": 10000,
+      "median": {
+        "full": 391.54437099999996,
+        "prior": 260.00079800000003,
+        "all": 147.16811000000007
+      },
+      "samples": {
+        "full": [
+          391.54437099999996,
+          418.5835009999996,
+          386.1852640000002
+        ],
+        "prior": [
+          246.34335999999985,
+          260.00079800000003,
+          269.7021719999998
+        ],
+        "all": [
+          171.5884030000002,
+          143.87686099999974,
+          147.16811000000007
+        ]
+      },
+      "counts": {
+        "full": {
+          "sales": 110000,
+          "expenses": 110000,
+          "adjustments": 110000
+        },
+        "prior": {
+          "sales": 20000,
+          "expenses": 20000,
+          "adjustments": 110000
+        },
+        "all": {
+          "sales": 20000,
+          "expenses": 20000,
+          "adjustments": 20000
+        }
+      }
+    },
+    {
+      "groups": 100,
+      "n": 10000,
+      "median": {
+        "full": 2943.637979000001,
+        "prior": 1362.5975949999993,
+        "all": 151.73388999999952
+      },
+      "samples": {
+        "full": [
+          2943.637979000001,
+          3018.265683999998,
+          2920.0731229999983
+        ],
+        "prior": [
+          1362.5975949999993,
+          1352.1801589999995,
+          1368.5100300000013
+        ],
+        "all": [
+          175.0551230000019,
+          151.73388999999952,
+          144.32379500000025
+        ]
+      },
+      "counts": {
+        "full": {
+          "sales": 1010000,
+          "expenses": 1010000,
+          "adjustments": 1010000
+        },
+        "prior": {
+          "sales": 20000,
+          "expenses": 20000,
+          "adjustments": 1010000
+        },
+        "all": {
+          "sales": 20000,
+          "expenses": 20000,
+          "adjustments": 20000
+        }
+      }
+    },
+    {
+      "groups": 500,
+      "n": 10000,
+      "median": {
+        "full": 14386.358999999997,
+        "prior": 6355.6834119999985,
+        "all": 169.76510399999097
+      },
+      "samples": {
+        "full": [
+          14241.026259000006,
+          14386.358999999997,
+          14399.591944
+        ],
+        "prior": [
+          6313.478819000011,
+          6355.6834119999985,
+          6921.8299740000075
+        ],
+        "all": [
+          172.30733700000565,
+          144.99568500000169,
+          169.76510399999097
+        ]
+      },
+      "counts": {
+        "full": {
+          "sales": 5010000,
+          "expenses": 5010000,
+          "adjustments": 5010000
+        },
+        "prior": {
+          "sales": 20000,
+          "expenses": 20000,
+          "adjustments": 5010000
+        },
+        "all": {
+          "sales": 20000,
+          "expenses": 20000,
+          "adjustments": 20000
+        }
+      }
+    }
+  ]
+}
