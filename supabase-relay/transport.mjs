@@ -164,7 +164,9 @@ export function createRelayTransport({ client, maxPeers = 12 }) {
       if (command.k === 'head') {
         // Legacy servers reject 'head'; ask the client to fall back to its
         // original replay instead of dropping or poisoning the connection.
-        if (error || !data) return this.#text({ k: 'head-result', v: 2, unsupported: true });
+        if (error?.code === '22023' && error.message === 'Unsupported relay command')
+          return this.#text({ k: 'head-result', v: 2, unsupported: true });
+        if (error || !data) return this.#fail();
         return this.#text({ k: 'head-result', v: 2, rev: data.rev, seq: data.seq });
       }
       if (error || !data) return this.#fail();

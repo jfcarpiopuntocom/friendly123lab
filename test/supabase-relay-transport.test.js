@@ -216,3 +216,26 @@ for (const binaryType of ['arraybuffer','blob']) {
   assert.equal(JSON.parse(received[2].data).k,'pull-page');await relay.dispose();
  });
 }
+
+
+test('F39: HEAD quota, access and network errors never advertise legacy replay', async () => {
+  for (const failure of [{code:'42501',message:'Room capability not authorized'}, {code:'429',message:'Too many requests'}, {code:'503',message:'Service unavailable'}, {code:'22023',message:'Invalid cursor'}, new Error('offline'), null]) {
+    const db=fixture(()=>{if(failure)throw failure;return null});
+    const relay=createRelayTransport({client:db.client}),socket=relay.connect('synthetic-room');
+    await opened(socket);
+    const frames=[];socket.onmessage=e=>frames.push(JSON.parse(e.data));
+    socket.send(JSON.stringify({k:'head'}));await socket.settled();
+    try {
+      assert.equal(frames.some(f=>f.unsupported===true),false,'must not request legacy replay on '+String(failure?.code||failure));
+      assert.equal(socket.readyState,3);
+      assert.equal(db.commands.length,1);
+    } finally { await relay.dispose(); }
+  }
+});
+test('F39: exact historical unsupported command still permits legacy fallback',async()=>{
+ const db=fixture(()=>{throw {code:'22023',message:'Unsupported relay command'}});
+ const relay=createRelayTransport({client:db.client}),socket=relay.connect('synthetic-room');
+ await opened(socket);const reply=message(socket);socket.send(JSON.stringify({k:'head'}));
+ assert.deepEqual(JSON.parse((await reply).data),{k:'head-result',v:2,unsupported:true});
+ assert.equal(socket.readyState,1);await relay.dispose();
+});
