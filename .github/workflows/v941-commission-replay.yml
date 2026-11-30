@@ -19,7 +19,7 @@ jobs:
           git init "$RUNNER_TEMP/f123"
           cd "$RUNNER_TEMP/f123"
           git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
-          git fetch --depth=1 origin 8bca1e4946b3f3e3dc1bf870577e51d81ae19404 4e66e0d85bbbc8ba5b55ea0243883077e1544d82 aaff88dbe74268040718118854f064909ed1ca35 lab/live-v941-research
+          git fetch --depth=1 origin 8bca1e4946b3f3e3dc1bf870577e51d81ae19404 4e66e0d85bbbc8ba5b55ea0243883077e1544d82 aaff88dbe74268040718118854f064909ed1ca35 9d8288e2fae9bb7431fcef370dfddee4981cc391 lab/live-v941-research
           test "$(git rev-parse origin/lab/live-v941-research)" = "8bca1e4946b3f3e3dc1bf870577e51d81ae19404"
           git checkout -b lab/live-v941-research 8bca1e4946b3f3e3dc1bf870577e51d81ae19404
           git checkout 4e66e0d85bbbc8ba5b55ea0243883077e1544d82 -- lab/v941-research/commission-replay-unicode.property.test.cjs
