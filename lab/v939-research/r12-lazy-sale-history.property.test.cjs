@@ -52,13 +52,21 @@ test('R12: effective person tiers, product override and own rack preserve histor
  assert.equal(b.__historyReads,calls);
  }
 });
-test('R12 benchmark: exact extracted sale projection, 30000 sales, flat and tier positive control',()=>{
- const a=appFor(old),b=appFor(current);seed(a,30000);seed(b,30000);
- const stat=fn=>{const x=[];for(let i=0;i<7;i++){const t=performance.now();fn();x.push(performance.now()-t)}x.sort((a,b)=>a-b);return {p50:x[3],samples:x}};
- for(const u of [flat,tiers]){
+test('R12 benchmark: paired randomized-order comparison of exact sale projection',()=>{
+ const a=appFor(old),b=appFor(current);
+ for(const app of [a,b]){
+   for(let i=0;i<30000;i++)app.__T.ventas.push({id:'lab-history-'+i,ubicacionId:flat.id,fecha:new Date(Date.UTC(2026,10,1,0,0,i*79)).toISOString(),precioUnit:1,cantidad:1,anulada:false});
+ }
+ const stat=x=>{x=x.slice().sort((a,b)=>a-b);return {p50:x[Math.floor(x.length/2)],samples:x}};
+ for(const u of [tiers,flat]){
  const before=()=>a.__T.routeSplit(u,'2026-11',10,null),after=()=>b.__T.routeSplit(u,'2026-11',10,null);
  assert.deepEqual(plain(before()),plain(after()));
- const m=stat(before),n=stat(after);
- console.log('LAB_R12',JSON.stringify({scenario:u.metaMensual?'tier':'flat',records:30000,before:m,after:n,ratio:m.p50/n.p50}));
+ for(let i=0;i<5;i++){before();after()}
+ const times=[[],[]];
+ for(let i=0;i<21;i++)for(const j of (i%2?[1,0]:[0,1])){
+   const t=performance.now();[before,after][j]();times[j].push(performance.now()-t);
+ }
+ const m=stat(times[0]),n=stat(times[1]);
+ console.log('LAB_R12_PAIRED',JSON.stringify({scenario:u.metaMensual?'tier':'flat',records:30000,before:m,after:n,ratio:m.p50/n.p50}));
  }
 });
