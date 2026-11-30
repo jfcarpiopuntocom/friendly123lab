@@ -45,10 +45,10 @@
       groups.set(key, { scope: events ? { eventKey: key } : { locationId: key }, name: expense.eventoNombre || expense.ubicacionNombre || key });
     }
     const rows = [{ name: null, result: RM.businessResult(input) }];
-    // Adjustments can refer to historical or anonymous IDs: retain the original
-    // full evidence path until a separate adjustment index is proved equivalent.
+    // Keep all copies of any receipt in scope, even historical sales. Empty
+    // legacy IDs can alias anonymous facts in the adjustment resolver; fall back.
     const byScope=groups.size>1&&Array.isArray(input.sales)&&
-      (input.adjustments==null||Array.isArray(input.adjustments)&&!input.adjustments.length)
+      (input.adjustments==null||Array.isArray(input.adjustments)&&(!input.adjustments.length||!input.sales.some(v=>v&&v.id!=null&&String(v.id)==='')))
       ?salesByScope(input.sales,events,input.zone):null;
     for (const group of groups.values()) {
       const key=events?group.scope.eventKey:String(group.scope.locationId);
