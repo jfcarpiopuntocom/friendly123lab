@@ -47,7 +47,7 @@ test("real process SIGKILL at all four transaction/ACK boundaries",()=>{
   check(file,3);console.log("L15-KILL",JSON.stringify({point,cursorAfterRestart:committed?2:1,replayed:committed,final:3}));
  });
 });
-test("actual competing writer: second connection observes committed cursor and replays",()=>fixture(file=>{
+test("two sequential connections observe committed cursor and replay",()=>fixture(file=>{
  const a=open(file),b=open(file);try{
   const x=a.apply(0,frames[0]);const y=b.apply(0,frames[0]);assert.equal(x.replay,false);assert.equal(y.replay,true);assert.equal(b.state().cursor,1);
   assert.throws(()=>b.apply(2,frames[2]),/cursor gap/);a.apply(1,frames[1]);b.apply(2,frames[2]);
@@ -70,4 +70,32 @@ test("200 seeded schedules with replay, gaps, rollback and reopen",()=>{
   }
   const a=open(file);try{while(cursor<3){a.apply(cursor,frames[cursor]);cursor++;}}finally{a.close();}check(file,3);
  });
+});
+
+test("mutation control: removing segment persistence must break the independent prefix oracle",()=>fixture(file=>{
+ const source=fs.readFileSync(require.resolve("./l15-atomic-segments.cjs"),"utf8");
+ const anchor='db.prepare("INSERT INTO segment VALUES(?,?,?,?)").run(index,e.start,e.count,raw);';
+ assert.equal(source.split(anchor).length,2);
+ const mutated={exports:{}};
+ new Function("module","require",source.replace(anchor,"/* deliberate mutant: missing durable segment */"))(mutated,require);
+ const a=mutated.exports.open(file,"lab-synthetic-cut",x.manifest,x.digest);
+ try{assert.equal(a.apply(0,frames[0]).cursor,1);}finally{a.close();}
+ assert.throws(()=>check(file,1),{code:"ERR_ASSERTION"});
+}));
+test("two real processes concurrently submit the same frame; one commit and one replay",async()=>{
+ const {spawn}=require("node:child_process");
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"l15-race-")),file=path.join(dir,"history.sqlite");
+ try{
+  const a=open(file);a.close();
+  const source='const A=require(process.env.CODEC);const a=A.open(process.env.DB,"lab-synthetic-cut",Buffer.from(process.env.MANIFEST,"base64"),process.env.DIGEST);const r=a.apply(0,Buffer.from(process.env.WIRE,"base64"),p=>{if(p==="after-segment")Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,150);});console.log(JSON.stringify(r));a.close();';
+  function child(){return new Promise((resolve,reject)=>{
+   const p=spawn(process.execPath,["-e",source],{env:{...process.env,CODEC:require.resolve("./l15-atomic-segments.cjs"),DB:file,MANIFEST:x.manifest.toString("base64"),DIGEST:x.digest,WIRE:frames[0].toString("base64")},stdio:["ignore","pipe","pipe"]});
+   let out="",err="";p.stdout.setEncoding("utf8");p.stderr.setEncoding("utf8");p.stdout.on("data",s=>out+=s);p.stderr.on("data",s=>err+=s);p.on("error",reject);
+   p.on("close",code=>{try{assert.equal(code,0,err);resolve(JSON.parse(out));}catch(e){reject(e);}});
+  });}
+  const results=await Promise.all([child(),child()]);
+  assert.deepEqual(results.map(r=>r.replay).sort(),[false,true]);
+  assert.ok(results.every(r=>r.ack===0&&r.cursor===1));check(file,1);
+  console.log("L15-RACE",JSON.stringify(results.map(r=>({replay:r.replay,cursor:r.cursor}))));
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
