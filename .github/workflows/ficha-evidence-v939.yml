@@ -1,0 +1,41 @@
+name: Lab F12 ficha evidence digest
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/ficha-evidence-v939.yml']
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify actual source, causal RED and isolated candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin b1dfef1ab3cd1a26c2a653e5060d16b59b64101f f2e96fc1b37f9431263d84e9916904cd649bee81
+          git checkout --detach b1dfef1ab3cd1a26c2a653e5060d16b59b64101f
+          git checkout f2e96fc1b37f9431263d84e9916904cd649bee81 -- lab/v939-research/ficha-evidence.property.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          node --test --test-reporter=tap lab/v939-research/ficha-evidence.property.test.cjs > "$RUNNER_TEMP/red.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red.log"
+          test "$red" = 1
+          grep -F 'not ok 1 - F12: distinct valid receipt contents' "$RUNNER_TEMP/red.log"
+          grep -F 'not ok 2 - F12: all distinct receipt variants' "$RUNNER_TEMP/red.log"
+          grep -F 'not ok 3 - F12: reception never marks' "$RUNNER_TEMP/red.log"
+          grep -F 'not ok 4 - F37: obsolete room guard' "$RUNNER_TEMP/red.log"
+          grep -F 'ok 5 - F12: exact received revision' "$RUNNER_TEMP/red.log"
+          git checkout f2e96fc1b37f9431263d84e9916904cd649bee81 -- docs/sync-realtime.js
+          node --check docs/sync-realtime.js
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap lab/v939-research/ficha-evidence.property.test.cjs test/relay-selector.test.cjs test/firebase-relay-simple-v663.test.cjs test/firebase-relay-pagina-v665.test.cjs test/firebase-relay-timestamp-boundary.test.cjs test/supabase-relay-transport.test.js test/relay-durable-quota.test.js
+          # No push: alias state, native IDB, other lanes and 8000-op budget are not certified.
