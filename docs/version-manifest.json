@@ -105,7 +105,7 @@
     "./canarios.js": "sha256-1956d833f2201ae7ab60ef24d2ef2f8e88b6b54896fd4aaeaca894b25682ce6c",
     "./hechos.min.js": "sha256-dfe34333e30c738ff87cd3bec1c3bb3acfbd307a0a091c90df77e75aa5d11e2c",
     "./reconciliacion.min.js": "sha256-36365f7d8f1c164359bc5942bdf26c4b39d1f300be3037cc03d1346af3de4a5b",
-    "./cartera.min.js": "sha256-0caa6515341b3c8965867a105ab48a16353329d48e04c963a42c997ca481e1a6",
+    "./cartera.min.js": "sha256-b6d16dc9f049edc3e18621918a0da872c28ebfb6924ba6b7aa9bc016ae482758",
     "./plan-pagos.min.js": "sha256-60b2f4164fbe2e405bf3b83576b8ce8f3d0b7ed3dc1a559cb7bc3a298817fa4c",
     "./plan-pagos-ui.min.js": "sha256-3f760b38809740b6a59fa0cad0ef0cb2fb718a1c666f3cabcd866dfb453a02ec",
     "./pago-intento-idb.mjs": "sha256-9980291983fce65da5fb56985fb9fa1b93bae37305d41010a5a1bfc6f383dd62",
