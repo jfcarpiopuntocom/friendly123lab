@@ -1,0 +1,32 @@
+name: Lab I030 product payment scope
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/i030-product-scope.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 309d438d837b98f62d31f5ad21b80be0db367aa0 2e540ab5cc23741eed4d165f1b34dc53ef80b28b
+          git checkout --detach 2e540ab5cc23741eed4d165f1b34dc53ef80b28b
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap lab/v939-research/i030-product-scope.property.test.cjs test/ledger-v1.test.js test/product-sheet-direction-continuity.test.js test/payout-ledger-v448.test.js
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),PL=require('./docs/core/payout-ledger.js');
+          const load=s=>new Function('module','require','globalThis',s+';return module.exports')({exports:{}},()=>PL,{});
+          const a=load(cp.execFileSync('git',['show','309d438d837b98f62d31f5ad21b80be0db367aa0:docs/core/ledger.js'],{encoding:'utf8'})),b=load(fs.readFileSync('docs/core/ledger.js','utf8'));
+          const sale={id:'s',productoId:'p',ubicacionId:'u',cantidad:1,precioUnit:10,fecha:'2026-11-30',liquidada:true,split:{montoBruto:10,montoComisionSocio:2,montoNetoDueno:8},promotoraId:'a'};
+          const input={productId:'p',sales:[sale],ledger:a.buildLedger({ventas:[sale]}),payouts:Array.from({length:50000},(_,i)=>({id:'p'+i,opId:'o'+i,status:'paid',items:[{kind:'sale',sourceId:'unrelated'+i,payeeId:'a',amountCents:1}]}))};
+          assert.deepEqual(a.productSheet(input),b.productSheet(input));
+          const t=[],u=[];function time(f){const k=performance.now();f.productSheet(input);return performance.now()-k}
+          for(let i=0;i<9;i++){if(i%2){u.push(time(b));t.push(time(a))}else{t.push(time(a));u.push(time(b))}}
+          console.log('I030_BENCH',JSON.stringify({t,u,medianBefore:t.slice().sort((a,b)=>a-b)[4],medianAfter:u.slice().sort((a,b)=>a-b)[4]}));
+          NODE
