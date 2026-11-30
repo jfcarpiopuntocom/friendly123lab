@@ -9,11 +9,11 @@ Fuente: DOCX aportado por JFC «116 nov friendly-123 100 recomendaciones.docx»,
 | R04 | PIN HTML/CSS temprano | F33/F49; visual no equivale a usable |
 | R05 | Agrupar scripts | F31/F32; medir, no asumir HTTP mejora |
 | R06 | Cache inmutable por hash | F31/F32; preservar afinidad y canales |
-| R07 | Historial SW | F31/F32; candidato f3735fd, preservar bytes y código ejecutable, gate iniciado |
+| R07 | Historial SW | F31/F32; integrado c57e770, CI 46365754065: 47/47 y original 2/2; historial preservado |
 | R08 | Brotli | F38/F39; verificar host efectivo, no cambiar CDN |
 | R09 | Guardado incremental | F01/F10/F17/F23; alto potencial, probar CAS/rollback antes |
 | R10 | IDB por registro | F01/F06/F07/F10; migración de alto riesgo |
-| R11 | PBKDF2 fuera del hilo | F33/F37/F50; verificar uso WebCrypto async, medir antes |
+| R11 | PBKDF2 fuera del hilo | F33/F37/F50; crypto-store.js usa crypto.subtle.deriveBits/deriveKey asíncronos; 19 menciones no prueban bloqueo del hilo, medir antes |
 | R12 | Índices ordenados | H01–H04/H10–H12/F47; perfil de costo por revisión |
 | R13 | Resumen Hoy primero | H04/H22/F17; revisión, cobertura, no cero falso |
 | R14 | Fotos diferidas | H18–H20/F44/F47; conservar originales |
@@ -64,7 +64,7 @@ Fuente: DOCX aportado por JFC «116 nov friendly-123 100 recomendaciones.docx»,
 | R59 | Modo seguro sin sync | F09/F40; no desactivar capas, requiere autorización específica |
 | R60 | Relay sin negocio | F12/F39; preservar validación/ACK |
 | R61 | Límites sala | F39; licencia/costo no cambiar sin evidencia |
-| R62 | Operación 8001 | F15/F17/F20/F39; confirmar límite actual y compactación |
+| R62 | Operación 8001 | F15/F17/F20/F39; límite 8000 confirmado en cloudflare-sync-relay/worker.js; test/relay-durable-quota.test.js ya cubre saturación y checkpoint; no repetir sin revisar huecos |
 | R63 | Historial diferido | H04/H14/F50; cobertura y lectura coherente |
 | R64 | 30 días catch-up | F15/F19/F39 |
 | R65 | SQLite WASM | H01/H04/F10/F47; solo investigación, no migración aprobada |
@@ -105,3 +105,7 @@ Fuente: DOCX aportado por JFC «116 nov friendly-123 100 recomendaciones.docx»,
 | R100 | RED GREEN métrica | Metodología 2.0, registro formal y RISK75 |
 
 Prioridad elegida: R07 (candidato reversible), R21/R22/R97/R98 (dinero), R09/R10/R40 (perfil de escritura y memoria sin cambiar autoridad), R62 (límite real), R01–R05/R20 (arranque medido). R26 no es un gate vigente hasta recuperar su log exacto. El informe aporta hipótesis, no confirma el estado del HEAD. No se incorporan cambios comerciales o UI sin autorización específica.
+
+## Resultados de incorporación
+- R07: 119617→39702 bytes (79915 menos), gzip 45585→13258, Brotli 26316→11551. Programa compilado idéntico y extracción exactamente reversible. Primer run 46365370240: 45/47, dos timeouts por fixture de canal con CACHE alterado y manifest shell viejo. Corregido el fixture, no el gate de integridad. Original 2/2 y candidato 47/47 en 46365754065. Integrado c57e77098c94a669b56813efc50b1b34ca4753b7. No equivale a eliminación de lógica, tiempo de arranque medido ni 50% global. Histórico permanece en .txt.
+- R97/R98: extracción directa de pctDeLaVenta y repartir de mock-backend.js, SHA d294a0b. 10000 casos generativos con bruto en centavos, porcentaje entero, mínimo y aporte fijo en centavos, sin escalas, sin fallo de conservación. Contraejemplo con bruto 0.055 y pct 10, montoBruto 0.06, comisión 0.01, neto 0.04. Refuta contrato universal de la función, pero falta demostrar alcanzabilidad en rutas válidas (fracciones de centavo por datos legacy, cantidad, impuesto, etc.) antes de cambiar semántica de redondeo. No atribuir a ventas reales. No CI independiente de esta sonda todavía.
