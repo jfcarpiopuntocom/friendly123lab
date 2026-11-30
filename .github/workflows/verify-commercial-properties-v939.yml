@@ -1,0 +1,33 @@
+name: Lab v939 commercial property verification
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/verify-commercial-properties-v939.yml']
+permissions:
+  contents: read
+jobs:
+  properties:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify historical properties and retained RED counterexample
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123-lab"
+          cd "$RUNNER_TEMP/f123-lab"
+          git fetch --no-tags --depth=1 https://github.com/jfcarpiopuntocom/friendly123lab.git 0ef605cdbefcf5aa36afdc35af934b19e4cf2660
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "0ef605cdbefcf5aa36afdc35af934b19e4cf2660"
+          node --version
+          node --test --test-reporter=tap test/invariantes.test.js test/business-read-model.test.js lab/v939-research/invariantes.property.test.cjs lab/v939-research/business-history.property.test.cjs
+          set +e
+          node --test --test-reporter=tap lab/v939-research/daily-permutation.red.cjs > "$RUNNER_TEMP/daily-red.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/daily-red.log"
+          test "$red" = 1
+          grep -F 'not ok 1 - daily count must not depend on ordering' "$RUNNER_TEMP/daily-red.log"
+          grep -F 'same set of records must yield same daily projection' "$RUNNER_TEMP/daily-red.log"
+          echo 'Commercial properties GREEN; known order-dependent daily count reproduced RED and remains OPEN.'
