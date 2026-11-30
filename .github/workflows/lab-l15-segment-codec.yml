@@ -35,7 +35,7 @@ jobs:
           for n in 10000 50000; do
             for entropy in 0 1; do
               for i in 1 2 3; do
-                if (( i % 2 )); then modes=(gzip-stream 64 256 1024); else modes=(1024 256 64 gzip-stream); fi
+                if (( i % 2 )); then modes=(gzip-stream-batch 64 256 1024); else modes=(1024 256 64 gzip-stream-batch); fi
                 for mode in "${modes[@]}"; do
                   N=$n ENTROPY=$entropy MODE=$mode node lab/v941-research/l15-stream-bench.cjs
                 done
