@@ -1,0 +1,53 @@
+name: Lab v939 source reduction recovery equivalence
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/verify-rescue-reduction-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verified-reduction:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Compare original and candidate, rebuild served assets and run recovery suite
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/reduction"
+          cd "$RUNNER_TEMP/reduction"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-source-reduction 720eeb5c47f0209ac2a47161a63cdf02a25631d5
+          git checkout -b lab/v939-source-reduction origin/lab/v939-source-reduction
+          test "$(git rev-parse HEAD)" = "af82413878121f945f628961b2c1b6114f04cca4"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test --test-reporter=tap lab/v939-research/legacy-rescue-equivalence.test.cjs
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/ab-transaction-recovery.test.cjs test/recovery-vault-real-backend.test.cjs
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          for(const p of ['docs/mock-backend.js','docs/mock-backend.min.js']){
+            const old=cp.execFileSync('git',['show','720eeb5c47f0209ac2a47161a63cdf02a25631d5:'+p],{maxBuffer:4*1024*1024}),now=fs.readFileSync(p);
+            assert.ok(now.length<old.length,p+' must shrink');
+            console.log('LAB_SOURCE_BUDGET',JSON.stringify({p,before:old.length,after:now.length,saved:old.length-now.length}));
+          }
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          assert.equal(m.files['./mock-backend.min.js'],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/mock-backend.min.js')).digest('hex'));
+          NODE
+          git diff --check
+          git diff --name-only | while read -r p; do
+            case "$p" in docs/mock-backend.min.js|docs/version-manifest.json) ;; *) echo "Unexpected change: $p";exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/mock-backend.min.js docs/version-manifest.json
+          git commit -m 'lab: verify duplicate legacy rescue removal and regenerate served asset'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-source-reduction
+          git rev-parse HEAD
