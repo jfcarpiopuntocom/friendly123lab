@@ -59,3 +59,20 @@ key('sale','a|b','c') and key('sale','a','b|c') both equal sale|a|b|c. The ledge
 ## Evidence classification
 
 A test of the full historical SW fixture was restored from blob 0602cabe41e4a5bb87fc15ce41c8a52469520b2b. Run 46360269289 tested the recovered worker on Chromium and WebKit at commercial commit 720eeb5, 10 tests pass; not a full application release certification. Baseline code metrics are in canonical-runtime-baseline.json; excluded minified/generated/vendor artifacts are not counted as deletion. Scope remains experimental lab only.
+
+
+## I-007 — restoration resolution and bounded stack (fixed in lab)
+
+Source baseline docs/cartera.js blob 3ac9d3a040b594cf09915e8fc073fa3caeb94d36. The original recursive resolver revisits suffixes from seven call sites; a 12000-node chain raises RangeError. A legacy charge of 10 linked to annulled sale id constructor followed by restored active fiado of 17 yields 0 instead of -17 because a prototype property is treated as visited. Both RED reproduced in Node CI.
+
+After the existing restoration graph construction and cycle elimination, the remaining successor relation is acyclic for finite ordinary JSON records with stable identity. Define f(v)=v when active or no successor, f(v)=f(next(v)) otherwise. Induction on suffix length: the iterative candidate follows exactly the same successor relation to an uncached terminal or a previously memoized correct terminal; storing it for each traversed record preserves f. Each outgoing link is followed at most once per financial cut, O(n) total resolver time and space, constant stack. No across-cut cache. The old inherited-key behavior is deliberately corrected, not preserved as contract. Remaining financial computations have their own complexity. This proof does not certify storage, concurrency or UI.
+
+Run 46362100740: 51 PASS, 0 FAIL, including 2000 differential graphs, 500 restored partial payment histories, 12000-chain and all own Object.prototype names, v459 oracle fetched read-only at b8bd538dff03569a965cfabfe5faf46f81edc626. 3000 links median 841.811724→9.101008 ms (92.4965x), 5 samples each. Commit afa24b8cc00af8054646acb611a37f060acbe6c4.
+
+## I-008 — manual charge intention identity (REFUTED in research runtime)
+
+Two manual charges with distinct opIds, same amount/time/motive, one flat and one nested, are merged by heuristic; 35+35 yields debt 35. Two flat receipts of the same opId yield debt 70 instead of 35. Counterexample branch lab/v939-cartera-identity; candidate and RED properties are isolated. 1000 generated histories passed in direct V8 candidate projection, including replays and shuffled order, not independent CI. Need preserve manual links, allocation aliases, collision evidence, existing sale-specific deduplication, immutable facts and old readers before runtime integration. No real customer incident claimed.
+
+## Consolidated runtime and historical inventory
+
+Commit b7167cce1b0f2210b93a88928fcb6ce4d5c605c1 combines verified restoration optimization and duplicate rescue extraction. Run 46362295905, 59 PASS/0 FAIL, regenerated and verified manifest. Canonical source denominator 4765736 bytes baseline, 4766458 now (+722); no net reduction yet. Browser run 46360870144 validated previous research snapshot 501626d: 20 tests, receipt merge 153.78x Chromium and 119.71x WebKit; whole document readiness nearly unchanged, warm load slightly slower. No physical iPhone or full E2E certification. History census branch lab/v939-history-census, commit 1f1e84eb266240c03af7116dcb9134955958b27c: 3265 non-merge commits reachable from pinned upstream, 1014 keyword candidates, 373 touched tests, 641 did not. These are not unique bugs or proof of coverage. Production remains untouched.
