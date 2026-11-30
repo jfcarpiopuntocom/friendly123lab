@@ -1,0 +1,37 @@
+name: Lab I033 nullable payee partition
+on:
+  push:
+    branches: [lab/live-v941-i033-payee-partition-1130]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Exact base RED and candidate properties
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=a13081799ff4377b94cc9947d12fd901781034ca
+          dir="$(mktemp -d)"
+          git show "$base:docs/core/payout-ledger.js" > "$dir/payout-ledger.js"
+          test "$(git hash-object "$dir/payout-ledger.js")" = 4d81fe67773cbb624f832349b6135faaf5d6c024
+          F123_BASE_PAYOUT="$dir/payout-ledger.js" node --test lab/v941-research/i033-payee-partition.property.test.cjs
+      - name: Historical core suite on exact base and candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          git worktree add --detach "$tmp/base" a13081799ff4377b94cc9947d12fd901781034ca
+          trap 'git worktree remove --force "$tmp/base"; rmdir "$tmp"' EXIT
+          tests=(test/ledger-v1.test.js test/payout-ledger-v448.test.js test/p0-v767-payout-devoluciones-agrupadas.test.js test/finance-stability-core.test.js test/house-business-result.test.js)
+          echo I033-BASE
+          (cd "$tmp/base" && node --test "${tests[@]}")
+          echo I033-CANDIDATE
+          node --test "${tests[@]}"
