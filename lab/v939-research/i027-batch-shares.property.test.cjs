@@ -7,7 +7,7 @@ function load(file) {
   const original = p.buildObligations;
   let calls = 0;
   p.buildObligations = (...args) => { calls++; return original(...args); };
-  return {ledger:require(file), reset(){calls=0;}, calls(){return calls;}};
+  return {ledger:require(file), validate:p.validatePayoutRecord, reset(){calls=0;}, calls(){return calls;}};
 }
 const base=load(path.resolve(process.env.F123_BASE_LEDGER));
 const next=load(path.resolve(__dirname,"../../docs/core/ledger.js"));
@@ -21,7 +21,7 @@ function fixture(n,l){
 }
 function freeze(x){if(x&&typeof x==="object"&&!Object.isFrozen(x)){Object.freeze(x);Object.values(x).forEach(freeze);}return x;}
 function receipt(id,opId,sourceId,amountCents,reversalOf){
-  return {id,opId,status:"paid",amountCents,payeeId:"x",locationId:"u0",paidAt:"2026-11-30",method:"cash",items:[{kind:"sale",sourceId,payeeId:"x",amountCents}],...(reversalOf?{reversalOf}:{})};
+  return {id,opId,status:"paid",amountCents,payeeId:"x",locationId:"u0",paidAt:"2026-11-30",method:"efectivo",items:[{kind:"sale",sourceId,payeeId:"x",amountCents}],...(reversalOf?{reversalOf}:{})};
 }
 test("original split, signed reversal and paid legacy remain intact",()=>{
   const x=freeze({ventas:[{...v0,id:"s",split:{reparto:[{promotoraId:"x",monto:2},{promotoraId:"y",monto:1}]},anulada:true,anuladaEn:"2026-12-01",liquidada:true}]});
@@ -46,7 +46,7 @@ test("4000 differential histories, including payouts, adjustments, duplicates an
     const paid=ventas.find(v=>typeof v.id==="string"&&v.id);
     let payouts=[],payoutConflicts=[];
     if(paid&&r(2)){const a=receipt("pay","op",paid.id,20);payouts=[a];if(r(2))payouts.push(receipt("rev","oprev",paid.id,20,"pay"));
-      if(!r(3))payouts.push({...a});if(!r(4))payoutConflicts=[{records:[{...a,amountCents:30,items:[{...a.items[0],amountCents:30}]}]}];}
+      if(!r(3))payouts.push({...a});for(const p of payouts)assert.equal(next.validate(p),null);if(!r(4))payoutConflicts=[{records:[{...a,amountCents:30,items:[{...a.items[0],amountCents:30}]}]}];}
     const inp=freeze({ventas,ubicaciones,ajustes,payouts,payoutConflicts,gastos:[{id:"g",monto:3,fecha:v0.fecha}]});
     assert.deepEqual(next.ledger.buildLedger(inp),base.ledger.buildLedger(inp),"seed step "+i);
   }
