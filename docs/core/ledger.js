@@ -328,14 +328,17 @@
     const row = (id) => { if (!rows.has(id)) rows.set(id, { personId: id, units: 0, grossCents: 0, earnedCents: 0, paidCents: 0, dueCents: 0, bySale: [] }); return rows.get(id); };
 
     /* Ganado por (venta, persona): suma de lineas 2000 de los asientos de venta del producto. */
-    const share = new Map(); // saleId|person -> centavos netos
+    const share = new Map(), peopleBySale = new Map();
+    const pair = (sale, person) => JSON.stringify([str(sale), str(person)]);
     const base = new Map();  // saleId|person -> centavos del asiento original (para el pago legado)
     (ledger.entries || []).forEach((e) => {
       if (e.factKind !== "venta" || !saleIds.has(str(e.factId))) return;
       const isRev = e.id.slice(-4) === ":rev";
       e.lines.forEach((l) => {
         if (l.account !== "2000" || !l.personId || l.productId !== productId) return;
-        const k = e.factId + "|" + l.personId, c = l.creditCents - l.debitCents;
+        const id = str(e.factId), pid = str(l.personId), k = pair(id, pid), c = l.creditCents - l.debitCents;
+        if (!peopleBySale.has(id)) peopleBySale.set(id, new Set());
+        peopleBySale.get(id).add(pid);
         share.set(k, (share.get(k) || 0) + c);
         if (!isRev) base.set(k, (base.get(k) || 0) + c);
       });
@@ -349,7 +352,7 @@
     out.paymentConflicts = paymentEvidence.conflicts.filter(c=>c.records.some(p=>(p.items || []).some(it=>saleIds.has(str(it.sourceId)))));
     out.needsReview = out.paymentConflicts.length>0;
     (inp.payouts || []).concat((inp.payoutConflicts || []).flatMap(c=>c.records || [])).forEach(p=>{
-      if(p && p.status==='paid') (p.items || []).forEach(it=>{if(it.kind==='sale')facts.add(str(it.sourceId)+'|'+str(it.payeeId));});
+      if(p && p.status==='paid') (p.items || []).forEach(it=>{if(it.kind==='sale')facts.add(pair(it.sourceId,it.payeeId));});
     });
     PL.verifiedPayouts(inp.payouts || [], inp.payoutConflicts || []).forEach((p) => {
       if (!p || p.status !== "paid") return;
@@ -358,11 +361,11 @@
         const voidId = it.kind === "void" ? str(it.sourceId) :
           (it.kind === "adjustment" && str(it.sourceId) === "void-recovery:" + str(it.voidSourceId) ? str(it.voidSourceId) : "");
         if (voidId && saleIds.has(voidId)) {
-          const vk = voidId + "|" + str(it.payeeId);
+          const vk = pair(voidId, it.payeeId);
           recovered.set(vk, (recovered.get(vk) || 0) + sign * (it.offset === false ? -1 : 1) * Math.max(0, Math.trunc(Number(it.amountCents) || 0)));
         }
         if (it.kind !== "sale" || !saleIds.has(str(it.sourceId))) return;
-        const k = str(it.sourceId) + "|" + str(it.payeeId);
+        const k = pair(it.sourceId, it.payeeId);
         applied.set(k, (applied.get(k) || 0) + sign * Math.max(0, Math.trunc(Number(it.amountCents) || 0)));
         facts.add(k);
       });
@@ -373,10 +376,8 @@
       const lost = !!(v.anulada || v.devuelta);
       if (lost) out.returnsCents += totalOf(v);
       else { out.units += qtyOf(v); out.grossCents += totalOf(v); }
-      const personas = new Set();
-      share.forEach((_, k) => { if (k.split("|")[0] === str(v.id)) personas.add(k.split("|")[1]); });
-      personas.forEach((pid) => {
-        const k = str(v.id) + "|" + pid, r = row(pid);
+      (peopleBySale.get(str(v.id)) || []).forEach((pid) => {
+        const k = pair(v.id, pid), r = row(pid);
         if (!lost) { r.units += qtyOf(v); r.grossCents += totalOf(v); }
         r.earnedCents += share.get(k) || 0;
         let paid = applied.get(k) || 0;
