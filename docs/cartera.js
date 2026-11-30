@@ -274,7 +274,10 @@
     var x = _rangoLogico(a), y = _rangoLogico(b);
     if (x !== null && y !== null && x !== y) return x - y;
     if ((x === null) !== (y === null)) return x === null ? -1 : 1;
-    return (Number(a.ts) || 0) - (Number(b.ts) || 0) || String(a.id).localeCompare(String(b.id));
+    var delta = (Number(a.ts) || 0) - (Number(b.ts) || 0);
+    if (delta) return delta;
+    var left = String(a.id), right = String(b.id);
+    return left < right ? -1 : left > right ? 1 : 0;
   }
   function _aplicaciones(todos, clienteId, movimientos) {
     var limitesCargo = Object.create(null), limitesAbono = Object.create(null);
