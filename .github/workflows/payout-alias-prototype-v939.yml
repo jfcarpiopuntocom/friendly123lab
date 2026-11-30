@@ -1,0 +1,28 @@
+name: Lab F12 alias evidence prototype
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/payout-alias-prototype-v939.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Isolated prototype, never promote
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin f347a1c8475142348d880088278eaa7a0a629aea
+          git checkout --detach f347a1c8475142348d880088278eaa7a0a629aea
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=60000 test/payout-ledger-v448.test.js test/payout-audit-2026-10-07.test.js test/payout-idempotencia-2026-10-07.test.js test/payout-fijacion-2026-10-07.test.js test/payout-recovery-continuity.test.js test/payout-anulada-retencion-2026-10-07.test.js test/ledger-v1.test.js test/product-sheet-direction-continuity.test.js lab/v939-research/payout-runtime-join.red.cjs
+          # No write permission, no push. Other sync adapters and safe import coherence remain unverified.
