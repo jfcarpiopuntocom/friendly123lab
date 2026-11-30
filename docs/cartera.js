@@ -283,7 +283,7 @@
       var d = _d(h), ab = String(d.abonoId || "");
       if (!ab || !Object.prototype.hasOwnProperty.call(limitesAbono, ab)) { conflictos++; return; }
       if (d.accion === "desaplicar") {
-        var undoKey = ab + "|" + String(d.cargoKey || ""), previo = vigente[undoKey] || 0;
+        var undoKey = JSON.stringify([ab, String(d.cargoKey || "")]), previo = vigente[undoKey] || 0;
         if (previo > 0) {
           porCargo[String(d.cargoKey)] -= previo;
           porAbono[ab] -= previo;
@@ -315,7 +315,7 @@
       });
       if (!correcto) { conflictos++; return; }
       Object.keys(pedidoCargo).forEach(function (ck) {
-        var k = ab + "|" + ck, cent = pedidoCargo[ck];
+        var k = JSON.stringify([ab, ck]), cent = pedidoCargo[ck];
         vigente[k] = (vigente[k] || 0) + cent;
         porCargo[ck] = (porCargo[ck] || 0) + cent;
         porAbono[ab] = (porAbono[ab] || 0) + cent;
@@ -323,17 +323,12 @@
       if (opId) opIds[opId] = JSON.stringify([ab, partes]);
       aceptadas.push(String(h.id));
     });
-    return { vigente: vigente, conflictos: conflictos, aceptadas: aceptadas };
+    return { porCargo: porCargo, porAbono: porAbono, conflictos: conflictos, aceptadas: aceptadas };
   }
   function claveCargo(mov) { return mov.ventaId ? "venta:" + String(mov.ventaId) : "cargo:" + String(mov.id); }
   function _marcarConsumos(movimientos, todos, clienteId) {
     var proyectado = _aplicaciones(todos, clienteId, movimientos);
-    var apps = proyectado.vigente, porCargo = Object.create(null), porAbono = Object.create(null);
-    Object.keys(apps).forEach(function (k) {
-      var i = k.indexOf("|"), ab = k.slice(0, i), ck = k.slice(i + 1);
-      porCargo[ck] = (porCargo[ck] || 0) + apps[k];
-      porAbono[ab] = (porAbono[ab] || 0) + apps[k];
-    });
+    var porCargo = proyectado.porCargo, porAbono = proyectado.porAbono;
     movimientos.forEach(function (m) {
       var monto = _centavos(m.monto);
       if (m.tipo === "cargo") {
