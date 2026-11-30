@@ -1,0 +1,36 @@
+name: Lab v939 F12 catalog round trip
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/f12-catalog-roundtrip-v939.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify catalog identity loss and isolated repair
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 00fd1113d33560b8e01335a6637a763f24ed0313 4e654def6690b87df1a46e01e98d5d946ee2461a
+          git checkout --detach 00fd1113d33560b8e01335a6637a763f24ed0313
+          git checkout 4e654def6690b87df1a46e01e98d5d946ee2461a -- lab/v939-research/f12-sale-intent.red.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-name-pattern='catalog round-trip' lab/v939-research/f12-sale-intent.red.cjs > "$RUNNER_TEMP/red.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red.log"
+          test "$red" = 1
+          grep -F 'catalog must preserve stable operation identity' "$RUNNER_TEMP/red.log"
+          git checkout 4e654def6690b87df1a46e01e98d5d946ee2461a -- docs/mock-backend.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-name-pattern='catalog round-trip|exact sale replay' lab/v939-research/f12-sale-intent.red.cjs
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/commissions-carreras-sync.test.js test/commissions-margen.test.js test/comision-split-fijacion-2026-10-08.test.js
+          # This job cannot push or promote: unresolved intent collisions and
+          # other sync paths must be examined before any runtime integration.
