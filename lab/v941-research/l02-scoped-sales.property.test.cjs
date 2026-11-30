@@ -49,3 +49,11 @@ test('L02 adjustments retain original complete evidence path, including old sale
  assert.deepEqual(instrumented.build(input,false),old.build(input,false));assert.equal(count,12);
  }
 });
+
+test('L02 adversarial fanout falls back instead of retaining quadratic references',()=>{
+ const sales=Array.from({length:120},(_,i)=>sale('same','r'+i)),input={sales,period};
+ let count=0;
+ const instrumented=load(source,{...RM,businessResult(x){count+=x.sales.length;return RM.businessResult(x);}});
+ assert.deepEqual(instrumented.build(input,false),old.build(input,false));
+ assert.equal(count,120*121);
+});
