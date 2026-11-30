@@ -1,0 +1,64 @@
+name: Lab v939 product sheet index
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/product-sheet-index-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify RED GREEN, exact projection and paired benchmark
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-product-sheet-index lab/v939-research
+          test "$(git rev-parse origin/lab/v939-product-sheet-index)" = "d2bba970c3c2748a2e9bd3015b2f7bc898e67d35"
+          test "$(git rev-parse origin/lab/v939-research)" = "2966d5fa6fe30ea5ad610e4177062b4aaf570e9f"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          git checkout d2bba970c3c2748a2e9bd3015b2f7bc898e67d35 -- lab/v939-research/product-sheet-index.property.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='delimiter in sale|distinct delimiter pairs' lab/v939-research/product-sheet-index.property.test.cjs > "$RUNNER_TEMP/red.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red.log"
+          test "$red" = 1
+          grep -F '# fail 2' "$RUNNER_TEMP/red.log"
+          git checkout d2bba970c3c2748a2e9bd3015b2f7bc898e67d35 -- docs/core/ledger.js
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/ledger-v1.test.js test/commissions-statement-ledger.test.js test/product-sheet-direction-continuity.test.js test/payout-ledger-v448.test.js lab/v939-research/product-sheet-index.property.test.cjs
+          node - <<'NODE'
+          const cp=require('child_process'),assert=require('assert/strict');
+          const P=require('./docs/core/payout-ledger.js'),R=require('./docs/core/ledger.js');
+          const old=new Function('module','globalThis','require',cp.execFileSync('git',['show','2966d5fa6fe30ea5ad610e4177062b4aaf570e9f:docs/core/ledger.js'],{encoding:'utf8'})+';return module.exports;')({exports:{}},{},()=>P);
+          const n=5000,d={productId:'p',sales:Array.from({length:n},(_,i)=>({id:'s'+i,productoId:'p',precioUnit:10,cantidad:1})),ledger:{entries:Array.from({length:n},(_,i)=>({id:'v'+i,factKind:'venta',factId:'s'+i,lines:[{account:'2000',personId:'a',productId:'p',creditCents:100,debitCents:0}]}))}};
+          assert.deepEqual(old.productSheet(d),R.productSheet(d));
+          const a=[],b=[];for(let i=0;i<5;i++){for(const [f,arr] of i%2?[[R,b],[old,a]]:[[old,a],[R,b]]){const t=performance.now();f.productSheet(d);arr.push(performance.now()-t)}}
+          const med=x=>x.slice().sort((a,b)=>a-b)[2];console.log('LAB_PRODUCT_SHEET',JSON.stringify({n,before:a,after:b,p50Before:med(a),p50After:med(b),ratio:med(a)/med(b)}));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/core/ledger.js|docs/core/ledger.min.js|docs/version-manifest.json|lab/v939-research/product-sheet-index.property.test.cjs) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: index product sheet and preserve distinct beneficiary identities'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
