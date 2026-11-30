@@ -21,7 +21,7 @@ jobs:
           source_tree=9d9f972fa2f1eecae5e01e55fd9b21e32d75aced
           git init --bare "$RUNNER_TEMP/f123-import.git"
           cd "$RUNNER_TEMP/f123-import.git"
-          git -c protocol.file.allow=never fetch --no-tags --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git "$source_sha"
+          git -c protocol.file.allow=never fetch --no-tags https://github.com/jfcarpiopuntocom/friendly-123.git "$source_sha"
           test "$(git rev-parse FETCH_HEAD)" = "$source_sha"
           test "$(git rev-parse FETCH_HEAD^{tree})" = "$source_tree"
           git show FETCH_HEAD:docs/version-manifest.json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["version"]=="v0.9.39" and d["shell"]=="f123-shell-v939"'
