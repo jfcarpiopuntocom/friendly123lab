@@ -60,10 +60,8 @@
     (Array.isArray(list) ? list : []).forEach((f) => {
       if (!f) return;
       const k = keyFn(f);
-      if (!k) { best.set("\u0000sin-id-" + best.size, { f, js: JSON.stringify(f), noId: true }); return; }
-      const js = JSON.stringify(f);
       const cur = best.get(k);
-      if (!cur || js < cur.js) best.set(k, { f, js });
+      if (!k || !cur || (cur !== f && JSON.stringify(f) < JSON.stringify(cur))) best.set(k || Symbol(), f);
     });
     return [...best.values()];
   }
@@ -239,14 +237,14 @@
     const errors = [];
     const raw = [];
 
-    const ventas = dedupe(inp.ventas, (v) => str(v.id)).map((x) => x.f);
-    const ajustes = dedupe(inp.ajustes, (a) => str(a.id)).map((x) => x.f);
+    const ventas = dedupe(inp.ventas, (v) => str(v.id));
+    const ajustes = dedupe(inp.ajustes, (a) => str(a.id));
     const paymentEvidence = PL.mergePaymentEvidence(inp.payouts || [], inp.payoutConflicts || []);
     const payouts = PL.verifiedEvidence(paymentEvidence);
     const allReceipts = (inp.payouts || []).concat((inp.payoutConflicts || []).flatMap(c=>c.records || []));
     paymentEvidence.conflicts.forEach(c=>errors.push({factKind:'pago',factId:c.key,motivo:'payment conflict: receipts require owner review'}));
-    const gastos = dedupe(inp.gastos, (g) => str(g.id)).map((x) => x.f);
-    const cartera = dedupe(inp.cartera, (c) => str(c.opId || c.id)).map((x) => x.f);
+    const gastos = dedupe(inp.gastos, (g) => str(g.id));
+    const cartera = dedupe(inp.cartera, (c) => str(c.opId || c.id));
 
     [["venta", inp.ventas], ["ajuste", inp.ajustes], ["pago", inp.payouts], ["gasto", inp.gastos], ["cobro", inp.cartera]].forEach(([k, list]) => {
       (Array.isArray(list) ? list : []).forEach((f) => { if (f && !str(f.id || f.opId)) errors.push({ factKind: k, factId: "", motivo: "hecho sin id" }); });
@@ -317,7 +315,7 @@
     const inp = input || {};
     const productId = str(inp.productId);
     const ledger = inp.ledger || { entries: [] };
-    const sales = dedupe((Array.isArray(inp.sales) ? inp.sales : []).filter(v => v && str(v.id)), v => str(v.id)).map(x => x.f).filter(v => str(v.productoId) === productId);
+    const sales = dedupe(inp.sales, (v) => str(v.id)).filter((v) => str(v.id) && str(v.productoId) === productId);
     const saleIds = new Set(sales.map((v) => str(v.id)));
     const totalOf = (v) => { const c = v.cantidad == null ? 1 : Number(v.cantidad); return cents((Number(v.precioUnit) || 0) * (Number.isFinite(c) ? c : 1)); };
     const qtyOf = (v) => { const c = v.cantidad == null ? 1 : Number(v.cantidad); return Number.isFinite(c) ? c : 1; };
@@ -333,7 +331,7 @@
     const base = new Map();  // saleId|person -> centavos del asiento original (para el pago legado)
     (ledger.entries || []).forEach((e) => {
       if (e.factKind !== "venta" || !saleIds.has(str(e.factId))) return;
-      const isRev = e.id.slice(-4) === ":rev";
+      const isRev = e.id === "venta:" + str(e.factId) + ":rev";
       e.lines.forEach((l) => {
         if (l.account !== "2000" || !l.personId || l.productId !== productId) return;
         const id = str(e.factId), pid = str(l.personId), k = pair(id, pid), c = l.creditCents - l.debitCents;
@@ -373,12 +371,12 @@
 
     sales.forEach((v) => {
       locs.add(str(v.ubicacionId));
-      const lost = !!(v.anulada || v.devuelta);
-      if (lost) out.returnsCents += totalOf(v);
-      else { out.units += qtyOf(v); out.grossCents += totalOf(v); }
+      const lost = !!(v.anulada || v.devuelta), total = totalOf(v), qty = qtyOf(v);
+      if (lost) out.returnsCents += total;
+      else { out.units += qty; out.grossCents += total; }
       (peopleBySale.get(str(v.id)) || []).forEach((pid) => {
         const k = pair(v.id, pid), r = row(pid);
-        if (!lost) { r.units += qtyOf(v); r.grossCents += totalOf(v); }
+        if (!lost) { r.units += qty; r.grossCents += total; }
         r.earnedCents += share.get(k) || 0;
         let paid = applied.get(k) || 0;
         if (v.liquidada && !facts.has(k)) paid += base.get(k) || 0;
