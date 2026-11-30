@@ -1,0 +1,54 @@
+name: Lab v941 monthly redundant calculations
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-monthly-dead-totals.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Full projection equivalence and benchmark
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin a13081799ff4377b94cc9947d12fd901781034ca a1a5639216b32e14a42f073124dd93b9caeccf8a
+          git checkout -b lab/live-v941-monthly-dead-totals-1130 a1a5639216b32e14a42f073124dd93b9caeccf8a
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/business-read-model.test.js test/house-business-result.test.js test/risk75-monthly-identity.test.cjs lab/v941-research/monthly-dead-totals.property.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const load=s=>new Function('module','globalThis',s+';return module.exports;')({exports:{}},{});
+          const source=cp.execFileSync('git',['show','a13081799ff4377b94cc9947d12fd901781034ca:docs/core/business-read-model.js'],{encoding:'utf8'}),current=fs.readFileSync('docs/core/business-read-model.js','utf8');
+          const a=load(source),b=load(current),min=load(fs.readFileSync('docs/core/business-read-model.min.js','utf8'));
+          const sales=Array.from({length:10000},(_,i)=>({id:'s'+i,productoId:'p'+i%20,cantidad:1,precioUnit:35,costoUnit:10,fecha:'2026-11-01T12:00:00Z',devuelta:i%2===0,fechaDevolucion:'2026-11-15T12:00:00Z'}));
+          const expenses=Array.from({length:1000},(_,i)=>({id:'g'+i,fecha:'2026-11-02',monto:10}));
+          const run=f=>f.monthly(sales,expenses,'2026-11','America/Guayaquil');
+          assert.deepEqual(run(a),run(b));assert.deepEqual(run(min),run(b));
+          const t=[],u=[];const time=f=>{const k=performance.now();run(f);return performance.now()-k};
+          for(let i=0;i<7;i++){if(i%2){u.push(time(b));t.push(time(a))}else{t.push(time(a));u.push(time(b))}}
+          const med=x=>x.slice().sort((a,b)=>a-b)[3];console.log('LAB_MONTHLY',JSON.stringify({before:med(t),after:med(u),ratio:med(t)/med(u),t,u,bytesRemoved:Buffer.byteLength(source)-Buffer.byteLength(current)}));
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));assert.equal(m.files['./core/business-read-model.min.js'],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/core/business-read-model.min.js')).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in docs/core/business-read-model.min.js|docs/version-manifest.json) ;; *) echo "Unexpected changed file: $p"; exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab v941: regenerate verified monthly projection bundle'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-monthly-dead-totals-1130
+          git rev-parse HEAD
