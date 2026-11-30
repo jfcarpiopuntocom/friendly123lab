@@ -100,6 +100,9 @@
   }
   function verifiedPayouts(payouts, conflicts) {
     const merged=mergePaymentEvidence(payouts,conflicts);
+    return verifiedEvidence(merged);
+  }
+  function verifiedEvidence(merged) {
     const ids=new Set(merged.conflicts.flatMap(c=>c.records.map(p=>p.id)));
     return merged.payouts.filter(p=>!ids.has(p.id));
   }
@@ -463,5 +466,5 @@
   }
 
   return { cents, money, key, buildObligations, balancesByPayee, planPayout, payoutStatus, ledgerAnomalies, compatiblePayouts,
-    mergePaymentEvidence, verifiedPayouts, validatePayoutRecord };
+    mergePaymentEvidence, verifiedPayouts, verifiedEvidence, validatePayoutRecord };
 });
