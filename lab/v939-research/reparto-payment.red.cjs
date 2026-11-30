@@ -28,3 +28,33 @@ test('F12/F26: actual sale API accepts same seller and assistant and must preser
  assert.ok(s.split.reparto.every(x=>x.promotoraId===p.id));
  check(fixture(s,p.id));
 });
+
+function rng(){let x=939;return n=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)%n}}
+test('3000 generated same-beneficiary sale splits preserve partial cash and replay',()=>{
+ const r=rng();
+ for(let i=0;i<3000;i++){
+  const c1=1+r(10000),c2=1+r(10000),amount=1+r(c1+c2),s={id:'s',ubicacionId:'r',fecha:'2026-11-01',split:{montoComisionSocio:(c1+c2)/100,reparto:[{rol:'vendedor',promotoraId:'p',monto:c1/100},{rol:'asistente',promotoraId:'p',monto:c2/100}]}};
+  const f={...fixture(s,'p'),amountCents:amount},before=JSON.stringify(f);
+  const plan=R.planPayout(f);assert.ok(plan.payout);assert.equal(R.validatePayoutRecord(plan.payout),null);
+  const a=R.balancesByPayee({...f,payouts:[plan.payout]})[0];
+  assert.equal(a.earnedCents,c1+c2);assert.equal(a.paidCents,amount);assert.equal(a.dueCents,c1+c2-amount);
+  assert.deepEqual(R.balancesByPayee({...f,payouts:[plan.payout,plan.payout]})[0],a);
+  assert.equal(JSON.stringify(f),before);
+  const reversal={...plan.payout,id:'reverse',opId:'reverse-op',reversalOf:plan.payout.id};
+  const b=R.balancesByPayee({...f,payouts:[plan.payout,reversal]})[0];
+  assert.equal(b.paidCents,0);assert.equal(b.dueCents,c1+c2);
+ }
+});
+test('same-beneficiary sale paid and voided produces one recovery of cash actually paid',()=>{
+ const s={id:'s',ubicacionId:'r',fecha:'2026-11-01',split:{montoComisionSocio:20,reparto:[{promotoraId:'p',monto:10},{promotoraId:'p',monto:10}]}};
+ const f=fixture(s,'p'),p=R.planPayout(f).payout;
+ const obs=R.buildObligations({...f,sales:[{...s,anulada:true,anuladaEn:'2026-11-02'}],payouts:[p]});
+ assert.equal(obs.length,1);assert.equal(obs[0].kind,'void');assert.equal(obs[0].dueCents,-1000);
+});
+test('homogeneous negative adjustment split consumes only one credit',()=>{
+ const s={id:'s',ubicacionId:'r',fecha:'2026-11-01',split:{montoComisionSocio:30},promotoraId:'p'};
+ const f={...fixture(s,'p'),adjustments:[{id:'adjustment',ventaId:'s',ubicacionId:'r',fecha:'2026-11-02',reparto:[{promotoraId:'p',monto:-2},{promotoraId:'p',monto:-3}]}]};
+ const plan=R.planPayout(f);assert.ok(plan.payout);assert.equal(R.validatePayoutRecord(plan.payout),null);
+ const a=R.balancesByPayee({...f,payouts:[plan.payout]})[0];assert.equal(a.dueCents,1500);
+ assert.equal(a.obligations.find(x=>x.kind==='adjustment').dueCents,0);
+});
