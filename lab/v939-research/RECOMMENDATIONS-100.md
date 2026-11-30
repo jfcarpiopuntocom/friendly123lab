@@ -233,3 +233,7 @@ Fuente: https://app.notion.com/p/4281642b67f38173b23fcf6c6f8e61c5
 Las propiedades son especificaciones de prueba propuestas, no pruebas formales terminadas. Para prueba formal futura definir modelo de estados, transiciones, supuestos de entrega y seguridad, y encontrar contraejemplos de manera reproducible; pruebas aleatorias no son demostración universal.
 
 
+
+
+## Ejecución posterior al contrarreporte
+R97/R98 / F26: 3 RED causales (incluido mínimo garantizado fraccionario configurado por API real); 129/129 GREEN tras instalar Playwright, run 46367706771, integrado 5a86419. 10000 historias diferenciales ordinarias + 10000 fraccionarias; ambos adaptadores conservan centavos. No cambiar cálculo histórico ni certificar extremos F27. R47/F12: dos RED por precio/forma de pago distinta con mismo opId, run 46367738248; un RED adicional por pérdida de opId en export/import de catálogo, candidato separado 4e654de, run 46368006323 (2/2 + 87/87 PASS). Sigue pendiente resolver conflicto de intención y otras capas, no integrar todavía. I-011/I-012 en FORMAL.md, d113de0. La misión continúa exclusivamente en friendly123lab, no workshop ni producto.
