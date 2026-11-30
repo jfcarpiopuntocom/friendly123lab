@@ -1,0 +1,62 @@
+name: Lab live v941 baseline and approved F39
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/import-live-v941-f39.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add upstream https://github.com/jfcarpiopuntocom/friendly-123.git
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 upstream f9c18bd898426c2c9cb7cbaa706007dc576629a3
+          git fetch --depth=1 origin cf364b9c432ae3c4b4bbd32dc649c0faab125ae3
+          git checkout --detach f9c18bd898426c2c9cb7cbaa706007dc576629a3
+          for path in version.json version-manifest.json sw.js; do
+            curl --fail --silent --show-error --location --max-time 20 "https://jfcarpiopuntocom.github.io/friendly-123/$path" > "$RUNNER_TEMP/live-$path"
+            cmp "docs/$path" "$RUNNER_TEMP/live-$path"
+          done
+          git rm -r --cached .github/workflows
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          baseline="$(printf 'Lab verified live v941; upstream f9c18bd898426c2c9cb7cbaa706007dc576629a3; no product workflows\n' | git commit-tree "$(git write-tree)")"
+          git checkout -b lab/live-v941-research "$baseline"
+          rm -rf .github/workflows
+          test "$(git rev-parse HEAD:supabase-relay/transport.mjs)" = "886d62c3fbce1d14c3821c2b0fadede19a2c370b"
+          test "$(git rev-parse HEAD:test/supabase-relay-transport.test.js)" = "93e8368f9682fa8c5ef421eeac3c66ecdf355e96"
+          git checkout cf364b9c432ae3c4b4bbd32dc649c0faab125ae3 -- supabase-relay/transport.mjs test/supabase-relay-transport.test.js
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix supabase-relay --ignore-scripts --no-audit --no-fund
+          node - <<'NODE'
+          const fs=require('fs'),assert=require('assert/strict'),s=fs.readFileSync('docs/vendor/supabase-relay.min.js','utf8');
+          const urls=[...new Set(s.match(/https:\/\/[a-z0-9]{20}\.supabase\.co/g))],keys=[...new Set(s.match(/sb_publishable_[A-Za-z0-9_-]+/g))];
+          assert.equal(urls.length,1);assert.equal(keys.length,1);
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/relay-public.json',JSON.stringify({url:urls[0],publishableKey:keys[0]}));
+          NODE
+          node scripts/build-supabase-relay.cjs "$RUNNER_TEMP/relay-public.json"
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/supabase-relay-transport.test.js test/supabase-relay-gateway.test.js test/supabase-legacy-bridge.test.js test/e1-browser-relay-head-parity.test.cjs
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/vendor/supabase-relay.min.js|docs/version-manifest.json|supabase-relay/transport.mjs|test/supabase-relay-transport.test.js) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git commit -m 'lab v941: port approved F39 quota protection with exact source guard'
+          echo "BASELINE=$baseline"
+          echo "CANDIDATE=$(git rev-parse HEAD)"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push --atomic origin "$baseline:refs/heads/lab/live-v941-baseline" HEAD:refs/heads/lab/live-v941-research
