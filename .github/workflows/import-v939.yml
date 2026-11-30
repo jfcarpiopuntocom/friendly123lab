@@ -28,7 +28,7 @@ jobs:
           # Create an orphan snapshot: never activate production CI or import its history.
           export GIT_INDEX_FILE="$RUNNER_TEMP/v939-index"
           git read-tree "$source_sha"
-          git ls-files -z -- .github/workflows | git update-index --force-remove -z --stdin
+          git ls-files -z -- .github/workflows | git --work-tree="$RUNNER_TEMP" update-index --force-remove -z --stdin
           snapshot_tree="$(git write-tree)"
           git diff --name-only "$source_tree" "$snapshot_tree" | python3 -c 'import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith(".github/workflows/") for x in p), p; print("Excluded upstream workflows:",len(p))'
           git -c user.name="friendly123lab" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit-tree "$snapshot_tree" -m "Lab snapshot of v0.9.39 $source_sha; production workflows excluded" > "$RUNNER_TEMP/snapshot-sha"
