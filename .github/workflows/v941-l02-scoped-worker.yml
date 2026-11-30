@@ -1,0 +1,25 @@
+name: Lab v941 L02 actual scoped report worker
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l02-scoped-worker.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Chromium and WebKit actual Worker over loopback only
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin d18f332b784837288d217e80193dcecfecf50cd7 31d32eaf1274e2b7b297387e8aa4a5b18597fc39
+          git checkout --detach d18f332b784837288d217e80193dcecfecf50cd7
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node --test --test-reporter=tap lab/v941-research/l02-scoped-worker.browser.cjs
+          git diff --exit-code
