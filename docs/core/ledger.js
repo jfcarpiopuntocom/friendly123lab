@@ -281,8 +281,8 @@
     });
     // A cancellation reverses the earning, never cash already paid. The
     // original legacy payment must still be posted once (2026-10-07).
-    const legacyObs = PL.buildObligations({ sales: ventas.map((v) => v.anulada ? { ...v, anulada: false } : v),
-      adjustments: ajustes, locations, payouts:inp.payouts || [], payoutConflicts:inp.payoutConflicts || [] });
+    const legacyObs = ventas.some(v => v.anulada) ? PL.buildObligations({ sales: ventas.map((v) => v.anulada ? { ...v, anulada: false } : v),
+      adjustments: ajustes, locations, payouts:inp.payouts || [], payoutConflicts:inp.payoutConflicts || [] }) : obs;
     entriesForLegacy(legacyObs, allReceipts, raw);
     payouts.forEach((p) => { if (str(p.id)) entriesForPayout(p, errors, raw); });
     gastos.forEach((g) => { if (str(g.id)) entriesForExpense(g, errors, raw); });
