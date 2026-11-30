@@ -1,0 +1,61 @@
+name: Lab v941 L02 scoped sales index
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l02-scoped-sales.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Exact scope parity, adversarial evidence, scaling and manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 31d32eaf1274e2b7b297387e8aa4a5b18597fc39 d2908b349613ca9d05e99ba3c0da9bdf93346a93 11c7647a06536d032189c78a37ee0ec946b3a41e f61f4a24719ace85bf09e1044c7351966a85ee5c 7f24a556b81878b08763e886982796093460e908 9d8288e2fae9bb7431fcef370dfddee4981cc391 a13081799ff4377b94cc9947d12fd901781034ca
+          git checkout -b lab/live-v941-l02-scoped-sales-1130 d2908b349613ca9d05e99ba3c0da9bdf93346a93
+          git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git d303b687f783d66cc432650239a31360de8ff41c
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=120000 --test-reporter=tap test/finance-stability-core.test.js test/business-read-model.test.js test/house-business-result.test.js test/risk75-monthly-identity.test.cjs test/dashboard-d3-cuanto-me-dejo.test.js lab/v941-research/monthly-dead-totals.property.test.cjs lab/v941-research/f27-exact-net.property.test.cjs lab/v941-research/f27-business-net.red.cjs lab/v941-research/l22-earnings-identity.red.cjs lab/v941-research/l22-earnings-index.property.test.cjs lab/v941-research/f27-earnings-exact.property.test.cjs lab/v941-research/finance-day-hour.property.test.cjs lab/v941-research/l02-scoped-sales.property.test.cjs
+          node --expose-gc - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const RM=require('./docs/core/business-read-model.js');
+          const load=(s,rm=RM)=>new Function('module','globalThis','require',s+';return module.exports')({exports:{}},{},()=>rm);
+          const oldSource=cp.execFileSync('git',['show','31d32eaf1274e2b7b297387e8aa4a5b18597fc39:docs/core/finance-report.js'],{encoding:'utf8'}),newSource=fs.readFileSync('docs/core/finance-report.js','utf8');
+          const old=load(oldSource),now=load(newSource);
+          const med=v=>v.slice().sort((a,b)=>a-b)[2];
+          for(const [n,g] of [[1000,10],[1000,100],[10000,10],[10000,100],[10000,500]]){
+            const sales=Array.from({length:n},(_,i)=>({id:'s'+i,ubicacionId:'r'+i%g,ubicacionNombre:'Rack '+i%g,fecha:'2026-11-01',cantidad:1,precioUnit:35,costoUnit:10,noCommission:true}));
+            const input={sales,period:{from:'2026-11-01',to:'2026-11-30'}};
+            const expected=old.build(input,false);assert.deepEqual(now.build(input,false),expected);assert.equal(expected.length,g+1);assert.equal(expected[0].result.netCents,n*3500);
+            const counts=[];
+            for(const src of [oldSource,newSource]){let count=0;const v=load(src,{...RM,businessResult(x){count+=x.sales.length;return RM.businessResult(x);}});assert.deepEqual(v.build(input,false),expected);counts.push(count)}
+            assert.deepEqual(counts,[n*(g+1),2*n]);
+            const a=[],b=[];function time(f){global.gc();const t=performance.now();f.build(input,false);return performance.now()-t}
+            for(let i=0;i<5;i++){if(i%2){b.push(time(now));a.push(time(old))}else{a.push(time(old));b.push(time(now))}}
+            console.log('L02_SCOPE_BENCH',JSON.stringify({n,g,counts,before:med(a),after:med(b),ratio:med(a)/med(b),a,b}));
+          }
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));assert.equal(m.files['./core/finance-report.js'],'sha256-'+crypto.createHash('sha256').update(newSource).digest('hex'));
+          console.log('L02_SOURCE_DELTA',Buffer.byteLength(newSource)-Buffer.byteLength(oldSource));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in docs/version-manifest.json) ;; *) echo "Unexpected changed file: $p"; exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab L02: regenerate manifest after verified scoped sales index'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-l02-scoped-sales-1130
+          git rev-parse HEAD
