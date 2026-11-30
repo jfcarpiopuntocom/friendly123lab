@@ -1,0 +1,41 @@
+name: Lab I029 earnings conflict isolation
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/i029-earnings-conflict.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 309d438d837b98f62d31f5ad21b80be0db367aa0 230cb6101a517dbfe06285776c8d9e2a9a89434c
+          git checkout --detach 309d438d837b98f62d31f5ad21b80be0db367aa0
+          git checkout 230cb6101a517dbfe06285776c8d9e2a9a89434c -- lab/v939-research/i029-earnings-conflict.property.test.cjs
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='conflicting copies|outside the period' lab/v939-research/i029-earnings-conflict.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$red" = 1
+          grep -F '# fail 2' "$RUNNER_TEMP/red"
+          grep -F 'not ok 1 - I029: conflicting copies' "$RUNNER_TEMP/red"
+          grep -F 'not ok 2 - I029: a conflicting record outside' "$RUNNER_TEMP/red"
+          git checkout 230cb6101a517dbfe06285776c8d9e2a9a89434c -- docs/core/finance-report.js
+          node --test --test-reporter=tap test/finance-stability-core.test.js lab/v939-research/i029-earnings-conflict.property.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),RM=require('./docs/core/business-read-model.js');
+          const load=s=>new Function('module','require','globalThis',s+';return module.exports')({exports:{}},()=>RM,{});
+          const a=load(cp.execFileSync('git',['show','309d438d837b98f62d31f5ad21b80be0db367aa0:docs/core/finance-report.js'],{encoding:'utf8'})),b=load(fs.readFileSync('docs/core/finance-report.js','utf8'));
+          const input={sales:Array.from({length:30000},(_,i)=>({id:'s'+i,productoId:'p'+i%100,fecha:'2026-11-20',cantidad:1,precioUnit:10,costoUnit:1,noCommission:true}))};
+          assert.deepEqual(a.earnings(input),b.earnings(input));
+          const t=[],u=[];function time(f){const k=performance.now();f.earnings(input);return performance.now()-k}
+          for(let i=0;i<9;i++){if(i%2){u.push(time(b));t.push(time(a))}else{t.push(time(a));u.push(time(b))}}
+          console.log('I029_BENCH',JSON.stringify({t,u,medianBefore:t.slice().sort((a,b)=>a-b)[4],medianAfter:u.slice().sort((a,b)=>a-b)[4]}));
+          NODE
