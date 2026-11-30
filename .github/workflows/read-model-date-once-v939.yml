@@ -20,7 +20,7 @@ jobs:
           git init "$RUNNER_TEMP/f123"
           cd "$RUNNER_TEMP/f123"
           git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
-          git fetch --depth=1 origin lab/v939-research 885fe83ad2203d853d89001b063d5bc8b6b00466
+          git fetch --depth=1 origin lab/v939-research 885fe83ad2203d853d89001b063d5bc8b6b00466 9d45dd77b9530982e54fa27cb7ed85cabcc57cc3 a8840b6297588a1559322e6676fcb8aac698cfd2
           test "$(git rev-parse origin/lab/v939-research)" = "b1dfef1ab3cd1a26c2a653e5060d16b59b64101f"
           git checkout -b lab/v939-research origin/lab/v939-research
           git checkout 885fe83ad2203d853d89001b063d5bc8b6b00466 -- docs/core/business-read-model.js lab/v939-research/read-model-date-once.property.test.cjs
