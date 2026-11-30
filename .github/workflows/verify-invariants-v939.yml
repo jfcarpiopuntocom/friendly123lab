@@ -1,0 +1,66 @@
+name: Lab v939 invariants RED GREEN
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/verify-invariants-v939.yml']
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify isolated source, reproduce RED, apply and test GREEN
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          dest="https://github.com/jfcarpiopuntocom/friendly123lab.git"
+          git init "$RUNNER_TEMP/invariants"
+          cd "$RUNNER_TEMP/invariants"
+          git fetch --no-tags "$dest" refs/heads/lab/v939-research:refs/remotes/origin/lab/v939-research
+          git checkout --detach d55b16df3550ba59412ec63da95ba01b401fb4a0
+          test "$(git rev-parse refs/remotes/origin/lab/v939-research)" = "$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD:docs/invariantes.js)" = debe054f1746146b86ec1435daaa75d49d0520d6
+          node --version
+          node --test test/invariantes.test.js
+          set +e
+          node --test --test-name-pattern='all ordinary property names' lab/v939-research/invariantes.property.test.cjs > "$RUNNER_TEMP/red.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red.log"
+          test "$red" = 1
+          grep -F 'not ok 1 - all ordinary property names' "$RUNNER_TEMP/red.log"
+          grep -F 'constructor' "$RUNNER_TEMP/red.log"
+          cp docs/invariantes.js "$RUNNER_TEMP/invariantes-baseline.js"
+          mv lab/v939-research/invariantes-indexed.js docs/invariantes.js
+          node --test test/invariantes.test.js lab/v939-research/invariantes.property.test.cjs
+          python3 - <<'PY'
+          import hashlib, pathlib
+          p=pathlib.Path("docs/version-manifest.json")
+          old=p.read_text()
+          key='"./invariantes.js": "sha256-4df7170b0f6f1227ce3b6ffadf9feaac7843d63cb274699a3b6ab230ff8ecdbc"'
+          assert old.count(key)==1
+          h=hashlib.sha256(pathlib.Path("docs/invariantes.js").read_bytes()).hexdigest()
+          p.write_text(old.replace(key,'"./invariantes.js": "sha256-'+h+'"'))
+          print("Lab manifest updated:",h)
+          PY
+          node - "$RUNNER_TEMP/invariantes-baseline.js" <<'JS'
+          const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+          const {performance}=require('node:perf_hooks');
+          function load(path){const w={};vm.createContext(w);vm.runInContext(fs.readFileSync(path,'utf8'),w);return w.OCInvariantes}
+          const old=load(process.argv[2]),candidate=load('docs/invariantes.js'),n=12000;
+          const report={reparaciones:Array.from({length:n},(_,i)=>({codigo:'ubicacion-vacia',ventaId:'v'+i,ubicacionId:'u'}))};
+          function run(api){const sales=Array.from({length:n},(_,i)=>({id:'v'+i,ubicacionId:'',monto:123}));const t=performance.now();assert.equal(api.aplicar(report,sales),n);const elapsed=performance.now()-t;assert.ok(sales.every(v=>v.ubicacionId==='u'&&v.monto===123));return elapsed}
+          const a=[],b=[];for(let i=0;i<3;i++){a.push(run(old));b.push(run(candidate))}const median=x=>x.sort((a,b)=>a-b)[1];console.log(JSON.stringify({n,beforeMs:a,afterMs:b,ratio:median(a)/median(b)}));
+          JS
+          git add docs/invariantes.js docs/version-manifest.json lab/v939-research/invariantes-indexed.js
+          git diff --cached --check
+          git -c user.name="friendly123lab" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "fix(lab): verify indexed invariant repairs and update lab-only manifest"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" push "$dest" HEAD:refs/heads/lab/v939-research
+          test "$(git -c "http.extraheader=AUTHORIZATION: basic $auth" ls-remote "$dest" refs/heads/lab/v939-research | cut -f1)" = "$(git rev-parse HEAD)"
+          echo "Verified lab-only research branch. Not a release."
