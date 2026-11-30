@@ -5,6 +5,23 @@
   if (root) root.OCFinanceProjection = api;
 })(globalThis, function (RM) {
   'use strict';
+  // Preserve every copy of an ID in every scope it touches, including deleted
+  // and out-of-period copies: the core must see contradictory evidence.
+  function salesByScope(sales, events, zone) {
+    const buckets=new Map(),scopeKey=v=>events?RM.eventKey(v,zone):String(v.ubicacionId||'');
+    const put=(key,records)=>{
+      if(!key)return;
+      let bucket=buckets.get(key);if(!bucket)buckets.set(key,bucket=[]);
+      for(const v of records)bucket.push(v);
+    };
+    const {groups,anonymous}=RM.indexReceipts(sales);
+    for(const v of anonymous)put(scopeKey(v),[v]);
+    for(const g of groups.values()){
+      if(!g.repeats){put(scopeKey(g.first),[g.first]);continue;}
+      for(const key of new Set(g.repeats.map(scopeKey)))put(key,g.repeats);
+    }
+    return buckets;
+  }
   function build(input, events) {
     const groups = new Map();
     for (const sale of input.sales || []) {
@@ -24,8 +41,14 @@
       groups.set(key, { scope: events ? { eventKey: key } : { locationId: key }, name: expense.eventoNombre || expense.ubicacionNombre || key });
     }
     const rows = [{ name: null, result: RM.businessResult(input) }];
+    // Adjustments can refer to historical or anonymous IDs: retain the original
+    // full evidence path until a separate adjustment index is proved equivalent.
+    const byScope=groups.size>1&&Array.isArray(input.sales)&&
+      (input.adjustments==null||Array.isArray(input.adjustments)&&!input.adjustments.length)
+      ?salesByScope(input.sales,events,input.zone):null;
     for (const group of groups.values()) {
-      const result = RM.businessResult({ ...input, scope: group.scope });
+      const key=events?group.scope.eventKey:String(group.scope.locationId);
+      const result = RM.businessResult({ ...input, ...(byScope?{sales:byScope.get(key)||[]}:{}), scope: group.scope });
       // Corrections can belong to a later period than the original sale. Conflicts
       // must remain visible as pending rows even when their IDs are quarantined.
       const pending = result.warnings.some(warning => ['conflicting-sale', 'conflicting-expense', 'conflicting-adjustment', 'unreconciled-commission-adjustment'].includes(warning));
