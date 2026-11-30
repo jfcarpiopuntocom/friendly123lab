@@ -1,0 +1,3956 @@
+{
+  "source": "v0.9.39",
+  "baselineCommit": "9d45dd77b9530982e54fa27cb7ed85cabcc57cc3",
+  "baselineTree": "c34afb085bb0786829acfa6d91b6ed607633a837",
+  "scope": "Raw file bytes, includes generated assets, vendor, tools and tests. Not unique first-party LOC. Excludes 221 production workflow files; omission is not code reduction.",
+  "allBlobs": 1556,
+  "codeFiles": 1225,
+  "codeBytes": 16871996,
+  "dirs": {
+    ".claude": {
+      "files": 72,
+      "bytes": 1460566
+    },
+    "(root)": {
+      "files": 9,
+      "bytes": 222101
+    },
+    "chatgpt-app": {
+      "files": 2,
+      "bytes": 9382
+    },
+    "cloudflare-relay-worker": {
+      "files": 2,
+      "bytes": 29638
+    },
+    "cloudflare-supabase-relay": {
+      "files": 1,
+      "bytes": 2194
+    },
+    "cloudflare-sync-relay": {
+      "files": 1,
+      "bytes": 35285
+    },
+    "cloudflare-worker": {
+      "files": 10,
+      "bytes": 158332
+    },
+    "cloudflare-yparty-worker": {
+      "files": 102,
+      "bytes": 950091
+    },
+    "docs": {
+      "files": 180,
+      "bytes": 7439069
+    },
+    "lab": {
+      "files": 4,
+      "bytes": 32098
+    },
+    "qa": {
+      "files": 1,
+      "bytes": 6237
+    },
+    "scripts": {
+      "files": 23,
+      "bytes": 228741
+    },
+    "sitio-friendly123": {
+      "files": 9,
+      "bytes": 146581
+    },
+    "src": {
+      "files": 28,
+      "bytes": 1301907
+    },
+    "supabase-relay": {
+      "files": 5,
+      "bytes": 20332
+    },
+    "test": {
+      "files": 764,
+      "bytes": 4681464
+    },
+    "tests": {
+      "files": 2,
+      "bytes": 11227
+    },
+    "video": {
+      "files": 10,
+      "bytes": 136751
+    }
+  },
+  "duplicateExtraBytes": 462034,
+  "duplicates": [
+    {
+      "sha": "3e12859ed665c7f557c37135f9b46c9595af28de",
+      "bytesEach": 428783,
+      "extraBytes": 428783,
+      "paths": [
+        ".claude/marketplaces/fast-jev-compaction-jfc/types/claude-code.d.ts",
+        ".claude/marketplaces/jev-pruner-jfc/types/claude-code.d.ts"
+      ]
+    },
+    {
+      "sha": "659112143e7cb57ddcc7ea8fc6f02a5ba0ca7df0",
+      "bytesEach": 11874,
+      "extraBytes": 23748,
+      "paths": [
+        ".claude/skills/kinetic-reel/template/render.mjs",
+        "video/friendly-reel-hook/render.mjs",
+        "video/friendly-reel-prueba/render.mjs"
+      ]
+    },
+    {
+      "sha": "e3f3b06fc16e5a06e495766ec96a457b965041ae",
+      "bytesEach": 8506,
+      "extraBytes": 8506,
+      "paths": [
+        "docs/pago-intento-idb.mjs",
+        "src/pago-intento-idb.mjs"
+      ]
+    },
+    {
+      "sha": "1c21eca62e178852ed8ac6690fcc7b6e76c6adc8",
+      "bytesEach": 997,
+      "extraBytes": 997,
+      "paths": [
+        "video/friendly-reel-hook/reel/index.html",
+        "video/friendly-reel-prueba/reel/index.html"
+      ]
+    }
+  ],
+  "testFiles": [
+    {
+      "path": "test/ab-conflict-browser.test.cjs",
+      "sha": "6c5b31e6feff2d790b69524d68e42e7d246f789b",
+      "bytes": 3202
+    },
+    {
+      "path": "test/ab-transaction-recovery.test.cjs",
+      "sha": "77ed69a4e8e436c9a89818538447d35f384b34ac",
+      "bytes": 27287
+    },
+    {
+      "path": "test/absorber-legacy-outbox.test.cjs",
+      "sha": "a87122beaf172b3d91cdff2911b1dfcc6a416911",
+      "bytes": 9387
+    },
+    {
+      "path": "test/activity-origin-history.test.cjs",
+      "sha": "bac83a1444dc02e93ddf8bba4ba10ecd8eb482b7",
+      "bytes": 9460
+    },
+    {
+      "path": "test/advanced-device-environment.test.cjs",
+      "sha": "0b9b500b4031b040dc20f87a07e6ace1e15e03c8",
+      "bytes": 3465
+    },
+    {
+      "path": "test/advanced-device-roles.test.cjs",
+      "sha": "6b4527c779988dda5d4a9758a40ed7e3bc96b2ef",
+      "bytes": 3746
+    },
+    {
+      "path": "test/advanced-identity-browser.test.cjs",
+      "sha": "567caef0404fa324878d7d36d9f33ce195267360",
+      "bytes": 4801
+    },
+    {
+      "path": "test/advanced-identity-placement.test.cjs",
+      "sha": "c0df527e431194b2c050c403760a5d88a9b2b369",
+      "bytes": 5893
+    },
+    {
+      "path": "test/architecture-hexagonal.test.js",
+      "sha": "5c708513c22bd0f55960ae771dded5710f8a0c13",
+      "bytes": 3308
+    },
+    {
+      "path": "test/artista-permisos.test.js",
+      "sha": "e1aca4b6340f384d9bc1124ab7c32a0b727e9206",
+      "bytes": 10739
+    },
+    {
+      "path": "test/audit-v603-head-sw-nuke.red.test.cjs",
+      "sha": "44b3be221f65135aed780f451484e480be6375f3",
+      "bytes": 891
+    },
+    {
+      "path": "test/audit-v603-update-consent.red.test.cjs",
+      "sha": "2c9031ba36f224fee68444220745f643783dc6c0",
+      "bytes": 880
+    },
+    {
+      "path": "test/auditoria-belen-v556-e2e.test.js",
+      "sha": "e9492d9ac903dee00a46ad6f3ab18709ed917f25",
+      "bytes": 12110
+    },
+    {
+      "path": "test/auditoria-v506-montos-desconocidos.test.js",
+      "sha": "ba6695dcde0b5f0e6267c7ff44adafc6deac9eda",
+      "bytes": 5347
+    },
+    {
+      "path": "test/auth-emergency-recovery.test.js",
+      "sha": "d8af7d8939ca34819a562fb58eb859798589afef",
+      "bytes": 3588
+    },
+    {
+      "path": "test/aviso-comisionista.test.js",
+      "sha": "29ea87b96f12da1d0915de4d52d50ef5abc07c83",
+      "bytes": 2020
+    },
+    {
+      "path": "test/ayuda-por-rol.test.js",
+      "sha": "70673dd53fd32f8e553a89dbe16a9f9c85731eea",
+      "bytes": 2902
+    },
+    {
+      "path": "test/backup-fotos.test.js",
+      "sha": "d5aa9de975a23604eaea000998079a6ccb696d78",
+      "bytes": 4637
+    },
+    {
+      "path": "test/bar-conversion-durable-ack.test.js",
+      "sha": "c344e8f74fe89d50464b81827c994e6f7ab409f9",
+      "bytes": 7947
+    },
+    {
+      "path": "test/belen-comisionistas-sync.test.js",
+      "sha": "217868909c3c24beb2245f02a78495b60f2906b3",
+      "bytes": 1971
+    },
+    {
+      "path": "test/belen-expiry-stock-dashboard.test.js",
+      "sha": "63fdb7fca258a455e2bf5e891edff7cf2eb121c0",
+      "bytes": 2143
+    },
+    {
+      "path": "test/belen-multiple-on-account-v488.test.js",
+      "sha": "605cb31e5ebe37759a1154964b54ee1e7f80d2cc",
+      "bytes": 5312
+    },
+    {
+      "path": "test/belen-product-payment.test.js",
+      "sha": "f64c0dbc430d6e9cdf3f1dfb6280269bde4a3503",
+      "bytes": 3885
+    },
+    {
+      "path": "test/belen-ui-20261014.test.js",
+      "sha": "c79ba2396e1a91c013b53ffdeede4dfa13e65ad7",
+      "bytes": 9561
+    },
+    {
+      "path": "test/browser-production-isolation.test.js",
+      "sha": "cb38b755318e9815b8ab8c09074d9bed28874762",
+      "bytes": 1219
+    },
+    {
+      "path": "test/browser-websocket-production-isolation.test.js",
+      "sha": "d4a0de89fcf60863862ca7c9aee9be808c954f5a",
+      "bytes": 1277
+    },
+    {
+      "path": "test/business-header.test.js",
+      "sha": "14611567868e5cf2753625d35f23917f39a642e5",
+      "bytes": 3845
+    },
+    {
+      "path": "test/business-name.test.js",
+      "sha": "bced965202deea533951241a080d9d44bafd6158",
+      "bytes": 1873
+    },
+    {
+      "path": "test/business-read-model.test.js",
+      "sha": "7b2a2617de7ba5312f4455dde2faf355b345bcf6",
+      "bytes": 4612
+    },
+    {
+      "path": "test/c123-receipt-window-red.test.cjs",
+      "sha": "b4e8905834696a1e48d4b10bf0f95aa3c91f5407",
+      "bytes": 3324
+    },
+    {
+      "path": "test/c127-s4-legacy-boundary.test.cjs",
+      "sha": "fd0bf4ac371b2bd59126f293a229167db1990c6f",
+      "bytes": 6269
+    },
+    {
+      "path": "test/c200-min-scripts.test.cjs",
+      "sha": "ab82d548a39fafaa9cd55b32e411c727796d42b2",
+      "bytes": 1077
+    },
+    {
+      "path": "test/canario-union-fria-guard.test.cjs",
+      "sha": "c4af7a663303eff20aef218b2aa9c4beac045d18",
+      "bytes": 26889
+    },
+    {
+      "path": "test/canarios-advanced.test.js",
+      "sha": "ca9ba8b42bcf34427c9ce24ccffe51b250134d90",
+      "bytes": 8331
+    },
+    {
+      "path": "test/canarios-app.test.js",
+      "sha": "23ee613e57527470719c2879d6b81d5947340016",
+      "bytes": 14628
+    },
+    {
+      "path": "test/canarios-sentry-posthog.test.js",
+      "sha": "8c999c95e31e11c20764853c22f460fb932691f0",
+      "bytes": 4126
+    },
+    {
+      "path": "test/cargador.test.js",
+      "sha": "98100d766ccf2bcd16a94e2ab496ed22931b1b97",
+      "bytes": 8195
+    },
+    {
+      "path": "test/cartera-plan-dashboard-fijacion-2026-10-08.test.js",
+      "sha": "7b8537d42f110c158ea786b5eee0b61a9b2b01f2",
+      "bytes": 19048
+    },
+    {
+      "path": "test/categorias-cuaderno.test.js",
+      "sha": "e634a5dbba7b1be928dbec9accf8d22a615f36e0",
+      "bytes": 2018
+    },
+    {
+      "path": "test/categorias-sync.test.js",
+      "sha": "621ce2666d1ffa1be68a5e22d03d61a81c9a419f",
+      "bytes": 9249
+    },
+    {
+      "path": "test/client-master-recovery.test.js",
+      "sha": "500ee032a5c33eccc41c18d0671b251bd0ee5e78",
+      "bytes": 2654
+    },
+    {
+      "path": "test/clock-skew-forensics-v447.test.js",
+      "sha": "90e1e3717fe53bc7875dd3fd46de01a788b2204d",
+      "bytes": 9211
+    },
+    {
+      "path": "test/cloudflare-presupuesto-v514.test.js",
+      "sha": "afd2fc33900d505192dfe00b6f3e952b1fda3b1e",
+      "bytes": 2719
+    },
+    {
+      "path": "test/cola-sync-sin-espacio.test.js",
+      "sha": "aafb072a51ff6b274c46e2b4bc2a755da243f4f7",
+      "bytes": 2031
+    },
+    {
+      "path": "test/comision-percha-propia.test.js",
+      "sha": "6c372a31829beabaab215c4f01203af7e9fbf36f",
+      "bytes": 5539
+    },
+    {
+      "path": "test/comision-persona-hotfix-v458.test.js",
+      "sha": "402eec05c3d913bbba1bfe09666232ab6562a1e1",
+      "bytes": 6480
+    },
+    {
+      "path": "test/comision-por-persona.test.js",
+      "sha": "92415649fd07f01a606de1d8a709db40ee7361fb",
+      "bytes": 5767
+    },
+    {
+      "path": "test/comision-por-producto.test.js",
+      "sha": "2de35d312639aefd25da1edfc6565b0807b9b619",
+      "bytes": 8853
+    },
+    {
+      "path": "test/comision-retro-v457.test.js",
+      "sha": "d49d4bb6781d93271288af9a6e78c27ed0bfc146",
+      "bytes": 8513
+    },
+    {
+      "path": "test/comision-split-fijacion-2026-10-08.test.js",
+      "sha": "f65772fed121fba8227e7be610bd987c63dec66b",
+      "bytes": 47338
+    },
+    {
+      "path": "test/comision-todo-v457.test.js",
+      "sha": "75fe8299238e07a285733f5deecaf6dd6b3daf97",
+      "bytes": 5880
+    },
+    {
+      "path": "test/comisiones-ui-fijacion-2026-10-08.test.js",
+      "sha": "a8bcb589a4f68c066b3c0fe86274a1237de5e752",
+      "bytes": 36417
+    },
+    {
+      "path": "test/commission-direction-period.test.js",
+      "sha": "a939794d61e09f43dd9e4dc5942a2f37e1e19387",
+      "bytes": 6639
+    },
+    {
+      "path": "test/commission-discovery-browser.test.js",
+      "sha": "3fdf458b9df8fc163270dd2035af9daa730a5d76",
+      "bytes": 3261
+    },
+    {
+      "path": "test/commission-partial-balance.test.js",
+      "sha": "6fee71c75d0b48fa448a0da45b64c279e4cdd9e5",
+      "bytes": 12362
+    },
+    {
+      "path": "test/commission-partial-browser.test.js",
+      "sha": "a640c4509755a4b5ca685e297885c0ac7dc8447c",
+      "bytes": 3897
+    },
+    {
+      "path": "test/commission-pending-choice-browser.test.js",
+      "sha": "cffe9066852feba0b39ff147b09d6c31ede99d07",
+      "bytes": 4569
+    },
+    {
+      "path": "test/commissions-belen.test.js",
+      "sha": "f766df43bfaff5caf5c06b54bd95ddbd4acd8716",
+      "bytes": 4325
+    },
+    {
+      "path": "test/commissions-by-person-browser.test.js",
+      "sha": "925482a0b859660696fb934ad6193ff580b6d02c",
+      "bytes": 5126
+    },
+    {
+      "path": "test/commissions-by-person.test.cjs",
+      "sha": "9735d5f352a5d0355cfd96e12c907aea9e039dc4",
+      "bytes": 3501
+    },
+    {
+      "path": "test/commissions-carreras-sync.test.js",
+      "sha": "0782376048886d067c8b4ad241324674a17b0fd1",
+      "bytes": 14165
+    },
+    {
+      "path": "test/commissions-clawback-split.test.js",
+      "sha": "affd100f333e9a218f0094bd04ca5e784a0407d5",
+      "bytes": 9508
+    },
+    {
+      "path": "test/commissions-dashboard-month-deeplink-v448.test.js",
+      "sha": "dcd2f69abfcd9ee5c11d7db626dcaf622dae2648",
+      "bytes": 8047
+    },
+    {
+      "path": "test/commissions-deleted-racks.test.js",
+      "sha": "5e72e08be32d6ce8b6cef45953f16655fc2bfd34",
+      "bytes": 2013
+    },
+    {
+      "path": "test/commissions-external-browser.test.js",
+      "sha": "f66ba6d5cca1c87cbec5b40bc01d5909dcd12d88",
+      "bytes": 6587
+    },
+    {
+      "path": "test/commissions-hugo-paco-luis.test.js",
+      "sha": "31872f33d0d90b9dc717b7101e4cf98c6cbad522",
+      "bytes": 15245
+    },
+    {
+      "path": "test/commissions-layout.test.js",
+      "sha": "5a2f8b3c82ef80dc9c2ac3f3ba75563782c59c64",
+      "bytes": 5907
+    },
+    {
+      "path": "test/commissions-margen.test.js",
+      "sha": "9500e940acbba91e06f49b026920d8d07c9c7ce4",
+      "bytes": 6218
+    },
+    {
+      "path": "test/commissions-money-ux-browser-v448.test.js",
+      "sha": "8e996159623150271f4e0d605adbdd9faf9c3d07",
+      "bytes": 5095
+    },
+    {
+      "path": "test/commissions-money-ux-v448.test.js",
+      "sha": "3ab591535e27bbf54762e5e1f61e40fa59de317b",
+      "bytes": 4399
+    },
+    {
+      "path": "test/commissions-orden-sin-comision.test.js",
+      "sha": "100c8cdf776b2439fdfcecdf76dc9a026fa1d8a6",
+      "bytes": 3521
+    },
+    {
+      "path": "test/commissions-period.test.js",
+      "sha": "4fedc90d1f42f1e8eb087a4aa680ffc6f54ceb4a",
+      "bytes": 5011
+    },
+    {
+      "path": "test/commissions-product-assignment.test.js",
+      "sha": "102adfbc71c8623f973f6db7b1c5c3348e0c87c1",
+      "bytes": 5473
+    },
+    {
+      "path": "test/commissions-statement-ledger.test.js",
+      "sha": "d3a2c3d7b22eac76e0a1bc29af68fc7db165071a",
+      "bytes": 8375
+    },
+    {
+      "path": "test/commissions-switch-browser.test.js",
+      "sha": "4b5e012570faf88fd8f8736912b68eabb59d9dbb",
+      "bytes": 1873
+    },
+    {
+      "path": "test/commissions-ui-hpl.test.js",
+      "sha": "27de7bce02d1be54676781ca44038ee178459d53",
+      "bytes": 5534
+    },
+    {
+      "path": "test/cost-density-pin.test.js",
+      "sha": "be85f9e15a557d8be87e05f5c726f1ddaabd6d67",
+      "bytes": 2489
+    },
+    {
+      "path": "test/counter-sale.test.js",
+      "sha": "76c0ad674ae84015fe4e23650a6191ca8ca9c58d",
+      "bytes": 5846
+    },
+    {
+      "path": "test/cuadre-hugo-paco-luis.test.js",
+      "sha": "3d5021c5296ccc41a6a3db0972b948909bb9a203",
+      "bytes": 13621
+    },
+    {
+      "path": "test/customer-balance-clarity.test.js",
+      "sha": "91a21a9b38ecbe89d19763dd595b0785d657e93e",
+      "bytes": 2528
+    },
+    {
+      "path": "test/customer-contact-durable.test.cjs",
+      "sha": "48b520db4f89fc1b61a1c9a6f4895b1291ec5eb3",
+      "bytes": 4867
+    },
+    {
+      "path": "test/customer-debt-double-entry.test.js",
+      "sha": "cbc3629af295979ca2785223845c9675984b92ed",
+      "bytes": 2255
+    },
+    {
+      "path": "test/customer-debt-follows-sale-browser.test.js",
+      "sha": "1df4a38512d1310e80523d0a336a45bda3547a30",
+      "bytes": 9261
+    },
+    {
+      "path": "test/customer-debt-follows-sale.test.js",
+      "sha": "c1230af5a165fed8cf42caa7e7f59508df4f7cd7",
+      "bytes": 15456
+    },
+    {
+      "path": "test/customer-debt-sale-link.test.js",
+      "sha": "6bbd58235bcdec504e42d4f9732d9bc9fb38c36b",
+      "bytes": 3395
+    },
+    {
+      "path": "test/customer-payment-browser.test.js",
+      "sha": "27afcd3651612daf037edc26aaf138bf38d4b527",
+      "bytes": 6276
+    },
+    {
+      "path": "test/customer-payment-recovery.test.js",
+      "sha": "466ba46986c9d3686810e3390efd25e3f0d33c79",
+      "bytes": 8706
+    },
+    {
+      "path": "test/customer-profile-browser.test.js",
+      "sha": "08cdfc96462c927eeafdfd1500aba437a83fbf3b",
+      "bytes": 2964
+    },
+    {
+      "path": "test/customer-profile-contact.test.js",
+      "sha": "58e24028a053e0e063e736798eecd3450fc76157",
+      "bytes": 3059
+    },
+    {
+      "path": "test/customer-profile-ui.test.js",
+      "sha": "a6b79e4db9f5e54efbd844216e75ce2129c2bbf7",
+      "bytes": 4244
+    },
+    {
+      "path": "test/dashboard-admin-sales-audit.test.js",
+      "sha": "f541a24135d48c8935921417d263634f559c6069",
+      "bytes": 3994
+    },
+    {
+      "path": "test/dashboard-audit-lazy-render.test.cjs",
+      "sha": "0934ec3c6b1fe0e63fdb6aa994633e7565bf800c",
+      "bytes": 4362
+    },
+    {
+      "path": "test/dashboard-auto-update.test.js",
+      "sha": "f97d7d8ee70e3933ca8e1bf17572d362c442a621",
+      "bytes": 2766
+    },
+    {
+      "path": "test/dashboard-comisiones-recibo.test.js",
+      "sha": "f93cf216ce4023b4d1030edc31d42f5da82117a5",
+      "bytes": 4990
+    },
+    {
+      "path": "test/dashboard-comisiones.test.js",
+      "sha": "aa86ff8f2c3fe20798f7f05d952eb9660b43c300",
+      "bytes": 4899
+    },
+    {
+      "path": "test/dashboard-customer-editor-and-pdf-v518.test.js",
+      "sha": "bef5656c1fdeeae1c225418fddfcdbb29dc0f778",
+      "bytes": 4862
+    },
+    {
+      "path": "test/dashboard-d2-periodos-rapidos.test.js",
+      "sha": "74eacb38b8180007e5b9406cf1f7106125b80856",
+      "bytes": 3090
+    },
+    {
+      "path": "test/dashboard-d3-cuanto-me-dejo.test.js",
+      "sha": "97e466dd083f8be9bd683d874f8a9d2e2140a9f5",
+      "bytes": 3165
+    },
+    {
+      "path": "test/dashboard-d3-ui.test.js",
+      "sha": "debd37949cf64bc2d8dc9203e9a62530790993c7",
+      "bytes": 2288
+    },
+    {
+      "path": "test/dashboard-demand-loading.test.js",
+      "sha": "5c155b267d0a0b355a35986b4fdfe94075e7e972",
+      "bytes": 8912
+    },
+    {
+      "path": "test/dashboard-embed.test.js",
+      "sha": "91647c5f1bf14454a4a9e89df218046811591b51",
+      "bytes": 8942
+    },
+    {
+      "path": "test/dashboard-entry-no-demo.test.js",
+      "sha": "a01e8a960306726802173288495af275b5ee8efc",
+      "bytes": 1806
+    },
+    {
+      "path": "test/dashboard-export-language.test.js",
+      "sha": "f60b0ce1630902b51ed2a03ae8e04861e6098651",
+      "bytes": 2687
+    },
+    {
+      "path": "test/dashboard-hub-v462.test.js",
+      "sha": "6a1125d19f89c7e61ef063b121c8d6b430c52971",
+      "bytes": 20681
+    },
+    {
+      "path": "test/dashboard-identidad-version.test.js",
+      "sha": "b8afc8029ec9c6cf9bcab3b47826ee73c1436e43",
+      "bytes": 2148
+    },
+    {
+      "path": "test/dashboard-idioma-es-en.test.js",
+      "sha": "ecaf87b5bf70515d6f47dd949c5be5b364db6444",
+      "bytes": 9713
+    },
+    {
+      "path": "test/dashboard-money-conflicts.test.js",
+      "sha": "cbc7cd998b67d36883f9035d7f77e6f81a501b95",
+      "bytes": 7353
+    },
+    {
+      "path": "test/dashboard-monthly-expenses.test.js",
+      "sha": "400e922b23027aa7dc452043b20deb6ab5b58821",
+      "bytes": 6087
+    },
+    {
+      "path": "test/dashboard-pulso-honesto.test.js",
+      "sha": "5bc4b2f344cf49a6a615a7e6ed145042ea2a70bf",
+      "bytes": 1409
+    },
+    {
+      "path": "test/dashboard-retro-v457.test.js",
+      "sha": "0da142c6ef6156f862472f8e3ff75590073fe772",
+      "bytes": 5879
+    },
+    {
+      "path": "test/dashboard-settlement-corrections.test.js",
+      "sha": "b39ff2f5f786dd213ee03848d03f8ad72494453e",
+      "bytes": 11541
+    },
+    {
+      "path": "test/dashboard-snapshot-guard-v524.test.js",
+      "sha": "f17df863d3b32fcfec0a9263b206114c9ab3fb6a",
+      "bytes": 3199
+    },
+    {
+      "path": "test/dashboard-snapshot.test.js",
+      "sha": "0aec9f362ee1503b89aa9f89d29abe2d4e634f7f",
+      "bytes": 1965
+    },
+    {
+      "path": "test/dashboard-unknown-commission.test.js",
+      "sha": "55d9628fc1a666a549974358229a1f683ae7076a",
+      "bytes": 5782
+    },
+    {
+      "path": "test/dashboard-update-session.test.js",
+      "sha": "8e42d13263fe969cf0c31aa4cf6db79e5b3499f9",
+      "bytes": 4594
+    },
+    {
+      "path": "test/dashboard-v479-async-finance.test.js",
+      "sha": "7c1e428c16df6f33a97e22ab24e4ae6710553352",
+      "bytes": 2663
+    },
+    {
+      "path": "test/dashboard-v479-seven-microbugs.test.js",
+      "sha": "2ca688c3858403873b0b8bc0aae28e9e078ac2d6",
+      "bytes": 5135
+    },
+    {
+      "path": "test/dashboard-values-v525.test.js",
+      "sha": "62ddc78ebf94b62ac1c238ed3f99baedebd22686",
+      "bytes": 5037
+    },
+    {
+      "path": "test/dashboard-vivo-v457.test.js",
+      "sha": "f9bfee391360a58d908bf2c1c92f0046c90a5229",
+      "bytes": 15398
+    },
+    {
+      "path": "test/demo-apagada-v457.test.js",
+      "sha": "58f70cbb5c18237552ca4c2f84bb75e4cc8ec500",
+      "bytes": 3195
+    },
+    {
+      "path": "test/demo-commissions.test.js",
+      "sha": "c59685a08672c7f1282c76c798e1e07480b36098",
+      "bytes": 2138
+    },
+    {
+      "path": "test/demo-fotos.test.js",
+      "sha": "4cb7f63abe17f30d762e2fde9304e41fb8bc4f08",
+      "bytes": 1451
+    },
+    {
+      "path": "test/demo-gastos-fijos-v507.test.js",
+      "sha": "6d315b772d782d24dfe148cb1b8c43f751d4d5e5",
+      "bytes": 4651
+    },
+    {
+      "path": "test/demo-history-isolation.test.js",
+      "sha": "ca46986a00c74366ed49f27ac14cb469cda9d0a4",
+      "bytes": 5406
+    },
+    {
+      "path": "test/demo-no-mezcla-v457.test.js",
+      "sha": "34d73aa4e3d3aa13b8b13773309d3bcbf0fa0b9a",
+      "bytes": 7978
+    },
+    {
+      "path": "test/demo-refresco.test.js",
+      "sha": "b048e9b60335f48f9e93d90abad8358c05e67908",
+      "bytes": 1649
+    },
+    {
+      "path": "test/deshacer-cancelacion-vencido.test.js",
+      "sha": "92680f31eb492cf140e1293750f2aa219135da5b",
+      "bytes": 3375
+    },
+    {
+      "path": "test/devoluciones.test.js",
+      "sha": "5f20b28b1ed2380b137fcc160138fbc8465cc430",
+      "bytes": 4106
+    },
+    {
+      "path": "test/diag-solo-jfc.test.js",
+      "sha": "b49c53c8961be353605297c8110dfe2de82c8a26",
+      "bytes": 2954
+    },
+    {
+      "path": "test/dinero-centavos.test.js",
+      "sha": "164439138ac6879a1c667d4dbbc3e6247b274369",
+      "bytes": 4064
+    },
+    {
+      "path": "test/dinero-paso-dolar.test.js",
+      "sha": "4f5131aa83d0ce3be309bea30a9a6f99a7034ab5",
+      "bytes": 1338
+    },
+    {
+      "path": "test/e1-browser-relay-head-parity.test.cjs",
+      "sha": "5cb21637e437254e091448c0aed37c3ba88798d8",
+      "bytes": 1292
+    },
+    {
+      "path": "test/e1-readonly-head-postgres.test.cjs",
+      "sha": "957ceb046abaa869715bd9f6c4b56f2ef4d1f74b",
+      "bytes": 5790
+    },
+    {
+      "path": "test/e1b3-legacy-visible-tab.test.cjs",
+      "sha": "d305e48f280b5d02e3ab7b4c27ada7f69361e3fa",
+      "bytes": 3494
+    },
+    {
+      "path": "test/e1b3-one-active-tab.test.cjs",
+      "sha": "6c590fc7cfa1041f7d8f8da886eaa29406936fce",
+      "bytes": 10992
+    },
+    {
+      "path": "test/e1b3-zombie-web-lock.test.cjs",
+      "sha": "31a677d8558e03c805f7352650649114631148af",
+      "bytes": 6213
+    },
+    {
+      "path": "test/e2-active-user-reload.test.js",
+      "sha": "b18c23bf797b61b357032ecec6d297fb55a08c11",
+      "bytes": 1752
+    },
+    {
+      "path": "test/e2-shell-auto-update.test.js",
+      "sha": "0cb4d4d35a1b5eff41a779ffe474a317900a0d00",
+      "bytes": 7297
+    },
+    {
+      "path": "test/e2-sw-real-browser.test.cjs",
+      "sha": "5c69ffdb31a8ec9c4aa0f0af3190850dfbd4f0fc",
+      "bytes": 10537
+    },
+    {
+      "path": "test/e4-owner-name-role.test.cjs",
+      "sha": "ccd98d045bfa4c3ceea8778e024b362ccd00d078",
+      "bytes": 2059
+    },
+    {
+      "path": "test/entry-assets.test.cjs",
+      "sha": "de659b83bef2cb3a0b38fb056fbc91cf5a28ebea",
+      "bytes": 2998
+    },
+    {
+      "path": "test/enviar-mientras-guarda-v601.test.js",
+      "sha": "e82fad8b9ebcd94fd2435c6effd06d95e110c7c7",
+      "bytes": 3629
+    },
+    {
+      "path": "test/error-toast-lifecycle.test.js",
+      "sha": "5a3be2defe711f3ab12779b3a91d164b9839b3f2",
+      "bytes": 4890
+    },
+    {
+      "path": "test/estado-cuenta.test.js",
+      "sha": "42cfde1ba5c4541cd4d56efc9cf46f3eca5d4530",
+      "bytes": 5064
+    },
+    {
+      "path": "test/expense-failure-integrity.test.js",
+      "sha": "2410a93063cb3fd176e9e7c249d0b947782de431",
+      "bytes": 3072
+    },
+    {
+      "path": "test/expense-presale-allocation-browser.test.js",
+      "sha": "1e76d43d7a0a096625b9c9091fdc5458463d81b2",
+      "bytes": 3439
+    },
+    {
+      "path": "test/expense-receipt-period.test.js",
+      "sha": "3b987d1b082f31d841df7d8ac54f5d6f9feb6964",
+      "bytes": 3291
+    },
+    {
+      "path": "test/f5-posicion.test.js",
+      "sha": "8063006a46767924fab04c9dc4742d60067ac3e8",
+      "bytes": 5270
+    },
+    {
+      "path": "test/fable-p0-photo-publication.test.cjs",
+      "sha": "50f277e4a5948d4ffe59d5c89c6fa4e169bcb890",
+      "bytes": 2235
+    },
+    {
+      "path": "test/fable-p0-tab-claim.test.cjs",
+      "sha": "f7cfc10f096c3a7bb6025f20584e481ba4c1e550",
+      "bytes": 7919
+    },
+    {
+      "path": "test/fable-v750-recuento-legitimo.test.cjs",
+      "sha": "7d92d36b9d52c865a03a7468f2909db378a28640",
+      "bytes": 1804
+    },
+    {
+      "path": "test/fable-v750-stock-abc.test.cjs",
+      "sha": "c448eb66aee1904f25364129888b9a77c46dc4cd",
+      "bytes": 4576
+    },
+    {
+      "path": "test/fable-v751-union-frio.test.cjs",
+      "sha": "a69353fc5464266add39573b3a19a6839fa330fb",
+      "bytes": 8170
+    },
+    {
+      "path": "test/fable-v753-acceso.test.cjs",
+      "sha": "4202a989c56c567261eb26d0d2811e856430c1d8",
+      "bytes": 5294
+    },
+    {
+      "path": "test/fast-track-pipeline.test.js",
+      "sha": "6cbff62c5f703131bed250b5ad7893e4ba303f70",
+      "bytes": 6361
+    },
+    {
+      "path": "test/fiado-durable-venta-v519.test.js",
+      "sha": "5c8f0b14adc6c6813dad6aa91c2d099e2a907353",
+      "bytes": 3713
+    },
+    {
+      "path": "test/fiados-forensics-readonly-4d.test.js",
+      "sha": "a492a349705199bdc438469a21aa65992fde1e63",
+      "bytes": 4630
+    },
+    {
+      "path": "test/fiados-pagado-por-consumo-v557.test.js",
+      "sha": "b63960504bf3c56ed78e0c4e3190987b067cb362",
+      "bytes": 17562
+    },
+    {
+      "path": "test/fiados-quota-cliente-4d.test.js",
+      "sha": "5c5e8ae0285c305dbf0cec7d22b8d3c0b6fa3852",
+      "bytes": 6845
+    },
+    {
+      "path": "test/ficha-producto-browser.test.js",
+      "sha": "c8a37f62e3c7c3c3803377d3e585063f9a9a80fc",
+      "bytes": 12069
+    },
+    {
+      "path": "test/ficha-producto.test.js",
+      "sha": "8002ac33dbc298d5c4faf50c0f92277f0ada7dbb",
+      "bytes": 6300
+    },
+    {
+      "path": "test/finance-stability-core.test.js",
+      "sha": "d94a92c24a45aaa0e3cc0503531afb71f224add1",
+      "bytes": 5738
+    },
+    {
+      "path": "test/firebase-relay-pagina-v665.test.cjs",
+      "sha": "b2c498d22272569fbd4da56f4ef0ad97d78cf87a",
+      "bytes": 4793
+    },
+    {
+      "path": "test/firebase-relay-simple-v663.test.cjs",
+      "sha": "c9652576a2584f74a1a10c853b72616043491ecf",
+      "bytes": 1751
+    },
+    {
+      "path": "test/firebase-relay-timestamp-boundary.test.cjs",
+      "sha": "d1512d883c2ec7d54888b56081b99bbf84642d27",
+      "bytes": 6468
+    },
+    {
+      "path": "test/fixtures/demo-historical-seeds.json",
+      "sha": "f2f2ef374f3ceaeeb2cd93fb84e2a537d324225b",
+      "bytes": 102621
+    },
+    {
+      "path": "test/fixtures/estado-ab-v636.js",
+      "sha": "10cadf157047edcb82c425ec739b26247d875f8c",
+      "bytes": 9705
+    },
+    {
+      "path": "test/flecha-comision-ui-v521.test.js",
+      "sha": "1e3c37239b53726af7b399eda3625c13e1eae1e9",
+      "bytes": 4161
+    },
+    {
+      "path": "test/flecha-comision-v521.test.js",
+      "sha": "2f580c2b89c1de6710be11c716856bea4d07b1c2",
+      "bytes": 5229
+    },
+    {
+      "path": "test/forensic-v603-merge-cost.cjs",
+      "sha": "a7bb959ac64aa544f6d6c1d3d0128553ec17035d",
+      "bytes": 6443
+    },
+    {
+      "path": "test/forensic-v603-seed-cost.cjs",
+      "sha": "7c5f42528050d9b4db0cd1533118e5e11890b4ee",
+      "bytes": 2317
+    },
+    {
+      "path": "test/foto-puntero-no-borra-render.test.js",
+      "sha": "15c1615fa9c23c7ea4dee376cbd598f878b90fd6",
+      "bytes": 1348
+    },
+    {
+      "path": "test/foto-puntero-reemplazo-v665.test.js",
+      "sha": "fd393ae8c874b8f94a780a5fae92b2bf5df3fdb3",
+      "bytes": 1888
+    },
+    {
+      "path": "test/foto-rehidratar-puntero-v667.test.js",
+      "sha": "c7960e892cb4babf95229bc20a5cbb10b0b459c9",
+      "bytes": 2060
+    },
+    {
+      "path": "test/foto-variante-ui.test.js",
+      "sha": "29ebe71e9fd46f90f59a7b491c7aa41a047001f2",
+      "bytes": 3558
+    },
+    {
+      "path": "test/ganchos-demo.test.js",
+      "sha": "fdd5437a36df8772547c7ba78ea3ff736233045c",
+      "bytes": 1743
+    },
+    {
+      "path": "test/gate-textos-v599.test.js",
+      "sha": "251f176f2a4a17132c10e941c9d0c1fbb8dddb7f",
+      "bytes": 3060
+    },
+    {
+      "path": "test/guards/P0-PHYSICAL-ACCEPTANCE.md",
+      "sha": "7111175de6858069e072f7fe0edaf80c61b6b5b5",
+      "bytes": 3786
+    },
+    {
+      "path": "test/hechos-import-recovery.test.cjs",
+      "sha": "1a8ce1ccbaf922d4c8e1de8a042d2caedc83d69d",
+      "bytes": 6463
+    },
+    {
+      "path": "test/hechos-sync.test.js",
+      "sha": "734f83a028cb2eb76762959372c24088490176b8",
+      "bytes": 5437
+    },
+    {
+      "path": "test/helpers/browser.cjs",
+      "sha": "c03565ed2734ce17dabc6c93c8c08ed7182dfe67",
+      "bytes": 3437
+    },
+    {
+      "path": "test/helpers/cuadre.cjs",
+      "sha": "97ad9b7969c95ab492185b1b47eaa53458f0dab6",
+      "bytes": 7454
+    },
+    {
+      "path": "test/helpers/dashboard-comisiones-fixture.cjs",
+      "sha": "8719b008129f9f07958e24da0209ef3208bddeb4",
+      "bytes": 3043
+    },
+    {
+      "path": "test/helpers/e2e-app.cjs",
+      "sha": "7f8012a43ce289fff9f9a2d9966cb63ed4ad34e7",
+      "bytes": 4921
+    },
+    {
+      "path": "test/helpers/page-source.cjs",
+      "sha": "e5ea73407021c3ddfbb10936be8a2f19e374096d",
+      "bytes": 1131
+    },
+    {
+      "path": "test/helpers/ready-environment.cjs",
+      "sha": "2d50f8ee59077b6b71d6d79ffc49f9b9e772234d",
+      "bytes": 2022
+    },
+    {
+      "path": "test/helpers/report-pdf.cjs",
+      "sha": "5a7c502f9b5b57234277546c31c5c4fffbbc339a",
+      "bytes": 754
+    },
+    {
+      "path": "test/helpers/sin-red-produccion.cjs",
+      "sha": "48ff5ec237a828c04b1d758bbc21064d4dabc562",
+      "bytes": 2654
+    },
+    {
+      "path": "test/helpers/ux-port31-csv-encoding.cjs",
+      "sha": "073aec7850272582a63ebef3792c4baef6989916",
+      "bytes": 3247
+    },
+    {
+      "path": "test/helpers/ux-port31-reviewed-asset.cjs",
+      "sha": "ed8a89582d9b59c64821ad4f52ebbe445e641330",
+      "bytes": 1207
+    },
+    {
+      "path": "test/helpers/venta-casa-vieja.cjs",
+      "sha": "5be251c67a9d302f6e8b47248555e152bb6cccd3",
+      "bytes": 1079
+    },
+    {
+      "path": "test/helpers/wait-resolved.cjs",
+      "sha": "6ae29fd1f01f44fb681da3e9e792b686f5db30b6",
+      "bytes": 650
+    },
+    {
+      "path": "test/helpers/yjs-peer.cjs",
+      "sha": "cba251eecd669190c352790bb630366d6cdf3a4b",
+      "bytes": 2449
+    },
+    {
+      "path": "test/house-business-result.test.js",
+      "sha": "e435178f81287d97be6d658afe59eaf8ece2d3ba",
+      "bytes": 7188
+    },
+    {
+      "path": "test/house-report-surfaces.test.js",
+      "sha": "f3f5ee56086525d6100eb68f606269c84de41941",
+      "bytes": 5433
+    },
+    {
+      "path": "test/hoy-restock-fold-v554.test.js",
+      "sha": "1f18284f747a1893ac2dc87a47753dfff1ad3ac1",
+      "bytes": 6375
+    },
+    {
+      "path": "test/i18n-es-venta-casa.test.js",
+      "sha": "28986ac292191b05a3a17d5b597161a76317cbb8",
+      "bytes": 745
+    },
+    {
+      "path": "test/i18n-header-nombre.test.js",
+      "sha": "195b72b3153a3b3880ff2e322f75b7f989d6b255",
+      "bytes": 8406
+    },
+    {
+      "path": "test/ice-cascade-v656.test.cjs",
+      "sha": "ba5c1c359b57fc9f0c6f8a5af8d1ea08fe4061b1",
+      "bytes": 2795
+    },
+    {
+      "path": "test/idb-adapter-lifecycle.test.cjs",
+      "sha": "aed887ebf7270b8e4f559afd5e29746cac399c3c",
+      "bytes": 8405
+    },
+    {
+      "path": "test/idb-open-retry.test.js",
+      "sha": "146136219507d6485248daec26e694b4c99ae283",
+      "bytes": 1201
+    },
+    {
+      "path": "test/idiomarte-money-truth-v526.test.js",
+      "sha": "4cb988a6307717dba14e7c6e629c84e0886f3e61",
+      "bytes": 5027
+    },
+    {
+      "path": "test/import-durable-rollback.test.cjs",
+      "sha": "23925c9a80fe0da9a2a0242eeefd5357235028f6",
+      "bytes": 10652
+    },
+    {
+      "path": "test/import-postcommit-browser.test.cjs",
+      "sha": "20b09aef3aedfaba63244d9a9a28ba8dfb3bbbc3",
+      "bytes": 3560
+    },
+    {
+      "path": "test/impuesto-cuaderno.test.js",
+      "sha": "fede4a2e6eb4e7bb8bbd1ebe70adf666d16ee407",
+      "bytes": 8800
+    },
+    {
+      "path": "test/incident-first-sync-integrity-v558.test.js",
+      "sha": "29518bbaa325c08ec32009afb169e676c1796bcf",
+      "bytes": 5459
+    },
+    {
+      "path": "test/incident-idb-payout-name-photo-race-4d-v2.test.cjs",
+      "sha": "eae740592ed50d4210b1a82231f16f8768ca4cc0",
+      "bytes": 11560
+    },
+    {
+      "path": "test/incident-identity-continuity-v559.test.js",
+      "sha": "b023fd536a9f02748dcc9e25c4de6f481f4d9422",
+      "bytes": 3447
+    },
+    {
+      "path": "test/incident-name-durable-ack.test.cjs",
+      "sha": "68457a8965853dfd3deb5fc8d9114f9742dc8de5",
+      "bytes": 4883
+    },
+    {
+      "path": "test/incident-pin-adoption-retry-v559.test.js",
+      "sha": "246a9fb3bb1b40e562d1612981797be9cda3d069",
+      "bytes": 3372
+    },
+    {
+      "path": "test/incident-relay-quota-budget-v559.test.js",
+      "sha": "18e7fb65f2106e162744a7502bfca9c8cb42326b",
+      "bytes": 13257
+    },
+    {
+      "path": "test/incident-stale-stock-metadata-v558.test.js",
+      "sha": "42ca5e629b3f1792377c93511188203ab37b0fbe",
+      "bytes": 7457
+    },
+    {
+      "path": "test/incident-stock-monotonic-clock-v559.test.js",
+      "sha": "d68dd64a97f7bb8a681d0445ccbb13937f01fd29",
+      "bytes": 2382
+    },
+    {
+      "path": "test/incident-v602-pin-identity-guard.test.cjs",
+      "sha": "f79c20cb415b5cb30e6519e80343d990f0ecd4a7",
+      "bytes": 1286
+    },
+    {
+      "path": "test/incident-v602-relay-null-stock-epoch.test.cjs",
+      "sha": "25e37546c26a91fd11a78d02cf551c65eb47f425",
+      "bytes": 2071
+    },
+    {
+      "path": "test/incident-v602-today-after-sale.test.cjs",
+      "sha": "fb1a68a96e9ba2c95db24a5b3f586629928666a1",
+      "bytes": 1433
+    },
+    {
+      "path": "test/incident-v604-login-reload-guard.test.cjs",
+      "sha": "c00182f136ee8967553f3e7029b1a6d9e6b7e7e2",
+      "bytes": 4689
+    },
+    {
+      "path": "test/incident-v604-no-auto-reload-pending-yjs.test.cjs",
+      "sha": "3e94416db2c07c6599ebe0f07f9cf6a792870fea",
+      "bytes": 1911
+    },
+    {
+      "path": "test/incident-v604-selective-apply-retry.test.cjs",
+      "sha": "db4270b06990fdde245a3d5d71178e16e8c8a4f3",
+      "bytes": 7212
+    },
+    {
+      "path": "test/incident-v605-aviso-guardado-y-alta.test.cjs",
+      "sha": "0f8d0eb2cfa9cb5aaa8b2c1a91bc1b08faaf0145",
+      "bytes": 4507
+    },
+    {
+      "path": "test/incident-v605-import-undone.test.cjs",
+      "sha": "6d8a0959e7f0cbef258e0e111d9eec74ba5da96f",
+      "bytes": 6001
+    },
+    {
+      "path": "test/incident-v606-aviso-falso-memoria.test.cjs",
+      "sha": "ad7d451433a123b1a72fc8774487a600ad3f89d1",
+      "bytes": 2606
+    },
+    {
+      "path": "test/incident-v607-idle-seed.test.cjs",
+      "sha": "0cb1326b7f0a0078f3c363f0fe3be0474aec03d1",
+      "bytes": 4764
+    },
+    {
+      "path": "test/incident-v608-publication-after-recovery.test.cjs",
+      "sha": "c3ee8695b53bdd73e1f8e5777c048f1adef4d272",
+      "bytes": 72405
+    },
+    {
+      "path": "test/incident-v608-search.test.cjs",
+      "sha": "4ae1c5021e01dd8c2ff1b101ca23cff9677a1e29",
+      "bytes": 2574
+    },
+    {
+      "path": "test/incident-yjs-causal-replay-v559.test.js",
+      "sha": "6fddf5c4c78bf1ef67379a9ffc4641ee28c71d6b",
+      "bytes": 5593
+    },
+    {
+      "path": "test/incident-yjs-receive-queue-v558.test.js",
+      "sha": "39148ac8fab48527d12f266e873e9844529c5dbd",
+      "bytes": 3623
+    },
+    {
+      "path": "test/incidentes-editar.test.js",
+      "sha": "847136899361c7f75658600dcb2112d3bc8fff4b",
+      "bytes": 5270
+    },
+    {
+      "path": "test/integrity-ui-20261014.test.js",
+      "sha": "2d835802a44e11cc363c272f15c49d331b57b878",
+      "bytes": 2645
+    },
+    {
+      "path": "test/invariantes.test.js",
+      "sha": "dfe83ed1eeeb93ceb3c367d34931288c231d5629",
+      "bytes": 3755
+    },
+    {
+      "path": "test/inventario-toolbar-i18n.test.js",
+      "sha": "2ad18501a4b06e5d5d93b72589f89bee7de87659",
+      "bytes": 1575
+    },
+    {
+      "path": "test/iphone-clipboard-native-fallback.test.js",
+      "sha": "2920c5b9c3b6b481c761625d4b7623b0a916f452",
+      "bytes": 2570
+    },
+    {
+      "path": "test/lab-megatest-pc.cjs",
+      "sha": "70847638c47fd11c88ba3fbbf7c9a09f72390e80",
+      "bytes": 8996
+    },
+    {
+      "path": "test/labels-browser.test.js",
+      "sha": "8a4ef4b412aedfa82591d373b2ebff9447b63b47",
+      "bytes": 1254
+    },
+    {
+      "path": "test/labels-manual.test.js",
+      "sha": "38d7b1d321fddfdd1f547625b46f44f1d8ba6ace",
+      "bytes": 3431
+    },
+    {
+      "path": "test/ledger-v1.test.js",
+      "sha": "f38137117eb7784378a8c73376bc5b416c1e9dd2",
+      "bytes": 10701
+    },
+    {
+      "path": "test/legacy-remote-commission-evidence.test.js",
+      "sha": "0de16980786cf92715edad9f0d3f3fd1b6afd76f",
+      "bytes": 3531
+    },
+    {
+      "path": "test/letras-locales-splash.test.js",
+      "sha": "5f087aa9f305250fcc0f681e22dc74eb5c338a98",
+      "bytes": 1365
+    },
+    {
+      "path": "test/licencia-prueba.test.js",
+      "sha": "d347fecb6fd9c38c8e37cbceb7e5610bcf336f10",
+      "bytes": 7427
+    },
+    {
+      "path": "test/license-crockford-mask.test.cjs",
+      "sha": "89c50a18e83adb129e7aca799592b769fb2a678c",
+      "bytes": 3682
+    },
+    {
+      "path": "test/license-identity-stale-kv.test.js",
+      "sha": "c0dad839155f4a3db9db74ecd021ae1ad6f42e4c",
+      "bytes": 1955
+    },
+    {
+      "path": "test/license-name-fusion.test.js",
+      "sha": "8b465862478bc96797852841e48824d1b3c0eccb",
+      "bytes": 7210
+    },
+    {
+      "path": "test/linus-dinero-ui.test.js",
+      "sha": "6706a5c033f287c30a54a9950ee9ae46d37f510e",
+      "bytes": 5648
+    },
+    {
+      "path": "test/linus-dos-pestanas.test.js",
+      "sha": "98d670080e072855cf97d5a01c15b2a99a336011",
+      "bytes": 8809
+    },
+    {
+      "path": "test/linus-f5-todas.test.js",
+      "sha": "fbca1a5871ad3f3341d5858e2693572d4bd6d036",
+      "bytes": 2911
+    },
+    {
+      "path": "test/linus-movil-oscuro.test.js",
+      "sha": "130d4fee2a3d46c9e3aa41c9f2f91dfd129a130d",
+      "bytes": 4349
+    },
+    {
+      "path": "test/linus-roles-matriz.test.js",
+      "sha": "136250d5d96ce13d8068eeaec57d706507e33b3e",
+      "bytes": 4861
+    },
+    {
+      "path": "test/linus-sync-persona.test.js",
+      "sha": "f6f16a7174ecdfda44047e2d97511e62692b97a8",
+      "bytes": 7514
+    },
+    {
+      "path": "test/local-rev-durable-ack.test.cjs",
+      "sha": "986abc67882a3e407b49ecacdbb85ed52ca2969f",
+      "bytes": 7011
+    },
+    {
+      "path": "test/manifest-css-canonical.test.cjs",
+      "sha": "7fe352f8eb86351fe0968569dc0a213ab00e07cf",
+      "bytes": 1226
+    },
+    {
+      "path": "test/manual-consistencia.test.js",
+      "sha": "ce44e701a0826bc900d4151c4b512b7bede86227",
+      "bytes": 1539
+    },
+    {
+      "path": "test/medio-pago-comision.test.js",
+      "sha": "97ad566771e85ae9ecb7764cf8f9a2e18b60ec5f",
+      "bytes": 3273
+    },
+    {
+      "path": "test/meeting-finance-browser.test.js",
+      "sha": "7ba97cebd73fef854d669768bf4aefcbc316b2b5",
+      "bytes": 8419
+    },
+    {
+      "path": "test/modales-advanced.test.js",
+      "sha": "e655ed297d0e75484fc19b675fc8f17f7de00e04",
+      "bytes": 2142
+    },
+    {
+      "path": "test/money-advanced-browser.test.js",
+      "sha": "679b13eec370d36667b234a68c563040d60056dd",
+      "bytes": 2770
+    },
+    {
+      "path": "test/money-advanced-corrections.test.js",
+      "sha": "7262952ff373af48f0ff55405bae8e61547c3399",
+      "bytes": 4143
+    },
+    {
+      "path": "test/money-credit-cost-sync.test.js",
+      "sha": "17d3806b10d4945130592bae7e77dab8046ed7d9",
+      "bytes": 7746
+    },
+    {
+      "path": "test/money-cross-device-v597.test.js",
+      "sha": "bbed902f2c75133dc6dce319310203cda8fa0fa0",
+      "bytes": 7958
+    },
+    {
+      "path": "test/money-durable-concurrency.test.js",
+      "sha": "c3064723ce8488daf3882a6b865ee2fd29601d28",
+      "bytes": 8142
+    },
+    {
+      "path": "test/money-pay-always-visible-browser.test.js",
+      "sha": "dae19072bb46b83e3f40876c64ddd1370d00cd0f",
+      "bytes": 15245
+    },
+    {
+      "path": "test/money-read-model-corrections.test.js",
+      "sha": "38fa7a3deef0f2637991a8e94b0784551fb8ae5b",
+      "bytes": 4641
+    },
+    {
+      "path": "test/money-return-tax-corrections.test.js",
+      "sha": "cfdac89bf40042195d31327ef59935366505b52b",
+      "bytes": 12869
+    },
+    {
+      "path": "test/name-namespace-sidecar-coherence.test.cjs",
+      "sha": "d23925045c8b3ba7420eb1535797da54d7593bb2",
+      "bytes": 7369
+    },
+    {
+      "path": "test/native-sync-required.test.js",
+      "sha": "9ee76ef5f241dc72b727b7da8544ac979d9cc9b8",
+      "bytes": 4796
+    },
+    {
+      "path": "test/official-app-source.test.js",
+      "sha": "b26f673d42d4375ae23e3c6f8200a6e451abf4fa",
+      "bytes": 3359
+    },
+    {
+      "path": "test/official-entry-redirect.test.js",
+      "sha": "6fbf5de212855dd9f2e0c92d1112ceefdec1d4af",
+      "bytes": 6007
+    },
+    {
+      "path": "test/p0-621-older-33-newer-15.test.cjs",
+      "sha": "971610832e4c0be9d5683f1861eef35d0fecd7e2",
+      "bytes": 4054
+    },
+    {
+      "path": "test/p0-activated-pin-migration.test.cjs",
+      "sha": "a47efe6c6e5055ccdb5c8be1e65775b46e367f60",
+      "bytes": 2941
+    },
+    {
+      "path": "test/p0-advanced-post-pin-init-order.test.cjs",
+      "sha": "aa9fef01edf3bc260add5e1789279e7cf8b3f99c",
+      "bytes": 1562
+    },
+    {
+      "path": "test/p0-architecture-2-port-score.test.cjs",
+      "sha": "2ae5a688e6a2ed9b2ec22d6df79a5afb7163fd48",
+      "bytes": 64593
+    },
+    {
+      "path": "test/p0-belen-20261123-three-flows-browser.test.cjs",
+      "sha": "9e9a58ee64547088dd3869ff3e70fcf31d7359fc",
+      "bytes": 10804
+    },
+    {
+      "path": "test/p0-belen-20261123-three-flows.test.cjs",
+      "sha": "72e3b762ef81b443634aef693a24759eb69f1bab",
+      "bytes": 5912
+    },
+    {
+      "path": "test/p0-belen-commissions-all-dates.test.cjs",
+      "sha": "bcccc8a693b04b25e676a23c31c03d77d80808f9",
+      "bytes": 7617
+    },
+    {
+      "path": "test/p0-belen-commissions-perf-browser.test.cjs",
+      "sha": "a94e28c94b7f0846aeb6d5e807f4dd34df565d8a",
+      "bytes": 6052
+    },
+    {
+      "path": "test/p0-belen-dashboard-hechos-browser.test.cjs",
+      "sha": "6b174998b12e2d2fc2297ca12459b543b7ef3217",
+      "bytes": 5246
+    },
+    {
+      "path": "test/p0-belen-dashboard-hechos-chain.test.cjs",
+      "sha": "77032689584c7ce55c354168a36ce94c3fdc1b32",
+      "bytes": 5296
+    },
+    {
+      "path": "test/p0-belen-dashboard-hechos-readonly.test.cjs",
+      "sha": "160dc624ed08d51bd1fed626919872eb4f0d7314",
+      "bytes": 5450
+    },
+    {
+      "path": "test/p0-belen-hechos-chain-parity.test.cjs",
+      "sha": "f3a110b66b0816db4ee76bd6766c25f058f6c7d5",
+      "bytes": 3165
+    },
+    {
+      "path": "test/p0-belen-huella-publicable-sin-fotos.test.cjs",
+      "sha": "c227d8b7241dc43a9b3396b114dc92c1a970098d",
+      "bytes": 5826
+    },
+    {
+      "path": "test/p0-belen-idb-live-browser.test.cjs",
+      "sha": "cc6f560a9f57478773fbb8db63e99759d0899177",
+      "bytes": 11802
+    },
+    {
+      "path": "test/p0-belen-idb-live-payment.test.cjs",
+      "sha": "c55b1887a69c619b069e8e48e678b69b5095570c",
+      "bytes": 11114
+    },
+    {
+      "path": "test/p0-belen-payment-intent-idb.test.cjs",
+      "sha": "e40eb1794b54c54776ba85c626ff6ec0acad1a27",
+      "bytes": 6165
+    },
+    {
+      "path": "test/p0-belen-photo-idb-proof-real-source.test.cjs",
+      "sha": "ec520cd63205ac7e6263b1c6a7edbb326167c9ab",
+      "bytes": 4201
+    },
+    {
+      "path": "test/p0-belen-photo-pointer-ack-real-source.test.cjs",
+      "sha": "10cf494e9f482a7ad40e05b4038fae9a505763da",
+      "bytes": 5049
+    },
+    {
+      "path": "test/p0-belen-photo-recovery-pointer-strict-ack.test.cjs",
+      "sha": "8cc6f74bae4b4b8cde14529d57f2e1d192130cde",
+      "bytes": 2791
+    },
+    {
+      "path": "test/p0-belen-photo-snapshot-quota-real-source.test.cjs",
+      "sha": "0b86927a4244c8cf5c76404e8af5ec8ae8b17e4b",
+      "bytes": 5691
+    },
+    {
+      "path": "test/p0-belen-photo-snapshot-webkit-browser.test.cjs",
+      "sha": "e0a8bace65f04b51f0d0b8029a5052d71ed1d0be",
+      "bytes": 3568
+    },
+    {
+      "path": "test/p0-belen-shelf-photo-pointer-cas.test.cjs",
+      "sha": "6fdcfa584074f42c5618c7f568e92af524b59325",
+      "bytes": 2658
+    },
+    {
+      "path": "test/p0-belen-vista-perchas-cas-e2e.test.cjs",
+      "sha": "b1746056e08ce5f9dff7b28812873d8328c3b2ad",
+      "bytes": 12916
+    },
+    {
+      "path": "test/p0-bridge-store-switch.test.cjs",
+      "sha": "b953bc3bc849dc7099b687df5ba5c5332b371b93",
+      "bytes": 9246
+    },
+    {
+      "path": "test/p0-browser-stock-adjustment-opid.test.cjs",
+      "sha": "169bed92d399a6455c38725469da9c5bd3f855fa",
+      "bytes": 5336
+    },
+    {
+      "path": "test/p0-business-guards-selection.test.cjs",
+      "sha": "d7cca9859bcb0e15aeda4981e8d5e8b9ca875891",
+      "bytes": 2735
+    },
+    {
+      "path": "test/p0-c108-one-product-physical-seed.test.cjs",
+      "sha": "1173cb7c0640cde6bf295f1a9f71fa0250890b07",
+      "bytes": 4422
+    },
+    {
+      "path": "test/p0-c112-product-create-durable-ack.test.cjs",
+      "sha": "436f14b0d23528651da35004915992f62e73eed8",
+      "bytes": 3728
+    },
+    {
+      "path": "test/p0-c118-remote-local-overlap.test.cjs",
+      "sha": "f7047b0feda4e51429802700486fc92793a6aa2b",
+      "bytes": 6020
+    },
+    {
+      "path": "test/p0-c12-browser-pilot-readonly-seam.test.cjs",
+      "sha": "2b1342d594cc30ea2fc5364f2961e7e6692f7b19",
+      "bytes": 2301
+    },
+    {
+      "path": "test/p0-c13-browser-certified-reader-wire.test.cjs",
+      "sha": "1700ac4d011bddacc109ee213b1a3a6a4a2d3823",
+      "bytes": 11204
+    },
+    {
+      "path": "test/p0-c142-commission-conflict-local-day.test.cjs",
+      "sha": "3d0b4102c9f435c62a65a57fe09dae4705e6041d",
+      "bytes": 3997
+    },
+    {
+      "path": "test/p0-c149-commission-split-order-identity.test.cjs",
+      "sha": "e8ef32379be285067ec86cf0cae75760239fbf49",
+      "bytes": 2981
+    },
+    {
+      "path": "test/p0-c15-typed-ops-client.test.cjs",
+      "sha": "9a1f8f1f80b2c48a31869d7af5bb14809b335e86",
+      "bytes": 17700
+    },
+    {
+      "path": "test/p0-c151-single-payee-commission.test.cjs",
+      "sha": "39f45c0fa5767b8ff0cb1bf496ec00c27d4077e4",
+      "bytes": 2478
+    },
+    {
+      "path": "test/p0-c159-half-weight-new-photos.test.cjs",
+      "sha": "6e84d1e40d833bc9bde00a0ed6b8e9ea13be9d44",
+      "bytes": 4655
+    },
+    {
+      "path": "test/p0-c161-commission-split-amount-consistency.test.cjs",
+      "sha": "9ac0f48d06d59665a6b61098c743af98ccd63f37",
+      "bytes": 2774
+    },
+    {
+      "path": "test/p0-c163-outbox-fallback-freshness.test.cjs",
+      "sha": "a78498a61d22f28a9711df0d2949c795abfa4e19",
+      "bytes": 3679
+    },
+    {
+      "path": "test/p0-c165-safari-bounded-shell-precache.test.cjs",
+      "sha": "c85ef7db3efffb26d2aad879885e7fa3bd2da07d",
+      "bytes": 3489
+    },
+    {
+      "path": "test/p0-c166-commissions-total-first.test.cjs",
+      "sha": "300331dd642cfcd7984cf5468a92ccbc14b6ee94",
+      "bytes": 7550
+    },
+    {
+      "path": "test/p0-c167-ios-serial-service-worker-install.test.cjs",
+      "sha": "a131572e5c8fdbe448262a4c6e20bb8f6a5edc87",
+      "bytes": 3602
+    },
+    {
+      "path": "test/p0-c168-safari-sw-register-no-duplicate-update.test.cjs",
+      "sha": "5b9f97e2cb6bfbb30ed2938765d5148475f3cf0f",
+      "bytes": 2119
+    },
+    {
+      "path": "test/p0-c16a-typed-ops-reconciler.test.cjs",
+      "sha": "9b3281be3ce7cfca291ca00217bde80bcacb04c0",
+      "bytes": 23553
+    },
+    {
+      "path": "test/p0-c16b-c17b-browser-pilot-wire.test.cjs",
+      "sha": "2d736a4d3dde5da95c86fd70cf313ff43e3f31fb",
+      "bytes": 12206
+    },
+    {
+      "path": "test/p0-c16b-typed-ops-idb-store.test.cjs",
+      "sha": "310f76058c09099ba0269eefeba6503c10e9b074",
+      "bytes": 19580
+    },
+    {
+      "path": "test/p0-c170-outbox-cross-tab-fallback.test.cjs",
+      "sha": "9d71f53a6095f2bc214ce24cf9ba0e811d87f21b",
+      "bytes": 4071
+    },
+    {
+      "path": "test/p0-c172-commissions-date-formatter-cache.test.cjs",
+      "sha": "ab93468e28ee373354ccf5056ec0c7d6d9013df8",
+      "bytes": 3181
+    },
+    {
+      "path": "test/p0-c174-commissions-business-zone-parity.test.cjs",
+      "sha": "a9ca96351e97b2dd247dec0ada8f9ed5bc0c2025",
+      "bytes": 3911
+    },
+    {
+      "path": "test/p0-c175-commissions-client-id-conflict.test.cjs",
+      "sha": "28db9d58f72a419c99f13bc0704302c22d337792",
+      "bytes": 6641
+    },
+    {
+      "path": "test/p0-c175-commissions-inverted-range-no-false-zero.test.cjs",
+      "sha": "42592b75374f913f201ecc2543f2364d3768e120",
+      "bytes": 4625
+    },
+    {
+      "path": "test/p0-c176-commissions-csv-formula-injection.test.cjs",
+      "sha": "b12c6c71d1402c20b9732b871626a257394964ef",
+      "bytes": 3089
+    },
+    {
+      "path": "test/p0-c176-safari-essential-sri-install.test.cjs",
+      "sha": "9a090266c081d92e06eeb250b9405ecc2d7bf08e",
+      "bytes": 3856
+    },
+    {
+      "path": "test/p0-c179-safari-sw-activate-cache-claim-order.test.cjs",
+      "sha": "ecccae138f83bbac36af1e41c34360a1f02114c7",
+      "bytes": 3839
+    },
+    {
+      "path": "test/p0-c17a-team-ticket-params.test.cjs",
+      "sha": "95a9804c14381532656362b39eda280ab8072fc1",
+      "bytes": 12320
+    },
+    {
+      "path": "test/p0-c180-version-adoption.test.cjs",
+      "sha": "a810c40597d05b9ed91aa729e4a0504d14954180",
+      "bytes": 5452
+    },
+    {
+      "path": "test/p0-c182-commissions-compact-view-switches.test.cjs",
+      "sha": "24e9c16527acf22ab584f0d7c5a6b17b630b3197",
+      "bytes": 4543
+    },
+    {
+      "path": "test/p0-c182-commissions-original-ui-all-dates.test.cjs",
+      "sha": "1a8def1366f87f5ed88dc2cbd838d71680224a3c",
+      "bytes": 5323
+    },
+    {
+      "path": "test/p0-c184-safari-legacy-decrypt-memory.test.cjs",
+      "sha": "c9906c5bc0935b058e439643c44f65ecf89422f4",
+      "bytes": 3028
+    },
+    {
+      "path": "test/p0-c185-single-sw-check.test.cjs",
+      "sha": "4b21d3052d6f162a1aa5c7a87d8c87fef92ac6e0",
+      "bytes": 2785
+    },
+    {
+      "path": "test/p0-c186-coldjoin-merge-barrier.test.cjs",
+      "sha": "3533a6f1b7c30c50b28204bf753a5758f8467af7",
+      "bytes": 3868
+    },
+    {
+      "path": "test/p0-c188-real-certified-rollout.test.cjs",
+      "sha": "56a211ae371ffaafa1bb1793e5815171582c7190",
+      "bytes": 10551
+    },
+    {
+      "path": "test/p0-c18a-photo-sha-client.test.cjs",
+      "sha": "198ba385f28f375d09d80c70c7e1090bb86be2ea",
+      "bytes": 11820
+    },
+    {
+      "path": "test/p0-c194-commissions-safari-lazy.test.cjs",
+      "sha": "e8b573cf4a2402ffa3a5c8481080dd45f959fabc",
+      "bytes": 4950
+    },
+    {
+      "path": "test/p0-c195-pin-gate-dom-burst.test.cjs",
+      "sha": "ab0f3de78eebc06eb5afb1e2bc9ad6b25cac2145",
+      "bytes": 2748
+    },
+    {
+      "path": "test/p0-c196-port2-unmapped-op-failback.test.cjs",
+      "sha": "ab8596778d8958644592c57a09b0fa100a80109b",
+      "bytes": 4293
+    },
+    {
+      "path": "test/p0-c197-opera-dashboard-hotpath.test.cjs",
+      "sha": "848e6a25de64df0e5dd0a43f1f0e10ac71e36cb1",
+      "bytes": 6417
+    },
+    {
+      "path": "test/p0-c197-pin-sync-render-pressure.test.cjs",
+      "sha": "f47101020bbb50c51977026c672416c7187da92f",
+      "bytes": 2774
+    },
+    {
+      "path": "test/p0-c199-export-local-al-abrir.test.cjs",
+      "sha": "7f4dde39d89c75999cc0aae0cf3e87f97d0f6789",
+      "bytes": 4059
+    },
+    {
+      "path": "test/p0-c19a-catalog-delta-writer.test.cjs",
+      "sha": "43a3733e0e33300a3e02e3b8d4b7c7bec7df688e",
+      "bytes": 13929
+    },
+    {
+      "path": "test/p0-c200-initial-dashboard-after-auth.test.cjs",
+      "sha": "0cf13540340b4c35856c82db1e968d3429031b27",
+      "bytes": 5286
+    },
+    {
+      "path": "test/p0-c204-fotos-solo-miniaturas.test.cjs",
+      "sha": "a167f6c6f4d0d11dd6b88d74b15207a242c455c4",
+      "bytes": 5340
+    },
+    {
+      "path": "test/p0-c209-pin-layout-and-update.test.cjs",
+      "sha": "c5a0e0585c2cfd6c584713e5c537e1866556541f",
+      "bytes": 2671
+    },
+    {
+      "path": "test/p0-c209-pin-layout.browser.cjs",
+      "sha": "cfa23b72afdf29b23ca8c8de5b14f82c4dba5ab4",
+      "bytes": 3141
+    },
+    {
+      "path": "test/p0-c209-reengage-lifecycle.test.cjs",
+      "sha": "4233af62add725dbc38fd219659efef22cea0891",
+      "bytes": 3759
+    },
+    {
+      "path": "test/p0-c210-safari-legacy-rescue.browser.cjs",
+      "sha": "2e529e49d94bafb47dfe3bef5e705c41e69c5b8d",
+      "bytes": 5432
+    },
+    {
+      "path": "test/p0-c210-safari-release.test.cjs",
+      "sha": "2f6c20d36ed1c0e10afe580fff9bb1ebb26f8bef",
+      "bytes": 3620
+    },
+    {
+      "path": "test/p0-c211-hotfix-republish.test.cjs",
+      "sha": "b3f644bde7610831c7b996e77b198105db022856",
+      "bytes": 1337
+    },
+    {
+      "path": "test/p0-c212-source-served-parity.test.cjs",
+      "sha": "64ae68539d8dc96af3f941b8fec9fa52d35822a3",
+      "bytes": 2145
+    },
+    {
+      "path": "test/p0-c217-emergency-recovery-efectivo.test.cjs",
+      "sha": "f25c85330b09e73d7e093146634d100cb1271245",
+      "bytes": 1674
+    },
+    {
+      "path": "test/p0-c21a-cross-device-failback.test.cjs",
+      "sha": "b204e33bd1313b372682e636d0ee6ab9efa464cb",
+      "bytes": 13562
+    },
+    {
+      "path": "test/p0-c224-cf-relay-privado.test.mjs",
+      "sha": "0b010b0ac37d612650b0f4cf697f386518e8365c",
+      "bytes": 20436
+    },
+    {
+      "path": "test/p0-c226-comisiones-botones-onoff.test.cjs",
+      "sha": "c67d377dcb21407216585b477a6755cde973c5fe",
+      "bytes": 3668
+    },
+    {
+      "path": "test/p0-c23-pilot-wire-photos-deltas-idb.test.cjs",
+      "sha": "a6a37b7f7bda82f81d1f18469caa2569e64772e1",
+      "bytes": 13056
+    },
+    {
+      "path": "test/p0-c234-primera-carga-firebase.test.cjs",
+      "sha": "2de4025304995f675fa26852785a5a15132b687b",
+      "bytes": 801
+    },
+    {
+      "path": "test/p0-c237-sold-sin-lista-clientes.test.cjs",
+      "sha": "753a22c32886d1ab18c22fa0e9ce83d2707f5d83",
+      "bytes": 1119
+    },
+    {
+      "path": "test/p0-c242-safari-idb-watchdog-f123-namespace.test.cjs",
+      "sha": "afb2a982401aef727ad130d006d7eb31c74f3b73",
+      "bytes": 1605
+    },
+    {
+      "path": "test/p0-c243-corte20-diag.test.cjs",
+      "sha": "e51f2a9806368faa1c3a87f2b246528dbbdc33cb",
+      "bytes": 2675
+    },
+    {
+      "path": "test/p0-c244-slow-recovery-and-idb-archivo-watchdog.test.cjs",
+      "sha": "360fa30bad2f933bff2fecc25efc171c947610fd",
+      "bytes": 6655
+    },
+    {
+      "path": "test/p0-c246-sales-sync-migration-and-fallback-webkit.test.cjs",
+      "sha": "e11f8df678b27bdb55eba7afb0e2445cf16b932e",
+      "bytes": 24159
+    },
+    {
+      "path": "test/p0-c246-union-fria-aplica.test.cjs",
+      "sha": "00fdf0abc54323ae0872cb4a665c00adfa89af4e",
+      "bytes": 1047
+    },
+    {
+      "path": "test/p0-c247-filtros-acumulativos.test.cjs",
+      "sha": "e42af24ee1b258cb94a3c649c06fb2d40800a8e3",
+      "bytes": 2312
+    },
+    {
+      "path": "test/p0-c25-browser-coordinator-factory.test.cjs",
+      "sha": "83aba1a2665592dd26e8e5b8da95e9b8a1fca6bd",
+      "bytes": 11337
+    },
+    {
+      "path": "test/p0-c250-notion-closure.test.cjs",
+      "sha": "962a4bfcaf248563c34d820bfd90d1c13b145bc5",
+      "bytes": 13951
+    },
+    {
+      "path": "test/p0-c251-commissions-independent-browser.test.cjs",
+      "sha": "e1247a433228a8de7d0438fe52625f125973848b",
+      "bytes": 5469
+    },
+    {
+      "path": "test/p0-c252-safari-commissions-batching-and-hechos.test.cjs",
+      "sha": "fe56ea34eb99ee2412223f6adc33526514b6cdc6",
+      "bytes": 7581
+    },
+    {
+      "path": "test/p0-c27-sync-yjs-runtime-cutover.test.cjs",
+      "sha": "b79947083b625362773d00f8d53d9e5ea2bab906",
+      "bytes": 13416
+    },
+    {
+      "path": "test/p0-c29-preinit-durable-opid-fence.test.cjs",
+      "sha": "2bde7ae668b7aa886991d51318b181a0f9cfbe0c",
+      "bytes": 4895
+    },
+    {
+      "path": "test/p0-c31-runtime-commercial-photo-role-cutover.test.cjs",
+      "sha": "51546770fe9ad78d87b6471816edc7920fe034bc",
+      "bytes": 13416
+    },
+    {
+      "path": "test/p0-c34-real-sale-envelope-contract.test.cjs",
+      "sha": "fb4386bdbfedc0d360a895ac625bf5fa4657b1c4",
+      "bytes": 3851
+    },
+    {
+      "path": "test/p0-c36-real-sale-opid-e2e.test.cjs",
+      "sha": "ac56c872c2b5ef4c377f03b88a61adf073fc4b55",
+      "bytes": 6824
+    },
+    {
+      "path": "test/p0-c38-legacy-transport-quiescence.test.cjs",
+      "sha": "9e5b0411d0a9d0b3cf4d2831e94e6aab608a9520",
+      "bytes": 8420
+    },
+    {
+      "path": "test/p0-c42-checkout-receipt-status.test.cjs",
+      "sha": "69a2f3c5ab1cb272770555fc9ab6553c60ca229a",
+      "bytes": 5444
+    },
+    {
+      "path": "test/p0-c42-redteam-receipt-identity.test.cjs",
+      "sha": "5b7d2851d1eee52e5336ff28812e180a016b368e",
+      "bytes": 4642
+    },
+    {
+      "path": "test/p0-c44-ajuste-abono-envelope-and-opid.test.cjs",
+      "sha": "1055b77eef99e471a78e9e8affc256f541cd26af",
+      "bytes": 6705
+    },
+    {
+      "path": "test/p0-c47-auth-role-switch-20.test.cjs",
+      "sha": "a15c7b356095787230757e7c373b826bdc80df11",
+      "bytes": 8439
+    },
+    {
+      "path": "test/p0-c51-weblocks-timeout-and-operational-switch.test.cjs",
+      "sha": "c9fc480c9d66532d29899eb628843e0e9515d65d",
+      "bytes": 7216
+    },
+    {
+      "path": "test/p0-c52-legacy-channel-retirement.test.cjs",
+      "sha": "c9724d798e3a579350fc5755ea73bd09c2f10579",
+      "bytes": 4430
+    },
+    {
+      "path": "test/p0-c68-browser-photo-cutover-ui-seeding.test.cjs",
+      "sha": "f642e1da699f7b85cda430aa4515c1eed5b96a56",
+      "bytes": 6275
+    },
+    {
+      "path": "test/p0-c94-pilot-failback-mode-fence.test.cjs",
+      "sha": "7ecccbb2d73b281012bda7cb12eb1f264999ec67",
+      "bytes": 3899
+    },
+    {
+      "path": "test/p0-c98-sw-binary-sri.test.cjs",
+      "sha": "33f2d47fb6b34a52ac2b5e110717c2e1de6767ab",
+      "bytes": 5888
+    },
+    {
+      "path": "test/p0-c99-safari-foreground-reactivation.test.cjs",
+      "sha": "196f0461954ed96b2c181f221422e460fd33c348",
+      "bytes": 3791
+    },
+    {
+      "path": "test/p0-caja-negra-datos.test.cjs",
+      "sha": "6450980430caef2b02f4f3f0d1c42779ab40ff94",
+      "bytes": 2090
+    },
+    {
+      "path": "test/p0-cancelacion-tardia-durable.test.cjs",
+      "sha": "bf3177bd362b6dde511a65141c74b24583598e42",
+      "bytes": 1057
+    },
+    {
+      "path": "test/p0-central-pin-authority.test.mjs",
+      "sha": "2c5b75f499effcbc151d1c15b17d9ca8ed2ef0df",
+      "bytes": 14656
+    },
+    {
+      "path": "test/p0-central-pin-legacy-offline-guard.test.cjs",
+      "sha": "617461caabaccc6883cb4b86f6ea7ef9bb647497",
+      "bytes": 3169
+    },
+    {
+      "path": "test/p0-central-pin-panel-browser.test.cjs",
+      "sha": "4f92494f62d8b323f7a3bf279585a4bcc73dc7ce",
+      "bytes": 5947
+    },
+    {
+      "path": "test/p0-central-pin-worker-entry.test.mjs",
+      "sha": "c7e4717f8a05ee2e6f1cd597da6dc8db480013e9",
+      "bytes": 5796
+    },
+    {
+      "path": "test/p0-cold-recovery-logout.test.cjs",
+      "sha": "7df4bd113aee63b2d7121993f9bc1a4bb9105689",
+      "bytes": 6654
+    },
+    {
+      "path": "test/p0-coldjoin-root-observer.test.cjs",
+      "sha": "d1c242e5faf27e442dcaea58300aa966166ad235",
+      "bytes": 2501
+    },
+    {
+      "path": "test/p0-coldjoin-safe-stage.test.cjs",
+      "sha": "33ec60b82a0ceedb9422fb6843d3a0f1f6dc3046",
+      "bytes": 4962
+    },
+    {
+      "path": "test/p0-coldjoin-workflow-secrets.test.cjs",
+      "sha": "99059ce621cce1a98b864ab50b57b31d34788750",
+      "bytes": 1961
+    },
+    {
+      "path": "test/p0-commerce-integrity.test.cjs",
+      "sha": "f73b5c3b49dccbf3893789c013dc441bd85b0e78",
+      "bytes": 17914
+    },
+    {
+      "path": "test/p0-commission-month-guard.test.cjs",
+      "sha": "9910fb858c05b73657507c6163c5206c1418df26",
+      "bytes": 4584
+    },
+    {
+      "path": "test/p0-commission-retro-zero-split.test.cjs",
+      "sha": "409f7e0ecf5eea1713b5086808f1c043d4f57820",
+      "bytes": 2874
+    },
+    {
+      "path": "test/p0-commissions-directory-fold.test.cjs",
+      "sha": "a1e2b9f1623c72777c4ac5dfee0aa53252e93842",
+      "bytes": 3335
+    },
+    {
+      "path": "test/p0-commissions-historical-own-month-summary.test.cjs",
+      "sha": "d96644cb82a9fa8483c0bd9dd10619b886de982d",
+      "bytes": 3536
+    },
+    {
+      "path": "test/p0-commissions-live-browser-cap.test.cjs",
+      "sha": "f5f30b89ab67a4d550d257b7bd8f4ae89cd94f8e",
+      "bytes": 8587
+    },
+    {
+      "path": "test/p0-commissions-management-disclosure.test.cjs",
+      "sha": "9c2cd9540960e22f9c7c7ba0f592d42e6a30f6f7",
+      "bytes": 6189
+    },
+    {
+      "path": "test/p0-conteo-fisico-ultimo-manda.test.cjs",
+      "sha": "324c35a404432e2de609eff9e53278ea2e096f91",
+      "bytes": 8883
+    },
+    {
+      "path": "test/p0-csp-hygiene-browser.test.cjs",
+      "sha": "2f20b7ad8e11793b4a6b902d9020a00f4b443919",
+      "bytes": 6495
+    },
+    {
+      "path": "test/p0-customer-add-browser-ack.test.cjs",
+      "sha": "9d9f1e7354fdf15be1462e7a02f48a9770a4ffd9",
+      "bytes": 6918
+    },
+    {
+      "path": "test/p0-dashboard-broadcast-contract.test.cjs",
+      "sha": "e2fd1c38c1d852444e94f6bda9b0fddcc8f07f08",
+      "bytes": 8884
+    },
+    {
+      "path": "test/p0-dashboard-d1-column-totals.test.cjs",
+      "sha": "a30b04a44be8f5ae7e349fbd53cbb53c9dece55a",
+      "bytes": 5327
+    },
+    {
+      "path": "test/p0-dashboard-d1-tabulator-native.browser.cjs",
+      "sha": "71bad4c31b50186b4d6e022c812f8fea43301690",
+      "bytes": 5546
+    },
+    {
+      "path": "test/p0-dashboard-d3-profit-native.browser.cjs",
+      "sha": "cd027fd0ea9e1595a2c58f09994cade28dad613e",
+      "bytes": 5838
+    },
+    {
+      "path": "test/p0-dashboard-login-peer-timeout.test.cjs",
+      "sha": "b282772839866e60431581b08f3abb72702d1d18",
+      "bytes": 4777
+    },
+    {
+      "path": "test/p0-dashboard-safari-central-owner-parity.test.cjs",
+      "sha": "00252c5daea7064be79afeb42e7d5f73bd6206e1",
+      "bytes": 4006
+    },
+    {
+      "path": "test/p0-dashboard-safari-central-worker-contract.test.cjs",
+      "sha": "a767ceb36b07647c963cb29476c3b3bc5e4ade51",
+      "bytes": 4096
+    },
+    {
+      "path": "test/p0-dashboard-safari-owner-fallback.test.cjs",
+      "sha": "76f23d9490fd5d18552d4c5782920adc9999c173",
+      "bytes": 4926
+    },
+    {
+      "path": "test/p0-dashboard-turn-ice-contract.test.mjs",
+      "sha": "aaed977a070f840997127f7a76080a4168871710",
+      "bytes": 2940
+    },
+    {
+      "path": "test/p0-durable-stock-adjustment.test.cjs",
+      "sha": "cc4056bd0296d58c007c8b4f776c3c8d82cd0f4e",
+      "bytes": 4261
+    },
+    {
+      "path": "test/p0-epoch-deterministic-convergence.test.cjs",
+      "sha": "6c5adbc7f047522c3de9b81cbdc4af579667ecfc",
+      "bytes": 7874
+    },
+    {
+      "path": "test/p0-fable-roomless-journal.test.cjs",
+      "sha": "365e15f5c596bbdf97cfa8dcd8a7483b77d4d5a7",
+      "bytes": 2018
+    },
+    {
+      "path": "test/p0-fact-abort-recovery.test.cjs",
+      "sha": "f3c821a9cca5e8caa7486ba9c0749d5930134998",
+      "bytes": 1259
+    },
+    {
+      "path": "test/p0-failed-sale-must-not-mirror-stale.test.cjs",
+      "sha": "2755827d3fd4db92f09b80081b2162dfc1a3821c",
+      "bytes": 5533
+    },
+    {
+      "path": "test/p0-firebase-network-recovery.test.cjs",
+      "sha": "3c7e947162ec0f41e90263e930819470c3c1ea76",
+      "bytes": 2813
+    },
+    {
+      "path": "test/p0-first-sw-install-no-login-reload.test.cjs",
+      "sha": "11b91eba602d708c1414f32909433bdb7f0d8df1",
+      "bytes": 1820
+    },
+    {
+      "path": "test/p0-first-visit-no-extra-reload.test.cjs",
+      "sha": "eb57299041a1042d3bdf831b6bc858f11c675419",
+      "bytes": 3036
+    },
+    {
+      "path": "test/p0-h3-photo-legacy-fallback.test.cjs",
+      "sha": "aba69421ef43e9f9580d81e6975b2e4ebcc87eaf",
+      "bytes": 7042
+    },
+    {
+      "path": "test/p0-h3-photo-seed-bounded.test.cjs",
+      "sha": "691745e10a5136001884710af07874fc90755a30",
+      "bytes": 18219
+    },
+    {
+      "path": "test/p0-hermes-roles-cobros-real-source.test.cjs",
+      "sha": "44970b20ae6e8a97de098d92e6854b810d46d80e",
+      "bytes": 4406
+    },
+    {
+      "path": "test/p0-hotfix-gate-contract.test.cjs",
+      "sha": "acdec592d52a412f1c1f7cf2f9279fde40712546",
+      "bytes": 4232
+    },
+    {
+      "path": "test/p0-hotfix-proof-empty-prs.test.cjs",
+      "sha": "ef37068f051811658675c67f86b4e93f2377fd9c",
+      "bytes": 2556
+    },
+    {
+      "path": "test/p0-idb-closed-handle-reopen-sale.test.cjs",
+      "sha": "a4280dfe266e66012ce217484e6715ec08df44b8",
+      "bytes": 4947
+    },
+    {
+      "path": "test/p0-inventory-late-response-order.test.cjs",
+      "sha": "f2686832ccfb88f0c464814483e2bb46d4297edc",
+      "bytes": 2504
+    },
+    {
+      "path": "test/p0-inventory-no-jump-fast-adjust.test.js",
+      "sha": "e9eb18d346543ce89a7fe2acc9bffb5b87837764",
+      "bytes": 7380
+    },
+    {
+      "path": "test/p0-jfc-panel-responsive-browser.test.cjs",
+      "sha": "4548e463cfccc092ff946d7c4b50ff9c7f3e892b",
+      "bytes": 2054
+    },
+    {
+      "path": "test/p0-jfc-panel-responsive.test.cjs",
+      "sha": "82b0e8ef875f4b9ab354ee08ed2c9bb2bc98cd67",
+      "bytes": 2652
+    },
+    {
+      "path": "test/p0-jfc-stock-proof-pending.test.cjs",
+      "sha": "01dbaf8429d7a20478d5cf30f3b4c8e2130def55",
+      "bytes": 3258
+    },
+    {
+      "path": "test/p0-jfc-writer-health.test.cjs",
+      "sha": "970fbbba6380deac340035d50765f92c09e58b15",
+      "bytes": 3084
+    },
+    {
+      "path": "test/p0-legacy-manual-replay-http-ack.test.cjs",
+      "sha": "cbdaf8b3f2acd19cf76afd4b89f08f3779dcc3ee",
+      "bytes": 4766
+    },
+    {
+      "path": "test/p0-license-deploy-gate.test.cjs",
+      "sha": "0796f1a44d598b8a96727613ac246967e3c6314f",
+      "bytes": 4429
+    },
+    {
+      "path": "test/p0-local-customer-durable-add.test.cjs",
+      "sha": "9c895470820220c49b201de8452d59a10f0b7505",
+      "bytes": 9219
+    },
+    {
+      "path": "test/p0-local-save-performance-integration.test.cjs",
+      "sha": "b6b2a4e11a083f36ca70e08ef131792f8667c715",
+      "bytes": 3167
+    },
+    {
+      "path": "test/p0-local-save-performance-opt-in.test.cjs",
+      "sha": "a3a6ff5f66548ff28225fecec16c218968adeb15",
+      "bytes": 3583
+    },
+    {
+      "path": "test/p0-missing-pin-state.test.cjs",
+      "sha": "b9b7f8f253c5e3ba842f0801939e849f88beafbd",
+      "bytes": 1618
+    },
+    {
+      "path": "test/p0-mixed-shell-v636.test.cjs",
+      "sha": "cf2692bd55b700e14128f771b60b6418e7dd52de",
+      "bytes": 5535
+    },
+    {
+      "path": "test/p0-movement-witness-opid.test.cjs",
+      "sha": "1b9f92545f28a43e00bffde98b637b863c90e2e7",
+      "bytes": 2786
+    },
+    {
+      "path": "test/p0-native-async-wait.test.cjs",
+      "sha": "d03214c28b0f0f7b647f66bba6c45d5123f01968",
+      "bytes": 1141
+    },
+    {
+      "path": "test/p0-no-silent-localstorage-strict-sale.test.cjs",
+      "sha": "0591f254b3779087912ae6017fdf2405a5ab817b",
+      "bytes": 13139
+    },
+    {
+      "path": "test/p0-one-apparatus-local-journey.test.cjs",
+      "sha": "d6416af277d8838cfc4f2142cabb2f54736d5df1",
+      "bytes": 3051
+    },
+    {
+      "path": "test/p0-opid-before-yjs.test.cjs",
+      "sha": "0eb7425bc61d1eec783400fd7ac79f0724dc9925",
+      "bytes": 3657
+    },
+    {
+      "path": "test/p0-outbox-v2-two-tabs-web-lock.test.cjs",
+      "sha": "50d1fd6ec727482858b2aba8958225729dcd0e66",
+      "bytes": 10435
+    },
+    {
+      "path": "test/p0-owner-approved-six-stock-repair.test.cjs",
+      "sha": "7684f924b336daba8a5e4a513a1911ec610d9b40",
+      "bytes": 2873
+    },
+    {
+      "path": "test/p0-owner-pin-current-ui-browser.test.cjs",
+      "sha": "0d36f155e7e7040203abe5db7a43e6c7b674b2c6",
+      "bytes": 4091
+    },
+    {
+      "path": "test/p0-owner-pin-pencils-repaint.test.cjs",
+      "sha": "c6b486d5b0a376b2919baf36d4f93484f1ffc021",
+      "bytes": 1319
+    },
+    {
+      "path": "test/p0-owner-pin-route-missing.test.cjs",
+      "sha": "796fc7dc03f8c1c3f8e83e55cc84314674a81c72",
+      "bytes": 6002
+    },
+    {
+      "path": "test/p0-peer-full-live-no-close.test.cjs",
+      "sha": "7297e181ab434d279286e6238e7771f9c216f4c9",
+      "bytes": 3238
+    },
+    {
+      "path": "test/p0-peer-handshake-per-sender.test.cjs",
+      "sha": "a745acdef0e518d0b9ffac0725b85fba10ac21fb",
+      "bytes": 14415
+    },
+    {
+      "path": "test/p0-peer-preack-crash.test.js",
+      "sha": "59be00afc672e2b204c1af149596585571548662",
+      "bytes": 16516
+    },
+    {
+      "path": "test/p0-peer-rendezvous-no-quota-loop.test.cjs",
+      "sha": "9bc4f9dd44ca53bf40e23ff2b52f0c39906feb5c",
+      "bytes": 3470
+    },
+    {
+      "path": "test/p0-peeronly-large-no-duplicate.test.cjs",
+      "sha": "b677447855a84a05fcf7b12a48a84df9669b4680",
+      "bytes": 4924
+    },
+    {
+      "path": "test/p0-photo-hash-ack-variant.test.cjs",
+      "sha": "8cddfcf21dddb4c49ac1dd408786f3c9e05375d7",
+      "bytes": 9111
+    },
+    {
+      "path": "test/p0-physical-count-queued-merge-order.test.cjs",
+      "sha": "2846d0a0a75657cfe72e722f631133decf6f7b32",
+      "bytes": 1528
+    },
+    {
+      "path": "test/p0-pin-activation-adoption.test.cjs",
+      "sha": "28b0680091ae62b92cdf819488f34214625a14eb",
+      "bytes": 5096
+    },
+    {
+      "path": "test/p0-pin-census-retry-throttle.test.cjs",
+      "sha": "143a2eff58876fbe716c9880eb58ebfdb21c33ac",
+      "bytes": 3521
+    },
+    {
+      "path": "test/p0-pin-js-split-action46.test.cjs",
+      "sha": "8ac1e7df00c8c2773ca96eed00061552bb763a06",
+      "bytes": 7162
+    },
+    {
+      "path": "test/p0-pre-pin-budget-and-header-parity.test.cjs",
+      "sha": "7c179c6caed8250ece5ded7ca49d7dd04569969a",
+      "bytes": 1656
+    },
+    {
+      "path": "test/p0-precut-independent-writers-v783.test.cjs",
+      "sha": "00cd9c251804f0ac46f99172c246485f516e2a0f",
+      "bytes": 18572
+    },
+    {
+      "path": "test/p0-purge-url-and-startup.test.cjs",
+      "sha": "00bc7f62849819f8c63a91a99f48cde6ad7b0665",
+      "bytes": 1661
+    },
+    {
+      "path": "test/p0-rollout-policy.test.cjs",
+      "sha": "47ffcfc80e5ba3e330482e0c92b368728a735ead",
+      "bytes": 3501
+    },
+    {
+      "path": "test/p0-roomless-yjs-stock-bridge.test.cjs",
+      "sha": "6a9696170542f550b65b874cb10ed236b1564518",
+      "bytes": 3128
+    },
+    {
+      "path": "test/p0-s0-pull-priority.test.mjs",
+      "sha": "11b0d50a85f059aefdb348f7573c8dfe549e5524",
+      "bytes": 2192
+    },
+    {
+      "path": "test/p0-s1-yjs-idb-replay.test.cjs",
+      "sha": "41d6f01e23ab7517d302db0a879ba5c9cc72a1bf",
+      "bytes": 3170
+    },
+    {
+      "path": "test/p0-s2-jfc-test-epoch.test.cjs",
+      "sha": "8c1cd8eb59bfde9a658e6fc9c2490ca1f1ed4e07",
+      "bytes": 1906
+    },
+    {
+      "path": "test/p0-s3-checkpoint-768k-sql.test.cjs",
+      "sha": "2a83bf5f1bf18b6508c5444000670a1f6be061ce",
+      "bytes": 3568
+    },
+    {
+      "path": "test/p0-s3-checkpoint-alert.test.cjs",
+      "sha": "a3af5365df527d8b9050237d744fc568575fb1db",
+      "bytes": 1816
+    },
+    {
+      "path": "test/p0-s3-compressed-checkpoint.test.cjs",
+      "sha": "e567464127d008bbb7102262d31ec6d85fc7db9b",
+      "bytes": 2817
+    },
+    {
+      "path": "test/p0-s3-remote-movement-transient-retry.test.cjs",
+      "sha": "5a447ec9a3d344944406165ccb4f8ba69ab7e1c0",
+      "bytes": 4146
+    },
+    {
+      "path": "test/p0-s3-size-audit.test.cjs",
+      "sha": "68434f3c08d7f6c16aeea95f769389a94f20c848",
+      "bytes": 9842
+    },
+    {
+      "path": "test/p0-s3-unknown-frame.test.cjs",
+      "sha": "b7e426b834d0a00909e28910ca9e4895e9879bdc",
+      "bytes": 1463
+    },
+    {
+      "path": "test/p0-s4-outbox-per-op.test.cjs",
+      "sha": "f6d62ba7686717f0be42d638bc804c01d05da617",
+      "bytes": 6645
+    },
+    {
+      "path": "test/p0-sale-entry-opid-contract.test.cjs",
+      "sha": "dd0e53fe4de6c12002f3a87cfee032976b82f6cb",
+      "bytes": 2867
+    },
+    {
+      "path": "test/p0-sale-ui-receipt-ack.test.cjs",
+      "sha": "f8ec561c747b53269d33372f9055ea32e6b49d5e",
+      "bytes": 5389
+    },
+    {
+      "path": "test/p0-sales-atomic-idb-webkit-browser.test.cjs",
+      "sha": "ccb8427ee7e6f6d4a2ca0dae59788b7512b915b9",
+      "bytes": 6845
+    },
+    {
+      "path": "test/p0-same-tab-pin-sale-claim.test.cjs",
+      "sha": "e83abb3c68ca2db26fd2715a201622008623e4fe",
+      "bytes": 4553
+    },
+    {
+      "path": "test/p0-single-device-sale-browser-ack.test.cjs",
+      "sha": "4c88497b4925563d4bf0d4a17868723e13c3fd21",
+      "bytes": 12513
+    },
+    {
+      "path": "test/p0-stock-witness-durable-rollback.test.cjs",
+      "sha": "79cf646fd3f3c3ba43762da151cbf39ce0782541",
+      "bytes": 2660
+    },
+    {
+      "path": "test/p0-sw-coherence-block2.test.cjs",
+      "sha": "f5212986c906808c8d4d87a4a7c6d175e9dc40a1",
+      "bytes": 21467
+    },
+    {
+      "path": "test/p0-sw-document-affinity.test.cjs",
+      "sha": "0102014e43ce129443bb62fb54e3764520a7082a",
+      "bytes": 13944
+    },
+    {
+      "path": "test/p0-sw-identity-protocol.test.cjs",
+      "sha": "ea7b635f78560667252016ea9dcb76c474f304f2",
+      "bytes": 7006
+    },
+    {
+      "path": "test/p0-sw-install-manifest.test.cjs",
+      "sha": "5ceb4be10138d4272644076b384709e70522b8cf",
+      "bytes": 2912
+    },
+    {
+      "path": "test/p0-sw-integrity-before-activation.test.cjs",
+      "sha": "f76108ddb79c9697eb24afbe9daea37c9da58ed4",
+      "bytes": 1153
+    },
+    {
+      "path": "test/p0-sync-outbox-blocked-late-close.test.cjs",
+      "sha": "c4dad992f5b46a65276e0291bcf46180c4a6172d",
+      "bytes": 1340
+    },
+    {
+      "path": "test/p0-sync-outbox-idb-abort-failback.test.cjs",
+      "sha": "e63e116b97a52fd2804955239f282b8de87dc648",
+      "bytes": 3443
+    },
+    {
+      "path": "test/p0-sync-outbox-idb-closed-reopen.test.cjs",
+      "sha": "f6d72b79aac724dc54f629ed3eca929d866a0514",
+      "bytes": 4693
+    },
+    {
+      "path": "test/p0-sync-outbox-idb-open-retry.test.cjs",
+      "sha": "0078be8f7b72d6c0db52e22921f9d9bb0edb393f",
+      "bytes": 2973
+    },
+    {
+      "path": "test/p0-sync4-77-micropoints-r3-r4-hardening.test.cjs",
+      "sha": "4a9487a15345cd8381cdaa71ddfe3335cca9a7f6",
+      "bytes": 29350
+    },
+    {
+      "path": "test/p0-urgent-splash-r7-r8-20261124.test.cjs",
+      "sha": "2bbcbbac584eea663205f76172e62cf4881c5d52",
+      "bytes": 41482
+    },
+    {
+      "path": "test/p0-v603-update-consent-click.test.cjs",
+      "sha": "374f5fd2eaa12f4a6b9068e8118c22ee02aed0d5",
+      "bytes": 2400
+    },
+    {
+      "path": "test/p0-v610-today-stock-invalidation.test.cjs",
+      "sha": "3353ae444445eddeb4b647158e60ae801deedc46",
+      "bytes": 3075
+    },
+    {
+      "path": "test/p0-v615-license-paste-identity.test.cjs",
+      "sha": "a67223e779bdf02afdd17cb72d69a021d9e50b0d",
+      "bytes": 4852
+    },
+    {
+      "path": "test/p0-v616-identity-commit.test.cjs",
+      "sha": "d163a7708bc78db1e435619e4a5b509d352346a6",
+      "bytes": 4699
+    },
+    {
+      "path": "test/p0-v616-team-pin-adoption.test.cjs",
+      "sha": "aa416a3705deba56448c99dda9c5d392a7a09328",
+      "bytes": 2269
+    },
+    {
+      "path": "test/p0-v617-recovered-team-gate.test.cjs",
+      "sha": "2e99b5a7ce935e3925f3db1af6290b8726ec0414",
+      "bytes": 4540
+    },
+    {
+      "path": "test/p0-v618-browser-pwa-same-notebook.test.cjs",
+      "sha": "093b224a15567ac16b4bf7654f3f6d557cc3544e",
+      "bytes": 3478
+    },
+    {
+      "path": "test/p0-v621-owner-pin-rotation-verified-room.test.cjs",
+      "sha": "492bff44e1039a1920477d37801d1d029758452a",
+      "bytes": 3062
+    },
+    {
+      "path": "test/p0-v622-owner-pin-confirmed-room.test.cjs",
+      "sha": "077f75d36d51de0fc5b0167558ebbff0a0887b84",
+      "bytes": 2808
+    },
+    {
+      "path": "test/p0-v630-sale-edit-first-ack-pn.test.cjs",
+      "sha": "ac06bb434ff8d69b31d536a238b8fc06662eba92",
+      "bytes": 4050
+    },
+    {
+      "path": "test/p0-v631-owner-pin-recovery.test.cjs",
+      "sha": "071115331dce3557ad6c05d0112d2ce528769458",
+      "bytes": 6371
+    },
+    {
+      "path": "test/p0-v632-owner-pin-intent-lifecycle.test.cjs",
+      "sha": "319f0c6f19af4b13b3fc15975bb60079c39d15ff",
+      "bytes": 5097
+    },
+    {
+      "path": "test/p0-v633-owner-pin-durable-intent.test.cjs",
+      "sha": "bbe49a9930a96d934fc0753f356b2ace6edcdc41",
+      "bytes": 3425
+    },
+    {
+      "path": "test/p0-v633-owner-pin-journal-real-yjs.test.cjs",
+      "sha": "e469c6666b2a722b417a8af33da1d9b48d465b14",
+      "bytes": 3198
+    },
+    {
+      "path": "test/p0-v633-three-entrances-transport.test.cjs",
+      "sha": "f813724e0f44bafca3f5705eef66e8b0b12eee34",
+      "bytes": 2766
+    },
+    {
+      "path": "test/p0-v637-ab-commit-sin-preimagen.test.cjs",
+      "sha": "599878376e5c178a0ca25426d3feda5eaa66df6e",
+      "bytes": 1641
+    },
+    {
+      "path": "test/p0-v637-idb-cas-quota.test.cjs",
+      "sha": "740ee3d6ce77ac166fae840156ff73ab76a68cd0",
+      "bytes": 2837
+    },
+    {
+      "path": "test/p0-v637-inventory-incremental.test.js",
+      "sha": "9c9de4aeea6947e90aa1a06499249bba80c93970",
+      "bytes": 3926
+    },
+    {
+      "path": "test/p0-v637-manifest.test.cjs",
+      "sha": "089eb56d568c9caba850ddd24fc5658f6cdbdf1d",
+      "bytes": 1129
+    },
+    {
+      "path": "test/p0-v637-merge-idle-guards.test.cjs",
+      "sha": "13483db61f889ecbf573803f70479b8aba617b0d",
+      "bytes": 2430
+    },
+    {
+      "path": "test/p0-v637-merge-urgency.test.cjs",
+      "sha": "adae878a5a33badd83f49fac0124a808624ab3ed",
+      "bytes": 1573
+    },
+    {
+      "path": "test/p0-v637-owner-admin-expenses.test.js",
+      "sha": "2573ab16004999dfc7a3aadb993cef290ac7b8c3",
+      "bytes": 4002
+    },
+    {
+      "path": "test/p0-v637-perf-300.test.cjs",
+      "sha": "6fa22a614e85f4700b2572afb8e4017bd9273cfe",
+      "bytes": 1175
+    },
+    {
+      "path": "test/p0-v641-quantity-mobile.test.cjs",
+      "sha": "a30dd1465e7c8f30d8352fedbe0f6185ad6b0f97",
+      "bytes": 4657
+    },
+    {
+      "path": "test/p0-v680-quota-recovery.test.cjs",
+      "sha": "ba849a16bb11b7b6f4e3bd843789dff81fda5c9c",
+      "bytes": 5561
+    },
+    {
+      "path": "test/p0-v681-commissions-autoperiod.test.cjs",
+      "sha": "7b53079f61364be427a66963809f6a92f47b823e",
+      "bytes": 3688
+    },
+    {
+      "path": "test/p0-v681-house-share-unverified.test.cjs",
+      "sha": "0bc49f4ff6c839dcbef930c42de4ab896b5da69e",
+      "bytes": 2134
+    },
+    {
+      "path": "test/p0-v682-safari-stock-quota.test.cjs",
+      "sha": "8ffa2053bf65e901da937a7dff50f3df4f1b2c42",
+      "bytes": 4799
+    },
+    {
+      "path": "test/p0-v683-commissions-month-race.test.cjs",
+      "sha": "698f279d2b9736eed3fb8779dd4bd1f94026dad3",
+      "bytes": 12122
+    },
+    {
+      "path": "test/p0-v732-tope-recarga-por-version.test.cjs",
+      "sha": "31108217d398798b736e7f9c684e23739e3c8fc9",
+      "bytes": 2360
+    },
+    {
+      "path": "test/p0-v735-checkpoint-por-capa.test.cjs",
+      "sha": "7ee33be123cbff9c8d0c88dd08dae9e113d9e8b2",
+      "bytes": 2877
+    },
+    {
+      "path": "test/p0-v736-alertas-error.test.cjs",
+      "sha": "18008003be41fa782d790629e95d9098cae64e21",
+      "bytes": 7963
+    },
+    {
+      "path": "test/p0-v737-pin-candado.test.cjs",
+      "sha": "085b51d652cb55a80853a6afbfcbf5b6baff9903",
+      "bytes": 5439
+    },
+    {
+      "path": "test/p0-v737-vender-siempre-rutas.test.cjs",
+      "sha": "ae1c92e79e2c87a29e8dfb3f85ef252c84c36feb",
+      "bytes": 4822
+    },
+    {
+      "path": "test/p0-v737-vender-siempre.test.cjs",
+      "sha": "cb191284019d7a3b7fc48868d04ab73848fff320",
+      "bytes": 10751
+    },
+    {
+      "path": "test/p0-v738-tablero-arreglos.test.cjs",
+      "sha": "b5ff792d52ef87a26d293077fdb85db02032c174",
+      "bytes": 5549
+    },
+    {
+      "path": "test/p0-v745-anular-durable.test.js",
+      "sha": "e417f7a62a26555d75c7b0815fa71d4619591693",
+      "bytes": 4329
+    },
+    {
+      "path": "test/p0-v746-photo-independent-budget.test.cjs",
+      "sha": "fc7b6069a5a7a36acaa3cc1d27eea99c0a4d7555",
+      "bytes": 4029
+    },
+    {
+      "path": "test/p0-v747-stock-no-invented-base.test.cjs",
+      "sha": "a6252bbf02adc5a3588d4731412821e2fc1dd6d6",
+      "bytes": 5197
+    },
+    {
+      "path": "test/p0-v754-pin-local-primero.test.cjs",
+      "sha": "9814ae6c0d2ec44b092cdc60070eabedabf22946",
+      "bytes": 6163
+    },
+    {
+      "path": "test/p0-v755-guardado-rapido.test.cjs",
+      "sha": "c4e1aa6e837d106756bf79f7617a724b70bbdafa",
+      "bytes": 3086
+    },
+    {
+      "path": "test/p0-v759-stock-testigo.test.cjs",
+      "sha": "2aa5f121c05eb479ccc8ec4abbe1b5e59fe54c99",
+      "bytes": 3185
+    },
+    {
+      "path": "test/p0-v760-idb-cola.test.cjs",
+      "sha": "a7c889e3c8ca871f114b2beff9414036c56967fa",
+      "bytes": 10113
+    },
+    {
+      "path": "test/p0-v761-ab-conflicto-resoluble.test.cjs",
+      "sha": "064471d705af003d87323c9ce6be05c547694706",
+      "bytes": 5286
+    },
+    {
+      "path": "test/p0-v762-pin-sin-historia.test.cjs",
+      "sha": "a6b36c4259d27e52016a2970487f1a96876415d4",
+      "bytes": 8972
+    },
+    {
+      "path": "test/p0-v766-diario-yjs-poda.test.cjs",
+      "sha": "f4c33294a38b0400411750691e715150ec00f0da",
+      "bytes": 8922
+    },
+    {
+      "path": "test/p0-v767-cuota-venta-sin-reintento.test.js",
+      "sha": "8153e3cd47831b50d8ad89e14397d925946f7721",
+      "bytes": 4284
+    },
+    {
+      "path": "test/p0-v767-cupo-dia-local.test.cjs",
+      "sha": "ecb1262f61a4e128665f6469658766af080d5f63",
+      "bytes": 2698
+    },
+    {
+      "path": "test/p0-v767-payout-devoluciones-agrupadas.test.js",
+      "sha": "0edd7d1f8f520be0b9053e117c51c1d2cb749e07",
+      "bytes": 5240
+    },
+    {
+      "path": "test/p0-v767-shell-obsoleto-por-canal.test.cjs",
+      "sha": "67938df24d53e04d32e9b0106b67436eea5cf8e9",
+      "bytes": 3928
+    },
+    {
+      "path": "test/p0-v769-pin-espera.test.cjs",
+      "sha": "78542afb445afe49cfcf1014346ab0732fb7ce7e",
+      "bytes": 7456
+    },
+    {
+      "path": "test/p0-v771-ckpt-renueva-por-tamano.test.cjs",
+      "sha": "fda37b66f613fc788af8d8ab006528e7db6255be",
+      "bytes": 3958
+    },
+    {
+      "path": "test/p0-v774-version-sin-franja-ni-recarga.test.cjs",
+      "sha": "4fd508d773380aa0e21a3408b9fc6de4e723927a",
+      "bytes": 3440
+    },
+    {
+      "path": "test/p0-v775-copiar-diagnostico.test.cjs",
+      "sha": "95bce120cabc9dbef8701495f5b7767d88262d0e",
+      "bytes": 1965
+    },
+    {
+      "path": "test/p0-v777-comisionista-sin-historia.test.cjs",
+      "sha": "68abb15e3374cf4dc3d64be83ceb96e1b96d2b4b",
+      "bytes": 3117
+    },
+    {
+      "path": "test/p0-v778-comisiones-sin-recorrer.test.cjs",
+      "sha": "1e83ac1c755c14ae8a2d33590394fae6e2134f10",
+      "bytes": 4508
+    },
+    {
+      "path": "test/p0-v779-resumen-pausa-venta.test.cjs",
+      "sha": "0b6aa872058f5207faa91c00220585767baf607d",
+      "bytes": 1095
+    },
+    {
+      "path": "test/p0-v780-comisiones-pinta-ultima.test.cjs",
+      "sha": "d53d336241c24b53835e891231151471f58b416f",
+      "bytes": 3049
+    },
+    {
+      "path": "test/p0-v829-manual-add-quantity-no-crash.test.cjs",
+      "sha": "d0bed24d15c6d32f935395a6188efae8178c90b5",
+      "bytes": 3531
+    },
+    {
+      "path": "test/p0-v834-delta-retry-no-double.test.cjs",
+      "sha": "edf670f2d099f7445d83517a33b3d95f7cd65b09",
+      "bytes": 2796
+    },
+    {
+      "path": "test/p0-v834-idb-connection-lost-reopen.test.cjs",
+      "sha": "49b8c06fa4ab7cb35cc9a64456f28dd5b9ad06ce",
+      "bytes": 2798
+    },
+    {
+      "path": "test/p0-v835-sw-cloudflare-redirect-navigation.test.cjs",
+      "sha": "148ac4228eb697cce4f302c30c2d5e694d7518fb",
+      "bytes": 3428
+    },
+    {
+      "path": "test/p0-v837-history-chunks.test.cjs",
+      "sha": "c3b089100550cfdba7c6b930057a448238562a5a",
+      "bytes": 13894
+    },
+    {
+      "path": "test/p0-v842-concurrent-receipts-red.test.cjs",
+      "sha": "12452e276ac7b3263b5744b0cb66ef107b97189d",
+      "bytes": 8570
+    },
+    {
+      "path": "test/p0-v842-legacy-peer-receipt-barrier.test.cjs",
+      "sha": "58c3c23b772b216e1c9cf771ffa7f08cb1c48f54",
+      "bytes": 5627
+    },
+    {
+      "path": "test/p0-v939-expenses-indexed-abonos.test.cjs",
+      "sha": "c2087826d1f1d5460bc42dc8b9da56c2beaec1c6",
+      "bytes": 2326
+    },
+    {
+      "path": "test/p0-ws-authorized-subject.test.mjs",
+      "sha": "e50c94b1d5166d019e55890967f183537842822c",
+      "bytes": 4401
+    },
+    {
+      "path": "test/p0-ws-capability-issuer.test.mjs",
+      "sha": "7369038d5265b32dd54d76f9da4f619e87dd3ced",
+      "bytes": 13907
+    },
+    {
+      "path": "test/p0-ws-worker-api.test.mjs",
+      "sha": "0775534fdbf8da78f48749e89b03c199f73031a2",
+      "bytes": 4845
+    },
+    {
+      "path": "test/p0-yjs-pending-snapshot.test.js",
+      "sha": "5066b9b8f1b48c10d3cb039cc371405a25b29e41",
+      "bytes": 33044
+    },
+    {
+      "path": "test/p0-yparty-bfcache-pageshow.test.cjs",
+      "sha": "ba0d461b31a935dcc25c316eb049bf47a650c5b1",
+      "bytes": 4335
+    },
+    {
+      "path": "test/p0-yparty-client-built-bundle.test.cjs",
+      "sha": "7f78cc660e7f846aa67a5715d3f623cb7c17b2a0",
+      "bytes": 2946
+    },
+    {
+      "path": "test/p0-yparty-client-real-tickets.test.cjs",
+      "sha": "c7686e291850ae6ebfc9e0a8fe6849cd3479b1e9",
+      "bytes": 8930
+    },
+    {
+      "path": "test/p0-yparty-photo-sha-browser.test.cjs",
+      "sha": "f27ad52af755061e04c9fe3b1865c0c66b671302",
+      "bytes": 4339
+    },
+    {
+      "path": "test/p0-yparty-pilot-origin.test.cjs",
+      "sha": "1447d23cf7597742ad03d8a3ee83ff80e1272e04",
+      "bytes": 5395
+    },
+    {
+      "path": "test/p0-yparty-ultrareview-catalog-boundaries.test.cjs",
+      "sha": "357a9e8bc7692966857991e9f6dd1e4a887a07c5",
+      "bytes": 4390
+    },
+    {
+      "path": "test/pair-qr-v656.test.mjs",
+      "sha": "3ce2c827719d673798e434d3cd5290bd64da8d32",
+      "bytes": 3717
+    },
+    {
+      "path": "test/panel-durable-object.test.js",
+      "sha": "5ec6bbee8553da4cd1f1ce5721fe22287352a80f",
+      "bytes": 8805
+    },
+    {
+      "path": "test/panel-licencias.test.js",
+      "sha": "347329130f422c3dee2c721ab767efe8b2ef310e",
+      "bytes": 13117
+    },
+    {
+      "path": "test/panel-payment-date-cents-4d.test.cjs",
+      "sha": "29188272f2fd946002ecacc20ba6600cbe14e572",
+      "bytes": 2704
+    },
+    {
+      "path": "test/panel-payment-view-race.test.js",
+      "sha": "409a61a76a3a8b425cd7fadc8104aa20a6ac168c",
+      "bytes": 7560
+    },
+    {
+      "path": "test/panel-payment-view-webkit.test.js",
+      "sha": "dbcbcbcfd6cc4546c7c22e06ec27d99a338919f8",
+      "bytes": 3382
+    },
+    {
+      "path": "test/payout-anulada-retencion-2026-10-07.test.js",
+      "sha": "573c559fc694d27ca42ca77485bde72c6e7a5564",
+      "bytes": 8539
+    },
+    {
+      "path": "test/payout-audit-2026-10-07.test.js",
+      "sha": "98729c5f007199ec1a93ba923699327c781e8c33",
+      "bytes": 4055
+    },
+    {
+      "path": "test/payout-fijacion-2026-10-07.test.js",
+      "sha": "6eab8a1f6843a3302eae9d41054fc7646465d3b5",
+      "bytes": 24261
+    },
+    {
+      "path": "test/payout-idempotencia-2026-10-07.test.js",
+      "sha": "9878b448e0db83256b7fb19ef8d23591a0797713",
+      "bytes": 7743
+    },
+    {
+      "path": "test/payout-ledger-integration-v448.test.js",
+      "sha": "c602391c41d94f8a0db1bdd662213c205c4bfaec",
+      "bytes": 7930
+    },
+    {
+      "path": "test/payout-ledger-v448.test.js",
+      "sha": "78704c172198e6517ba902410801cf23a65c9f04",
+      "bytes": 5809
+    },
+    {
+      "path": "test/payout-partial-ui-v448.test.js",
+      "sha": "13f1a618e8c8b766fc54946ad31c4072a99d273e",
+      "bytes": 1764
+    },
+    {
+      "path": "test/payout-recovery-continuity.test.js",
+      "sha": "c50d995d3f89282edfffd8d55d727321ec746c71",
+      "bytes": 10058
+    },
+    {
+      "path": "test/pdf-report-layout.test.js",
+      "sha": "31a23c8cd3b00a84761dd572e6be3283abc3176a",
+      "bytes": 3192
+    },
+    {
+      "path": "test/pdf-vendor-security.test.js",
+      "sha": "8bbd4d1a0e66afd8bdf9d6aa16476193a9196ccf",
+      "bytes": 2443
+    },
+    {
+      "path": "test/peer-buffered-nudge.test.cjs",
+      "sha": "9d71b43530e9adcdc997d15872560bae9d22d0e9",
+      "bytes": 4340
+    },
+    {
+      "path": "test/peer-frame-boundary.test.cjs",
+      "sha": "2663f0084aa637b8f28b0e1fcb5f249d7fbc8139",
+      "bytes": 2900
+    },
+    {
+      "path": "test/peer-initial-recovery.test.cjs",
+      "sha": "5ee6dc82850cb6962f9a2c1b2f59f90b73f917ab",
+      "bytes": 6909
+    },
+    {
+      "path": "test/peer-scheduler-isolation.test.cjs",
+      "sha": "3c7bce6fc68b50ba7a227f35a686500ee5ef3f0b",
+      "bytes": 9392
+    },
+    {
+      "path": "test/peer-signal-firefox-v653.test.mjs",
+      "sha": "a9936c79bb832684925afedd00d8d40adde645cd",
+      "bytes": 2717
+    },
+    {
+      "path": "test/peer-sync-browser.test.js",
+      "sha": "6f22a917d057b25b44f016c45ec509eca833ee40",
+      "bytes": 20496
+    },
+    {
+      "path": "test/perchas-foto-no-bloquea-grid.test.js",
+      "sha": "e57cb434ea4d47836e42f404a00e3d8f78b06cc6",
+      "bytes": 8830
+    },
+    {
+      "path": "test/perchas-hotfix-v444.test.js",
+      "sha": "df17b5fbdd4f32f81f6269a01246c02eea66f273",
+      "bytes": 3884
+    },
+    {
+      "path": "test/perchas-photo-selfheal-v446.test.js",
+      "sha": "0ea98b696e38747e40c1b998e0d93603cd5f659f",
+      "bytes": 7333
+    },
+    {
+      "path": "test/photo-backup-evidence-v449.test.js",
+      "sha": "492f807d259719be70aefaa5d08a7191e55dbf8f",
+      "bytes": 6116
+    },
+    {
+      "path": "test/photo-hash-durable-4d.test.cjs",
+      "sha": "da64ec9b9702f8d219d0bd172813462374c77f9b",
+      "bytes": 5658
+    },
+    {
+      "path": "test/photo-history-g05.test.js",
+      "sha": "203c1450c5388b75c2b8468b4ba9eeb9c1101f06",
+      "bytes": 10450
+    },
+    {
+      "path": "test/photo-integrity.test.js",
+      "sha": "d009c8f503603e3d5191890b72215dc81a61fb37",
+      "bytes": 3463
+    },
+    {
+      "path": "test/photo-prime-directive-g04.test.js",
+      "sha": "20792717bbec5925e5d59b27cc922d39893ed8c9",
+      "bytes": 5715
+    },
+    {
+      "path": "test/photo-recovery-all-evidence-g06.test.js",
+      "sha": "e9ce8ea32f3d71590eefcdc51cc206eeefc148c9",
+      "bytes": 4611
+    },
+    {
+      "path": "test/pieza-manda-counter.test.js",
+      "sha": "5eb15164a154b2c16c359d9938b5efe2e8ca8fe1",
+      "bytes": 6386
+    },
+    {
+      "path": "test/pin-789-recorrido-v654.test.cjs",
+      "sha": "f1aedd2aa7d724c5a2ca1ede9daf342bb9c8b2ba",
+      "bytes": 2544
+    },
+    {
+      "path": "test/pin-789-tienda-unida.test.cjs",
+      "sha": "d8ae22489b6a4c4c9d5d449f66e96e03da2de21a",
+      "bytes": 4264
+    },
+    {
+      "path": "test/pin-keypad-response.test.cjs",
+      "sha": "a6a389e9814445c250072cbdf48450bb609e343a",
+      "bytes": 1752
+    },
+    {
+      "path": "test/pin-owner-integrity.test.js",
+      "sha": "b24b4ebc7fa1f091b3b0a41a82cb9bde4af81527",
+      "bytes": 7342
+    },
+    {
+      "path": "test/pin-summary-layout.test.cjs",
+      "sha": "8e8d15d8e4cb1811777cd4e7857b835ff1947493",
+      "bytes": 1496
+    },
+    {
+      "path": "test/pocketbase-money-live-adapter.test.js",
+      "sha": "5f6d7d4b2241a2cc9e729047ccdea42c43e28331",
+      "bytes": 3946
+    },
+    {
+      "path": "test/pr439-update-notice.test.cjs",
+      "sha": "69f7a53d862abb7d435730b71b933d858103a22c",
+      "bytes": 7346
+    },
+    {
+      "path": "test/premortem-v606-browser.test.cjs",
+      "sha": "b66e6a212adbf28a68c7004f99d59a273148a41c",
+      "bytes": 12451
+    },
+    {
+      "path": "test/product-sheet-direction-continuity.test.js",
+      "sha": "71194eaf78017722ca81ee98fc4b42fbdbd2c66d",
+      "bytes": 2912
+    },
+    {
+      "path": "test/product-variants.test.js",
+      "sha": "efdf3705346ff52e288ae47fe1bca28d356f6804",
+      "bytes": 3008
+    },
+    {
+      "path": "test/public-version-label.test.cjs",
+      "sha": "14a37eaeb0a909d25df119df5c366e834ddb10a2",
+      "bytes": 1445
+    },
+    {
+      "path": "test/pull-cursor-durable-ack.test.cjs",
+      "sha": "cdbdebf4fd3adc9d3643bf482888c8112ff8a538",
+      "bytes": 5658
+    },
+    {
+      "path": "test/pwa-icons-multicolor-v577.test.js",
+      "sha": "eb0230bd772739da8369163c72b009c7929c8882",
+      "bytes": 3872
+    },
+    {
+      "path": "test/pwa-identidad-rescate-20261112.test.cjs",
+      "sha": "43234bd519f61a658ca31ba17a270dc76e7e3e4d",
+      "bytes": 2545
+    },
+    {
+      "path": "test/quota-preserves-legacy-evidence.test.cjs",
+      "sha": "f2afae104243242f04379564cb5274456654c505",
+      "bytes": 3172
+    },
+    {
+      "path": "test/rack-dialog-placement-browser.test.js",
+      "sha": "e8a24155c955f117bf9b7677883ac26b03f44cea",
+      "bytes": 4319
+    },
+    {
+      "path": "test/reactive-deferred-registration.test.cjs",
+      "sha": "0737215bca270c7cd8e4a3b75188521d4163c4b0",
+      "bytes": 2101
+    },
+    {
+      "path": "test/realtime-sale-ack-barrier.test.cjs",
+      "sha": "e6be06b8ca85a1a9617ea0dea4a41b243c0b7575",
+      "bytes": 4413
+    },
+    {
+      "path": "test/rebaja-lealtad.test.js",
+      "sha": "631fb4a8be62487e414ea95b486be87ca8a8d3ee",
+      "bytes": 7881
+    },
+    {
+      "path": "test/recorrido-workflow-call-isolation.test.cjs",
+      "sha": "0d3382698cbc7960b7e12ccd666c1ffcae36bc66",
+      "bytes": 2825
+    },
+    {
+      "path": "test/recover-shelf-photo-ports.test.js",
+      "sha": "d025a38882c6f352b68f7645a67ff97dd6e67939",
+      "bytes": 3857
+    },
+    {
+      "path": "test/recovery-vault-origin.test.cjs",
+      "sha": "03db875978035835f57efb78ad8eb925366b9535",
+      "bytes": 6510
+    },
+    {
+      "path": "test/recovery-vault-real-backend.test.cjs",
+      "sha": "3694058df12ad1cb21d8d2d8fe296a58a92358ad",
+      "bytes": 10125
+    },
+    {
+      "path": "test/relay-archive-mode.test.js",
+      "sha": "6c301877494b1bf5dda4fae7bdd4621cab6803c7",
+      "bytes": 2995
+    },
+    {
+      "path": "test/relay-durable-quota.test.js",
+      "sha": "11a069b4a499858e54b83e3ac56a5dadab0b2628",
+      "bytes": 4841
+    },
+    {
+      "path": "test/relay-export.test.js",
+      "sha": "cd88e08412636248137669fbac1d2104a69d8f20",
+      "bytes": 9361
+    },
+    {
+      "path": "test/relay-provision.test.js",
+      "sha": "44a4d427d20508bf5d367073eff8b6cb2a479796",
+      "bytes": 6665
+    },
+    {
+      "path": "test/relay-selector.test.cjs",
+      "sha": "03a185515110b71c28e6e53970a1defa4b9fa0a3",
+      "bytes": 39794
+    },
+    {
+      "path": "test/relay-sin-cloudflare-datos-v557.test.js",
+      "sha": "6dbb53bdcb70ddfdb2efdac3ed10797e7d7225dc",
+      "bytes": 19089
+    },
+    {
+      "path": "test/relay-sondas-v644.test.cjs",
+      "sha": "603bcf08efd3d14f9c334ead64112909ba8f5244",
+      "bytes": 19067
+    },
+    {
+      "path": "test/release-control.test.js",
+      "sha": "06a96ef78c2c4553327dfba4538f93817c0caf51",
+      "bytes": 8459
+    },
+    {
+      "path": "test/reloj-dos-testigos.test.js",
+      "sha": "134b0a4d9d04cc58f79ad453465acdc53ea7f7e1",
+      "bytes": 2812
+    },
+    {
+      "path": "test/reloj-sello-venta.test.js",
+      "sha": "d7b69edd4c296a19a168d16ac34f220dfe698c1b",
+      "bytes": 2752
+    },
+    {
+      "path": "test/reporting-cut.test.js",
+      "sha": "fd2bb99351fa5108868f9dca8f87f9d4b56694a7",
+      "bytes": 2695
+    },
+    {
+      "path": "test/rescate-licencia.test.js",
+      "sha": "cc8493522034d12e962990e068dde99a242550c5",
+      "bytes": 2033
+    },
+    {
+      "path": "test/reservation-walkin-browser.test.js",
+      "sha": "619a90a387066a1c97482a3cc7a36cbde6825990",
+      "bytes": 3381
+    },
+    {
+      "path": "test/reservation-walkin-pricing.test.js",
+      "sha": "aa926da6c9f9395f32e1a9bc41605f62be693db4",
+      "bytes": 4371
+    },
+    {
+      "path": "test/respaldo-whatsapp.test.js",
+      "sha": "86c8fcfa6e35c9681b1ccb405f4fea2f519e6cf1",
+      "bytes": 8121
+    },
+    {
+      "path": "test/retention-durable-ack-4d.test.js",
+      "sha": "3980039666171a8ce8be4881eb62ce890901c6b6",
+      "bytes": 7619
+    },
+    {
+      "path": "test/retiro-lord.test.js",
+      "sha": "b6fc2f6d2218b4374efb7f28a2280379f835b15c",
+      "bytes": 1638
+    },
+    {
+      "path": "test/sala-sigue-licencia.test.js",
+      "sha": "165598a789af89be2ecc2e41854dd2ddaa5b4837",
+      "bytes": 5493
+    },
+    {
+      "path": "test/sale-credit-browser-v489.test.js",
+      "sha": "d88e2ee6a3783c50d5084635f087132fc0e57495",
+      "bytes": 4235
+    },
+    {
+      "path": "test/sale-credit-corrections-v489.test.js",
+      "sha": "2085a6d67c3746daf62deea55c6c45173ee3fcda",
+      "bytes": 9134
+    },
+    {
+      "path": "test/sale-customer-contact-v551.test.js",
+      "sha": "49caed1844478bf7f0ed5ae61170e26d38c59092",
+      "bytes": 5411
+    },
+    {
+      "path": "test/sales-audit-browser.test.js",
+      "sha": "bc2e7e4e39b6e78729366af2a26cdf9aac6b590b",
+      "bytes": 3959
+    },
+    {
+      "path": "test/sales-audit.test.js",
+      "sha": "ad9b5034953a3edcb500dbfeac0b2d454f0bab84",
+      "bytes": 1928
+    },
+    {
+      "path": "test/seo-legibilidad.test.js",
+      "sha": "c2b7e9048fb87ff0d988e76e174a6997beaaf01f",
+      "bytes": 5205
+    },
+    {
+      "path": "test/shelf-lifecycle-race-v448.test.js",
+      "sha": "85519d3739c4e1fe7467612527a2afc99166df97",
+      "bytes": 4627
+    },
+    {
+      "path": "test/shelf-photo-checkpoint-g08.test.js",
+      "sha": "83aee75d5c621b247c227fa367551c86b0f77d02",
+      "bytes": 13925
+    },
+    {
+      "path": "test/shelf-photo-durability-v449.test.js",
+      "sha": "1b046071fbfbb27b58785058e9a4448df735d5fe",
+      "bytes": 15909
+    },
+    {
+      "path": "test/shelf-photo-integrity-v446.test.js",
+      "sha": "af1dc3f8074cacc9dc30c808383a2199a012645f",
+      "bytes": 2775
+    },
+    {
+      "path": "test/shelf-photo-legacy-g03.test.js",
+      "sha": "9a233ee3e2ee405674d1fd724528a6197ad7e0fc",
+      "bytes": 4852
+    },
+    {
+      "path": "test/shelf-photo-policy-hex.test.js",
+      "sha": "f2fb3013ea2a7c8a322f58d0a6e5482d04faeea1",
+      "bytes": 1886
+    },
+    {
+      "path": "test/shelf-photo-preisolation-g10.test.js",
+      "sha": "92b5176eccc7a4081ac04133f09bc9f07bf3da51",
+      "bytes": 5093
+    },
+    {
+      "path": "test/shelf-photo-raw-localstorage-g10b.test.js",
+      "sha": "1262b33e140df4bd4e0eee1e17700b283092626e",
+      "bytes": 4204
+    },
+    {
+      "path": "test/shell-gate.test.js",
+      "sha": "147ca7a614d2899c1c9688602fcb6098c6499da9",
+      "bytes": 2000
+    },
+    {
+      "path": "test/shelves-financial-cut.test.js",
+      "sha": "1339e99572c78db6641d9d014ff888263439e8d1",
+      "bytes": 2408
+    },
+    {
+      "path": "test/signed-import.test.js",
+      "sha": "12dac61329ee060bf0e428dafb1750eda2b6c2ad",
+      "bytes": 4242
+    },
+    {
+      "path": "test/sin-red-produccion.test.js",
+      "sha": "11c3fb2eccb3a00aea0bc0602838ec839b0d4580",
+      "bytes": 807
+    },
+    {
+      "path": "test/sold-buscar-y-corregir-2026-10-14.test.js",
+      "sha": "87e238aee5f171e40bff0949bba2649cccdb2c0c",
+      "bytes": 3311
+    },
+    {
+      "path": "test/sold-walkin-to-fiado-v489.test.js",
+      "sha": "1fcfe60c904256dfba32fb3f537359aa20dda9f8",
+      "bytes": 5120
+    },
+    {
+      "path": "test/sonar-orden-honesta.test.js",
+      "sha": "740409a27c9cf70d46f7013bafbbaf7d3066b146",
+      "bytes": 2125
+    },
+    {
+      "path": "test/sonar-stale-push-guard.test.js",
+      "sha": "35b2aa1c244b842755bd4fbd44cd58921fe6a538",
+      "bytes": 606
+    },
+    {
+      "path": "test/stabilization-dashboard-readers.test.js",
+      "sha": "40ff051e0ff26f4340a3a8314b1a55e6b9ff5cf8",
+      "bytes": 3239
+    },
+    {
+      "path": "test/stable-review-integrity.test.js",
+      "sha": "d505cee22c9dfab845015332fb996d0e949f115e",
+      "bytes": 12542
+    },
+    {
+      "path": "test/stable-store-wordmark-browser.test.cjs",
+      "sha": "80f5f4af6275478e8e559e0ddbc9203c9fdf83e2",
+      "bytes": 4349
+    },
+    {
+      "path": "test/staged-import.test.js",
+      "sha": "06b6ad0fd1cec943460129cff7b176864673c3a0",
+      "bytes": 4748
+    },
+    {
+      "path": "test/start-notices-presentation.test.cjs",
+      "sha": "91afdc640063605c766586cbd5c918a7155d5966",
+      "bytes": 2102
+    },
+    {
+      "path": "test/stock-base-conflicto-v515.test.js",
+      "sha": "9a2324acc04aba025720a96887feac7f3c853ef0",
+      "bytes": 13291
+    },
+    {
+      "path": "test/stock-epoch-legacy-convergence.test.cjs",
+      "sha": "d5014b4536a0f3829029c990472a68292412bbb5",
+      "bytes": 7481
+    },
+    {
+      "path": "test/stock-epoch-legacy-convergencia-v651.test.js",
+      "sha": "5956776f10b5d1929d01be1388e015f80afe3e56",
+      "bytes": 6094
+    },
+    {
+      "path": "test/stock-journal-adversarial.test.cjs",
+      "sha": "5387c440ee154ff0a2eae4a709b21c6e96bddf2e",
+      "bytes": 6164
+    },
+    {
+      "path": "test/stock-journal-browser.test.cjs",
+      "sha": "c80095be03165bb61ea0334b23d1aae4ac6d2a93",
+      "bytes": 3867
+    },
+    {
+      "path": "test/stock-journal-forensic-reconciliation.test.cjs",
+      "sha": "25a58ba91b42dc41da13ae1154f4526eadcb2b64",
+      "bytes": 3737
+    },
+    {
+      "path": "test/stock-journal-invariants.test.cjs",
+      "sha": "b9a0c8f8aff901b266d9495edf482c05df5bad33",
+      "bytes": 9911
+    },
+    {
+      "path": "test/stock-journal-legacy-preflight.test.cjs",
+      "sha": "0554a48b835d20c87531feccb09b072e119dde6a",
+      "bytes": 2609
+    },
+    {
+      "path": "test/stock-journal-yjs.test.cjs",
+      "sha": "91f077f0d76c704fe04d50895c982ddd27bc600a",
+      "bytes": 13136
+    },
+    {
+      "path": "test/stock-union-fria-v644.test.js",
+      "sha": "97e0fa1de299afb01b1af75a032fbeb2559c079b",
+      "bytes": 21778
+    },
+    {
+      "path": "test/stock-zero-replay-v445.test.js",
+      "sha": "e7e68d77d1ea21483c125c499a0053152ae87a3b",
+      "bytes": 3544
+    },
+    {
+      "path": "test/supabase-legacy-bridge.test.js",
+      "sha": "9ea326fd34b19440bdde74a5fd8d524f6f72744f",
+      "bytes": 2145
+    },
+    {
+      "path": "test/supabase-relay-gateway.test.js",
+      "sha": "6dff850ce3a32b552287c10cf4d9f5ddcd99eb5b",
+      "bytes": 4495
+    },
+    {
+      "path": "test/supabase-relay-transport.test.js",
+      "sha": "93e8368f9682fa8c5ef421eeac3c66ecdf355e96",
+      "bytes": 10890
+    },
+    {
+      "path": "test/sw-dos-canales.test.js",
+      "sha": "92bc44304deae531ffc9b2a6fd241198c866d8b3",
+      "bytes": 6647
+    },
+    {
+      "path": "test/sw-install-durable-4d.test.cjs",
+      "sha": "a2854559c838d1a0f4f3b2688238909d131c5a12",
+      "bytes": 4357
+    },
+    {
+      "path": "test/sw-local-shell.test.js",
+      "sha": "938c08e8511458dba388f3c7c6e21c93ab03a312",
+      "bytes": 3045
+    },
+    {
+      "path": "test/sw-nuke-scope-4d.test.cjs",
+      "sha": "a4bc55be9e399a562aa762f5b310f843fd3523d6",
+      "bytes": 1751
+    },
+    {
+      "path": "test/sync-behavior.test.js",
+      "sha": "2789cb1707ccdb7f056505864cfe64a5ae1b1d72",
+      "bytes": 24764
+    },
+    {
+      "path": "test/sync-delivery.test.js",
+      "sha": "60cc46d6da038d3cad0a036e2ba8e12e2ee3f28b",
+      "bytes": 8811
+    },
+    {
+      "path": "test/sync-hardening.test.js",
+      "sha": "b0461aa4b33ac96a9a59aaba184577d55184d174",
+      "bytes": 5713
+    },
+    {
+      "path": "test/sync-instantaneo-v516.test.js",
+      "sha": "46e8c472681e3ec30db786b12febed60c7a24d1b",
+      "bytes": 1393
+    },
+    {
+      "path": "test/sync-latencia-dos-aparatos-v599.test.cjs",
+      "sha": "fecb586029d5ceb6e64f799c748b22636d235738",
+      "bytes": 6043
+    },
+    {
+      "path": "test/sync-latencia.test.js",
+      "sha": "492b22f39491637f3818dd8bf931485a77c8f545",
+      "bytes": 13717
+    },
+    {
+      "path": "test/sync-merge-noop.test.js",
+      "sha": "95509d33fd28754f05df3d12b5e9f47e9581d083",
+      "bytes": 6798
+    },
+    {
+      "path": "test/sync-peer-durable.test.js",
+      "sha": "f1c057d322009de1959b135ed909c75a251238df",
+      "bytes": 38701
+    },
+    {
+      "path": "test/sync-render-completion.test.js",
+      "sha": "8ddb3480e9a8da4579e50b5ad543d2b9bd104306",
+      "bytes": 7479
+    },
+    {
+      "path": "test/sync-v514-fallos-codex.test.js",
+      "sha": "becbff58e03a48c01088646d9adc51fbe9e46ac7",
+      "bytes": 4818
+    },
+    {
+      "path": "test/sync-zero-trust.test.js",
+      "sha": "418c81bdc924e128608b097368999f2bf9e9b5eb",
+      "bytes": 18927
+    },
+    {
+      "path": "test/sync3-head-causal-gap.test.cjs",
+      "sha": "36f93fcb1a0c4782be0afd932afc7acd11e7b45c",
+      "bytes": 13638
+    },
+    {
+      "path": "test/tab-session-handoff.test.js",
+      "sha": "d8710070eb010ce0b66ce87537d45eefd6e9e86d",
+      "bytes": 24643
+    },
+    {
+      "path": "test/team-access-hardening.test.js",
+      "sha": "a6552fbfd63b7ae9bdf932cc3dbac1dbe58e21a3",
+      "bytes": 7485
+    },
+    {
+      "path": "test/tema-claro-oscuro.test.js",
+      "sha": "7b937fcc4fd5e359373583a126a0e184c156e5fd",
+      "bytes": 4013
+    },
+    {
+      "path": "test/ticket-personas-fecha.test.js",
+      "sha": "2bcde0adc3c6e47eedd75a68a4f3b909753fddbd",
+      "bytes": 3569
+    },
+    {
+      "path": "test/ui-integrity-v341.test.js",
+      "sha": "94aa9f4b2c2bcab74685f874fd928a23975dc9db",
+      "bytes": 33854
+    },
+    {
+      "path": "test/ultrareview2-v598.test.cjs",
+      "sha": "4439c02bacaceececcb8ae338625d1184a278fa2",
+      "bytes": 12249
+    },
+    {
+      "path": "test/ux-port31-button-help.test.cjs",
+      "sha": "98caed0fffa0698331cce1d48c9cee40258f484b",
+      "bytes": 2774
+    },
+    {
+      "path": "test/ux-port31-credit-validate.test.cjs",
+      "sha": "5b4c54f4a1cd483929f922b12bbab8a2ff7478ff",
+      "bytes": 3434
+    },
+    {
+      "path": "test/ux-port31-csv-encoding.test.cjs",
+      "sha": "68b6512f5e7708146f008e3b5a701570ab9d943d",
+      "bytes": 799
+    },
+    {
+      "path": "test/ux-port31-customer-plan-filter.test.cjs",
+      "sha": "cf49526ad45d72ac51441bc29a567b3988288fb2",
+      "bytes": 3125
+    },
+    {
+      "path": "test/ux-port31-dashboard-copy-status.test.cjs",
+      "sha": "e94a4a12af8028cd8411037cd6e6dc0a9bbebdb6",
+      "bytes": 1561
+    },
+    {
+      "path": "test/ux-port31-dashboard-copy.test.cjs",
+      "sha": "12da5b2bfbb6dfe00f85ac67ef0abd613449922e",
+      "bytes": 9369
+    },
+    {
+      "path": "test/ux-port31-dashboard-period.test.cjs",
+      "sha": "e9f86903725be41d48ac6269e5d7b910821cdff5",
+      "bytes": 2643
+    },
+    {
+      "path": "test/ux-port31-grid-320px.test.cjs",
+      "sha": "4187fb0112b2dcdc4a1e287061299233c2c4eca1",
+      "bytes": 2345
+    },
+    {
+      "path": "test/ux-port31-help-language.test.cjs",
+      "sha": "369a52f05d33a2f3edcf71b064ce9c3ea0727f08",
+      "bytes": 1291
+    },
+    {
+      "path": "test/ux-port31-input-attributes.test.cjs",
+      "sha": "029685d832ef2a441bdab64414b6509de64c5429",
+      "bytes": 3379
+    },
+    {
+      "path": "test/ux-port31-microcopy-contrast.test.cjs",
+      "sha": "0211d78e68648360009dc3f6c3d08175db5ab65d",
+      "bytes": 1385
+    },
+    {
+      "path": "test/ux-port31-nav-current.test.cjs",
+      "sha": "00a2fed93706c47a1deb0767c025ee308a1d7767",
+      "bytes": 2006
+    },
+    {
+      "path": "test/ux-port31-product-stock-keyboard.test.cjs",
+      "sha": "1f12e9c1f5e11220d7c9f2b60d113cf175ef4b45",
+      "bytes": 7125
+    },
+    {
+      "path": "test/ux-port31-quick-sale-buyer.test.cjs",
+      "sha": "399f2dbdfb70265ba93a8d00eff513093d565b03",
+      "bytes": 2662
+    },
+    {
+      "path": "test/ux-port31-shelf-filter.test.cjs",
+      "sha": "9e6bff1a4dc843768b70a61112768c984956219d",
+      "bytes": 3094
+    },
+    {
+      "path": "test/ux-port31-shelf-order.test.cjs",
+      "sha": "26ad2b34d6531889a4c6b6d716dcc0ea027bfd9a",
+      "bytes": 4317
+    },
+    {
+      "path": "test/ux-port31-shelf-target-label.test.cjs",
+      "sha": "c6808a233ed495c272608fcbf44b5a3254b5e0d3",
+      "bytes": 1924
+    },
+    {
+      "path": "test/ux-port31-sold-copy-motion.test.cjs",
+      "sha": "50a20e47b048a62d4401d178b8050d3eb3bd3d2f",
+      "bytes": 2828
+    },
+    {
+      "path": "test/ux-port31-sold-search.test.cjs",
+      "sha": "e1801cfafe257c144ebfd3e7527caa890469016d",
+      "bytes": 3038
+    },
+    {
+      "path": "test/ux-port31-stock-reason.test.cjs",
+      "sha": "23b5832b8818db9ec8ff4db4d14bfd115a2c7cb0",
+      "bytes": 2717
+    },
+    {
+      "path": "test/ux-port31-touch-veto.test.cjs",
+      "sha": "5da00a4718ef61b86969154b1c7c08fca97c71c4",
+      "bytes": 12687
+    },
+    {
+      "path": "test/ux-port31-transfer-vigencia.test.cjs",
+      "sha": "844b911d16b8504b2fd0091603deb78fb28d4a5c",
+      "bytes": 2914
+    },
+    {
+      "path": "test/ux-store-credit-salir-2026-10-08.test.js",
+      "sha": "24610d115ddf94fe511f53df8f360d65cf2d3a44",
+      "bytes": 1551
+    },
+    {
+      "path": "test/v448-golden-generation.test.js",
+      "sha": "3cb16f0e43813e6255ff39cb78598dc2904424dd",
+      "bytes": 1415
+    },
+    {
+      "path": "test/v490-deuda-fantasma.test.js",
+      "sha": "c2373676faf3ad83cc4962d648a3a7d09139c477",
+      "bytes": 3499
+    },
+    {
+      "path": "test/v491-pago-un-toque.test.js",
+      "sha": "def06a5b4002dcc6a98e25f96242099d0e8df98d",
+      "bytes": 3276
+    },
+    {
+      "path": "test/v492-actualizacion-sola.test.js",
+      "sha": "dab9bde2ea53782fd12e7c1cec5b80b23f36dbc1",
+      "bytes": 6313
+    },
+    {
+      "path": "test/v523-rescate.test.js",
+      "sha": "0e1cf08dd05438ca9aafdfa1d7d3864585f78ba8",
+      "bytes": 7247
+    },
+    {
+      "path": "test/v523-tablet-playwright.test.js",
+      "sha": "bf242f567e1784ef69aaeeb5031522e09f7ec2f2",
+      "bytes": 4688
+    },
+    {
+      "path": "test/v579-venta-pn-ack.test.js",
+      "sha": "7ed0cf36f3467a095fd22f79e3b9ceb667852df1",
+      "bytes": 11819
+    },
+    {
+      "path": "test/v607-invisible-auto-update.test.cjs",
+      "sha": "09caca601f811133fb1a4850dcffc73c4b9d2132",
+      "bytes": 4749
+    },
+    {
+      "path": "test/v608-guardado-veraz.test.cjs",
+      "sha": "0a2303aa601e910af1ef694991d67ce4d0c1b237",
+      "bytes": 7117
+    },
+    {
+      "path": "test/v609-actividad-incremental.test.cjs",
+      "sha": "70aec7463f95cd2712929c9d0b81dc7315bd63aa",
+      "bytes": 2674
+    },
+    {
+      "path": "test/v668-count-causal-boundary.test.cjs",
+      "sha": "01a4e4da4bb0d88a05b2e00182e915faa7516d1b",
+      "bytes": 1993
+    },
+    {
+      "path": "test/v668-peer-rejoin-durable.test.cjs",
+      "sha": "17c8cc702cb577528e4750db1a1885f8c5ce820b",
+      "bytes": 7323
+    },
+    {
+      "path": "test/v669-photo-pwa-durable-retry.test.cjs",
+      "sha": "c47fe56afbae96b1ce936d5941f221dab6a57c07",
+      "bytes": 5537
+    },
+    {
+      "path": "test/v670-cross-layer-photo-seed.test.cjs",
+      "sha": "d9a997a259b58c21263d46453d78f5742e807e12",
+      "bytes": 5120
+    },
+    {
+      "path": "test/v670-post-pull-checkpoint.test.cjs",
+      "sha": "4a92865e667d764a5c1c92d7e90b8fe22405780e",
+      "bytes": 2239
+    },
+    {
+      "path": "test/v756-checkpoint-renueva.test.cjs",
+      "sha": "38583a7891d6626dee5ff020c0a47a250a1e0eaa",
+      "bytes": 6258
+    },
+    {
+      "path": "test/v763-ckpt-tamano.test.cjs",
+      "sha": "b7ff71966d5ed921f214b646b24b5b961d85cbd9",
+      "bytes": 10274
+    },
+    {
+      "path": "test/venta-cantidad.test.js",
+      "sha": "21f9c59d7022a55b3fdea1e5eccdf8d5d1df32a8",
+      "bytes": 6720
+    },
+    {
+      "path": "test/venta-durable-deficit.test.js",
+      "sha": "e01fe0011d00a599f2e383321c7bd06985ae40a6",
+      "bytes": 16512
+    },
+    {
+      "path": "test/version-cache-channel-4d.test.cjs",
+      "sha": "121ef3ab057551eb43453771b4894d75b59a8cc7",
+      "bytes": 4657
+    },
+    {
+      "path": "test/watchdog-snapshot-pruning-browser.test.cjs",
+      "sha": "be6f60ce8f0565bfd630dd2c144fb3279b7415e1",
+      "bytes": 3399
+    },
+    {
+      "path": "test/watchdog-transaction-commit-browser.test.cjs",
+      "sha": "680c23c2c92bae6f50eda04da8265e2fff90881b",
+      "bytes": 2395
+    },
+    {
+      "path": "test/worker-checkin.test.js",
+      "sha": "8b16ab3ae78572a9b18859432423ff066e2d508c",
+      "bytes": 8891
+    },
+    {
+      "path": "test/worker-licencia-pagada.test.js",
+      "sha": "088e33384df5c5748af9b0290351970035096d2c",
+      "bytes": 7416
+    },
+    {
+      "path": "test/worker-lotes-pagos.test.js",
+      "sha": "9f4c6c73afbf6a21f51ebcc2a1261183dce8e168",
+      "bytes": 6936
+    },
+    {
+      "path": "test/worker-master-recovery.test.js",
+      "sha": "62eb18d70d0a14ec072d0cb7e7f35b2ac0e97476",
+      "bytes": 4195
+    },
+    {
+      "path": "test/worker-recover-pin.test.js",
+      "sha": "719fa4edde60d1d09f303273f0be6f7a18e77668",
+      "bytes": 5473
+    },
+    {
+      "path": "test/worker-sonar.test.js",
+      "sha": "04763d97b87f6d51fdc1bfa91274418121a97c71",
+      "bytes": 7690
+    },
+    {
+      "path": "test/worker-soporte-jfc.test.js",
+      "sha": "c3e6126b5ae696efdf840b0975cded45fbb9f7c2",
+      "bytes": 3857
+    },
+    {
+      "path": "test/yjs-active-notebook-identity.test.cjs",
+      "sha": "760d3568e319e05853c21643e0ac5307912cc95d",
+      "bytes": 3706
+    },
+    {
+      "path": "test/yjs-active-notebook-native-browser.test.cjs",
+      "sha": "07f967240bf17e0985ef60600bceaaa9c8ecf5d8",
+      "bytes": 6182
+    },
+    {
+      "path": "test/yjs-application-retry.test.cjs",
+      "sha": "81da67d5ac400bd8e4bafc13782b6c767c1668a5",
+      "bytes": 2702
+    },
+    {
+      "path": "test/yjs-autorecovery-native.test.cjs",
+      "sha": "9719f0052755b93522e5b37a042346fcbfa44a5c",
+      "bytes": 7244
+    },
+    {
+      "path": "test/yjs-bridge.test.js",
+      "sha": "201a4a29aba8fa9fd43425b24fdd7d52503ae14c",
+      "bytes": 15288
+    },
+    {
+      "path": "test/yjs-device-role-stability.test.js",
+      "sha": "18fd6dc00100a69ab9bc24554bb638871b6f1a69",
+      "bytes": 3876
+    },
+    {
+      "path": "test/yjs-direct-browser.test.js",
+      "sha": "4acd692a3834411b7ea54a824289aca54d7d3f7f",
+      "bytes": 4621
+    },
+    {
+      "path": "test/yjs-durable-outbox.test.js",
+      "sha": "834268da46209aa4cd1ad4ee13b9edf5a7f93c4f",
+      "bytes": 25014
+    },
+    {
+      "path": "test/yjs-expense-receipts.test.js",
+      "sha": "8852ac8e5c0810b854fe5b61a83e4c9a75c8e8e2",
+      "bytes": 3470
+    },
+    {
+      "path": "test/yjs-first-join-start.test.js",
+      "sha": "d24dcd44f52ae52394850de58c851d3952f4e995",
+      "bytes": 5583
+    },
+    {
+      "path": "test/yjs-idle-write-budget.test.js",
+      "sha": "e832b5cf4efb3ea5d5258cd730c0d8409eb8a378",
+      "bytes": 2693
+    },
+    {
+      "path": "test/yjs-large-update.test.js",
+      "sha": "ff57c589aaa18aad1705cdf50dcb944d982a88d4",
+      "bytes": 3516
+    },
+    {
+      "path": "test/yjs-photo-seed-stable.test.js",
+      "sha": "d052e6e3533b122a49dbc243629cf5e602cd3b46",
+      "bytes": 3419
+    },
+    {
+      "path": "test/yjs-pin-replay-readiness.test.js",
+      "sha": "db8b250c8c7bdcdab7564cd729598d4fc1076435",
+      "bytes": 3684
+    },
+    {
+      "path": "test/yjs-pin-seed.test.js",
+      "sha": "a885cabdb1ca052e0ea3e796a522aaa1dff258e3",
+      "bytes": 9406
+    },
+    {
+      "path": "test/yjs-relay-backpressure.test.js",
+      "sha": "6176753c66bd1d721964c54e7a7b9e10a578bf11",
+      "bytes": 14415
+    },
+    {
+      "path": "test/yjs-unresolved-checkpoint.test.js",
+      "sha": "7e58389f049126f149793aba265a69d9e5f69b90",
+      "bytes": 5155
+    }
+  ],
+  "warning": "Test files are a source inventory, not a deduplicated bug history. Exact duplicates do not establish safe deletion."
+}
