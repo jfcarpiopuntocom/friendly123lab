@@ -1,0 +1,19 @@
+name: Lab L07 cursor reference model
+on:
+  push:
+    branches: [lab/live-v941-l07-cursor-model-1130]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exhaust finite model and reproduce known source witnesses
+        run: |
+          set -eu
+          test "$(git hash-object docs/sync-realtime.js)" = e55c412c112bc6419bbb2543a3f57c01de0beddd
+          node --test lab/v941-research/l07-cursor-model.test.cjs
