@@ -32,6 +32,11 @@ jobs:
           node scripts/build-min-scripts.cjs --check
           node scripts/gen-manifest.js
           node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=120000 --test-reporter=tap test/finance-stability-core.test.js test/business-read-model.test.js test/house-business-result.test.js test/risk75-monthly-identity.test.cjs test/dashboard-d3-cuanto-me-dejo.test.js test/dashboard-d3-ui.test.js test/recovery-vault-real-backend.test.cjs test/recovery-vault-origin.test.cjs test/ab-transaction-recovery.test.cjs test/v523-rescate.test.js lab/v941-research/legacy-rescue-equivalence.test.cjs lab/v941-research/monthly-dead-totals.property.test.cjs lab/v941-research/f27-exact-net.property.test.cjs lab/v941-research/f27-business-net.red.cjs lab/v941-research/l28-mutation-controls.test.cjs lab/v941-research/l22-earnings-identity.red.cjs lab/v941-research/l22-earnings-index.property.test.cjs
+          # Same exact version loaded by dashboard.html, isolated test dependency.
+          npm pack tabulator-tables@6.3.1 --pack-destination "$RUNNER_TEMP" --ignore-scripts
+          mkdir -p node_modules/tabulator-tables
+          tar -xzf "$RUNNER_TEMP/tabulator-tables-6.3.1.tgz" -C node_modules/tabulator-tables --strip-components=1
+          node -e "require('node:assert/strict').equal(require('./node_modules/tabulator-tables/package.json').version,'6.3.1')"
           ./node_modules/.bin/playwright install --with-deps chromium webkit
           node --test --test-reporter=tap test/p0-dashboard-d3-profit-native.browser.cjs
           git add -u
