@@ -28,6 +28,13 @@ function servidor() {
     // El previo va un shell ATRAS (el estable anterior, para el rewind).
     if (previo && u === '/sw.js') cuerpo = Buffer.from(cuerpo.toString('utf8').replace(/const CACHE = "f123-shell-v(\d+)"/, (m, n) => `const CACHE = "f123-shell-v${Number(n) - 1}"`));
     if (canario && u === '/sw.js') cuerpo = Buffer.from(cuerpo.toString('utf8').replace(/const CACHE = "f123-shell-v(\d+)"/, (m, n) => `const CACHE = "f123-shell-v${Number(n) + 1}"`));
+    // A simulated release must supply its own matching manifest; otherwise
+    // the production install gate correctly rejects the fixture's fake shell.
+    if ((previo || canario) && u === '/version-manifest.json') {
+      const manifest = JSON.parse(cuerpo.toString('utf8'));
+      manifest.shell = manifest.shell.replace(/v(\d+)$/, (_, n) => 'v' + (Number(n) + (canario ? 1 : -1)));
+      cuerpo = Buffer.from(JSON.stringify(manifest));
+    }
     res.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(cuerpo);
   });
