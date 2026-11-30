@@ -50,8 +50,8 @@
       /* Un anidado + un plano en la misma ventana = el par que dejo el bug.
          Se cuenta una sola vez. Si son todos de la misma forma, son
          movimientos distintos de verdad y van todos. */
-      if (an.length && pl.length) out = out.concat(an.length >= pl.length ? an : pl);
-      else out = out.concat(g);
+      var kept = an.length && pl.length ? (an.length >= pl.length ? an : pl) : g;
+      for (var i = 0; i < kept.length; i++) out.push(kept[i]);
     });
     return out;
   }
