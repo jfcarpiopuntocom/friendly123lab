@@ -57,3 +57,10 @@ test('L02 adversarial fanout falls back instead of retaining quadratic reference
  assert.deepEqual(instrumented.build(input,false),old.build(input,false));
  assert.equal(count,120*121);
 });
+
+test('L02 legacy truthy location ID coercing to empty string preserves scope membership',()=>{
+ const input={sales:[sale('a',[]),sale('b',null),sale('c','r')],period};
+ const rows=now.build(input,false);
+ assert.deepEqual(rows,old.build(input,false));
+ assert.equal(rows[1].result.netCents,7000);
+});
