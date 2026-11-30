@@ -68,20 +68,22 @@
     return [...best.values()];
   }
 
-  /* Partes de cada persona en una venta. Se reusa buildObligations (misma logica de split.reparto que
-     obligationsForSale) sobre un clon sin anulada/devuelta, para poder revertir con el mismo reparto. */
-  function sharesOfSale(v, locations) {
-    if (!v.split) return [];
-    const clon = Object.assign({}, v, { anulada: false, devuelta: false, liquidada: false });
-    return PL.buildObligations({ sales: [clon], adjustments: [], locations, payouts: [] })
-      .filter((o) => o.kind === "sale")
-      .map((o) => ({ personId: o.payeeId, cents: o.signedAmountCents }));
+  /* Original earnings, including canceled sales, in a single projection. */
+  function sharesBySale(sales, locations) {
+    const originals = sales.filter(v => str(v.id) && v.split).map(v => ({...v, anulada: false, devuelta: false, liquidada: false}));
+    const bySale = new Map();
+    if (originals.length) for (const o of PL.buildObligations({sales: originals, locations})) {
+      if (o.kind !== "sale") continue;
+      if (!bySale.has(o.sourceId)) bySale.set(o.sourceId, []);
+      bySale.get(o.sourceId).push({personId: o.payeeId, cents: o.signedAmountCents});
+    }
+    return bySale;
   }
 
   function personExtra(personId) { return personId ? { personId } : {}; }
 
   /* REGLAS 1, 2 y 3: venta propia / consignacion-comision, con impuesto, fiado y reverso. */
-  function entriesForSale(v, locations, errors, out) {
+  function entriesForSale(v, shares, errors, out) {
     const id = str(v.id);
     const cant = v.cantidad == null ? 1 : Number(v.cantidad);
     const total = cents((Number(v.precioUnit) || 0) * (Number.isFinite(cant) ? cant : 1));
@@ -92,7 +94,6 @@
     if (cobrado <= 0) { errors.push({ factKind: "venta", factId: id, motivo: "venta sin importe cobrado" }); return; }
 
     const cashAcct = (v.fiado === true || v.medioPago === "fiado" || (v.info && v.info.formaPago === "fiado")) ? "1100" : "1000"; // Codex 2026-10-07: actual sale field + legacy aliases
-    const shares = sharesOfSale(v, locations);
     const sumShares = shares.reduce((a, s) => a + s.cents, 0);
     /* Parte de la casa = lo cobrado - impuesto - lo que se debe a personas. */
     const casa = cobrado - taxC - sumShares;
@@ -254,13 +255,17 @@
 
     const saleById = new Map(ventas.map((v) => [str(v.id),v]));
     const returnById = new Map(ajustes.filter((a) => a.tipo === "devolucion").map((a) => [str(a.id),a]));
-    ventas.forEach((v) => {
-      const ret = v.devuelta && returnById.get(str(v.devolucionId));
-      // Date the economic reversal in the open return period, not the sale's
-      // original month. Use a projection; never rewrite an input fact.
-      const projected = ret && str(ret.ventaId) === str(v.id) ? Object.assign({},v,{fechaDevolucion:ret.fecha}) : v;
-      if (str(v.id)) entriesForSale(projected, locations, errors, raw);
-    });
+    // Bound the temporary shares projection; never retain one copy for the whole history.
+    for (let i = 0; i < ventas.length; i += 256) {
+      const batch = ventas.slice(i, i + 256), shares = sharesBySale(batch, locations);
+      batch.forEach((v) => {
+        const ret = v.devuelta && returnById.get(str(v.devolucionId));
+        // Date the economic reversal in the open return period, not the sale's
+        // original month. Use a projection; never rewrite an input fact.
+        const projected = ret && str(ret.ventaId) === str(v.id) ? Object.assign({},v,{fechaDevolucion:ret.fecha}) : v;
+        if (str(v.id)) entriesForSale(projected, shares.get(str(v.id)) || [], errors, raw);
+      });
+    }
 
     /* Compromisos por persona (sobre ventas vigentes + ajustes): sirven para ajustes y pagos legados. */
     const obs = PL.buildObligations({ sales: ventas.filter((v) => str(v.id)), adjustments: ajustes.filter((a) => str(a.id)), locations, payouts:inp.payouts || [], payoutConflicts:inp.payoutConflicts || [] });
@@ -281,8 +286,8 @@
     });
     // A cancellation reverses the earning, never cash already paid. The
     // original legacy payment must still be posted once (2026-10-07).
-    const legacyObs = PL.buildObligations({ sales: ventas.map((v) => v.anulada ? { ...v, anulada: false } : v),
-      adjustments: ajustes, locations, payouts:inp.payouts || [], payoutConflicts:inp.payoutConflicts || [] });
+    const legacyObs = ventas.some(v => v.anulada) ? PL.buildObligations({ sales: ventas.map((v) => v.anulada ? { ...v, anulada: false } : v),
+      adjustments: ajustes, locations, payouts:inp.payouts || [], payoutConflicts:inp.payoutConflicts || [] }) : obs;
     entriesForLegacy(legacyObs, allReceipts, raw);
     payouts.forEach((p) => { if (str(p.id)) entriesForPayout(p, errors, raw); });
     gastos.forEach((g) => { if (str(g.id)) entriesForExpense(g, errors, raw); });
