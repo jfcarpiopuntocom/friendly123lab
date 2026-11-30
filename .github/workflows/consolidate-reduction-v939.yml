@@ -1,0 +1,57 @@
+name: Lab v939 consolidate verified reduction
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/consolidate-reduction-v939.yml']
+permissions:
+  contents: write
+jobs:
+  consolidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Combine only verified disjoint changes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123-combined"
+          cd "$RUNNER_TEMP/f123-combined"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-research lab/v939-source-reduction lab/v939-baseline 720eeb5c47f0209ac2a47161a63cdf02a25631d5
+          test "$(git rev-parse origin/lab/v939-research)" = "afa24b8cc00af8054646acb611a37f060acbe6c4"
+          test "$(git rev-parse origin/lab/v939-source-reduction)" = "bbffc6dfc6b4a377b8af6cbddf0930b57729021e"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          test "$(git hash-object docs/mock-backend.js)" = "290a3a2b2d8e172ad89e74427682402a9999f543"
+          test "$(git hash-object test/recovery-vault-real-backend.test.cjs)" = "3694058df12ad1cb21d8d2d8fe296a58a92358ad"
+          git checkout origin/lab/v939-source-reduction -- docs/mock-backend.js test/recovery-vault-real-backend.test.cjs lab/v939-research/legacy-rescue-equivalence.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/recovery-vault-real-backend.test.cjs test/business-read-model.test.js test/payout-ledger-v448.test.js test/commission-partial-balance.test.js lab/v939-research/legacy-rescue-equivalence.test.cjs lab/v939-research/cartera-restoration.property.test.cjs lab/v939-research/payout-graph.property.test.cjs lab/v939-research/daily-count.property.test.cjs lab/v939-research/invariantes.property.test.cjs
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/mock-backend.js|docs/mock-backend.min.js|docs/version-manifest.json|test/recovery-vault-real-backend.test.cjs|lab/v939-research/legacy-rescue-equivalence.test.cjs) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          node - <<'NODE'
+          const fs=require('fs'),crypto=require('crypto'),assert=require('assert/strict');
+          const baseline=JSON.parse(fs.readFileSync('lab/v939-research/canonical-runtime-baseline.json','utf8'));
+          const now=baseline.canonicalRuntime.reduce((n,x)=>n+fs.statSync(x.path).size,0);
+          console.log('LAB_CANONICAL_BUDGET',JSON.stringify({before:baseline.totals.canonicalRuntimeBytes,after:now,delta:now-baseline.totals.canonicalRuntimeBytes}));
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          for(const p of ['mock-backend.min.js','cartera.min.js','core/payout-ledger.min.js','core/business-read-model.min.js'])assert.equal(m.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'));
+          NODE
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: consolidate proven rescue deduplication with optimized runtime'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
