@@ -4382,14 +4382,14 @@
       if (base == null || !Number.isSafeInteger(Number(base)) || !pn || typeof pn !== "object" || Array.isArray(pn)) return;
       var ep = typeof epoch === "string" && epoch.length <= 160 ? epoch : "";
       var key = ep ? JSON.stringify([Number(base),ep]) : String(Number(base));
-      var prev = out[key] || {}, acc = Object.assign({}, prev.pn || {});
+      var prev = out[key] || {}, acc = Object.assign(Object.create(null), prev.pn || {});
       Object.keys(pn).sort().forEach(function (id) {
         if (!id || id.length > 120) return;
         var v = pn[id] || {}, add = Number(v.add), sub = Number(v.sub), p = acc[id] || {};
         if (!Number.isSafeInteger(add) || !Number.isSafeInteger(sub) || add < 0 || sub < 0) return;
         acc[id] = { add: Math.max(Number(p.add) || 0, add), sub: Math.max(Number(p.sub) || 0, sub) };
       });
-      out[key] = { base: Number(base), pn: acc, ts: Math.max(Number(prev.ts) || 0, Number(ts) || 0),
+      out[key] = { base: Number(base), pn: {...acc}, ts: Math.max(Number(prev.ts) || 0, Number(ts) || 0),
         ...(ep ? {epoch:ep} : {}) };
     }
     [a,b].forEach(function (source) {
@@ -4459,7 +4459,7 @@
         !Number.isSafeInteger(add) || !Number.isSafeInteger(sub) || add < 0 || sub < 0) return;
     var byProduct = hechos[pid] || (hechos[pid] = Object.create(null));
     var groupKey = JSON.stringify([base, epoch]);
-    var byBase = byProduct[groupKey] || (byProduct[groupKey] = { base: base, epoch: epoch, pn: {}, ts: 0 });
+    var byBase = byProduct[groupKey] || (byProduct[groupKey] = { base: base, epoch: epoch, pn: Object.create(null), ts: 0 });
     var old = byBase.pn[actor] || { add: 0, sub: 0 };
     byBase.pn[actor] = { add: Math.max(old.add, add), sub: Math.max(old.sub, sub) };
     byBase.ts = Math.max(byBase.ts, Number(w.t) || 0);
@@ -4552,7 +4552,7 @@
       // A winning whole-product value is not proof that all its counters belong
       // to this physical epoch. When independent epoch witnesses conflict,
       // derive the active counters from the epoch-scoped witness index only.
-      var pn = Object.assign({}, epoch ? vistos.pn : (p.stockPN || {}));
+      var pn = Object.assign(Object.create(null), epoch ? vistos.pn : (p.stockPN || {}));
       Object.keys(vistos.pn).forEach(function (actor) {
         var old = pn[actor] || {}, newValue = vistos.pn[actor];
         pn[actor] = { add: Math.max(Number(old.add) || 0, newValue.add),
@@ -4563,7 +4563,7 @@
       }, 0);
       if (!Number.isSafeInteger(neto)) return e ? Object.assign({}, p, { stockEvidencias: e }) : p;
       return Object.assign({}, p, {
-        stockBase: b, stockPN: pn, stockActual: Math.max(0, neto),
+        stockBase: b, stockPN: {...pn}, stockActual: Math.max(0, neto),
         stockDeficit: neto < 0 ? -neto : 0,
         stockTs: Math.max(Number(p.stockTs) || 0, vistos.ts),
         ...(e ? { stockEvidencias: e } : {})
@@ -4832,13 +4832,13 @@
                 }
                 var base = baseMia !== null ? baseMia : basePrev;
                 if (_samePhysicalEpoch && !conflictoBase && base !== null && Number.isFinite(base)) {
-                  var pn = Object.assign({}, prev.stockPN || {});
+                  var pn = Object.assign(Object.create(null), prev.stockPN || {});
                   Object.keys(r.stockPN || {}).forEach(function (id) {
                     var antes = pn[id] || {}, nuevo = r.stockPN[id] || {};
                     pn[id] = { add: Math.max(Number(antes.add) || 0, Number(nuevo.add) || 0),
                                sub: Math.max(Number(antes.sub) || 0, Number(nuevo.sub) || 0) };
                   });
-                  r = Object.assign({}, r, { stockBase: base, stockPN: pn });
+                  r = Object.assign({}, r, { stockBase: base, stockPN: {...pn} });
                   r.stockActual = Math.max(0, base + Object.keys(pn).reduce(function (n, id) {
                     return n + (Number(pn[id].add) || 0) - (Number(pn[id].sub) || 0);
                   }, 0));
