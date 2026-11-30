@@ -1,0 +1,71 @@
+name: Lab v941 restoration and allocation port
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-cartera-restore-alloc.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Reproduce original failures and verify exact candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 86c387228d19d231de6bf0ba5c5626efb15077b7 671da6c3b22f274e5417a2bf14d7b2216d1b3296
+          git checkout -b lab/live-v941-cartera-restore-alloc-1130 671da6c3b22f274e5417a2bf14d7b2216d1b3296
+          git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git b8bd538dff03569a965cfabfe5faf46f81edc626
+          npm ci --ignore-scripts --no-audit --no-fund
+          git show 86c387228d19d231de6bf0ba5c5626efb15077b7:docs/cartera.js > "$RUNNER_TEMP/old.js"
+          cp docs/cartera.js "$RUNNER_TEMP/new.js"
+          cp "$RUNNER_TEMP/old.js" docs/cartera.js
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='inherited property|12000 undo|separator in payment|injective pair' lab/v939-research/cartera-restoration.property.test.cjs lab/v939-research/cartera-allocation-tuples.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$red" = 1
+          grep -F '# fail 4' "$RUNNER_TEMP/red"
+          grep -F 'Maximum call stack size exceeded' "$RUNNER_TEMP/red"
+          cp "$RUNNER_TEMP/new.js" docs/cartera.js
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=40000 --test-reporter=tap test/customer-debt-follows-sale.test.js test/customer-debt-sale-link.test.js test/customer-debt-double-entry.test.js test/sale-credit-corrections-v489.test.js test/fiado-durable-venta-v519.test.js test/fiados-pagado-por-consumo-v557.test.js lab/v939-research/cartera-restoration.property.test.cjs lab/v939-research/cartera-allocation-tuples.property.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),assert=require('assert/strict'),crypto=require('crypto');
+          const load=s=>new Function('window',s+';return window.AMG.Cartera;')({});
+          const a=load(fs.readFileSync(process.env.RUNNER_TEMP+'/old.js','utf8')),b=load(fs.readFileSync('docs/cartera.js','utf8')),min=load(fs.readFileSync('docs/cartera.min.js','utf8'));
+          const chain=Array.from({length:3000},(_,i)=>({id:'s'+i,clienteId:'syn',fecha:'2026-11-25',cantidad:1,precioUnit:10,anulada:i<2999,restauracionDe:i?'s'+(i-1):undefined,info:{formaPago:'fiado',fiadoAtomico:true}}));
+          const charges=Array.from({length:30000},(_,i)=>({id:'c'+i,tipo:'cartera_cargo',ts:i*2001,datos:{clienteId:'syn',monto:1,motivo:'c'+i}}));
+          const med=x=>x.slice().sort((a,b)=>a-b)[2];
+          for(const [label,h,v] of [['restoration',[],chain],['charges',charges,[]]]){
+            assert.deepEqual(a.calcularSaldo(h,'syn',v),b.calcularSaldo(h,'syn',v));
+            assert.deepEqual(min.calcularSaldo(h,'syn',v),b.calcularSaldo(h,'syn',v));
+            const t=[],u=[];function time(f){const k=performance.now();f.calcularSaldo(h,'syn',v);return performance.now()-k}
+            for(let i=0;i<5;i++){if(i%2){u.push(time(b));t.push(time(a))}else{t.push(time(a));u.push(time(b))}}
+            console.log('LAB_V941_CARTERA',JSON.stringify({label,before:med(t),after:med(u),ratio:med(t)/med(u),t,u}));
+          }
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          assert.equal(m.files['./cartera.min.js'],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/cartera.min.js')).digest('hex'));
+          console.log('SOURCE_DELTA',fs.statSync('docs/cartera.js').size-fs.statSync(process.env.RUNNER_TEMP+'/old.js').size);
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in docs/cartera.min.js|docs/version-manifest.json) ;; *) echo "Unexpected changed file: $p"; exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab v941: regenerate verified cartera bundle and manifest'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-cartera-restore-alloc-1130
+          git rev-parse HEAD
