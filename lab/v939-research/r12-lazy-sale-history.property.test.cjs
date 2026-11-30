@@ -17,8 +17,8 @@ function appFor(source){
  window.__T={ventas,promotoras,split:calcularSplitVenta,
   routeSplit:(ubicP,_mesVenta,montoBruto,pctProducto)=>{ ${instrumented} return calcularSplitVenta(ubicP,montoBruto,acumuladoPrevio,0,pctProducto); }};
  `+source.slice(i);
- const read=fs.readFileSync;fs.readFileSync=function(p,...args){return typeof p==='string'&&/mock-backend\\.js$/.test(p)?source:read.call(fs,p,...args)};
- try{return browser()}finally{fs.readFileSync=read}
+ const read=fs.readFileSync;fs.readFileSync=function(p,...args){return typeof p==='string'&&p.endsWith('mock-backend.js')?source:read.call(fs,p,...args)};
+ try{const app=browser();assert.ok(app.__T&&app.__historyReads===0,'instrumented exact source must actually load');return app}finally{fs.readFileSync=read}
 }
 const flat={id:'lab-rack',tipo:'socio',comisionSocio:40};
 const tiers={...flat,metaMensual:1000,escalasComision:[{hasta:50,comision:10},{hasta:100,comision:20},{hasta:200,comision:30}]};
