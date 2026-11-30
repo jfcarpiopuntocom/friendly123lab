@@ -23,6 +23,9 @@ jobs:
           git fetch --depth=1 origin lab/v939-research lab/v939-baseline
           test "$(git rev-parse origin/lab/v939-research)" = "bf97771c1d96614e34e0113cf7821e2681bb4572"
           git checkout -b lab/v939-research origin/lab/v939-research
+          # Recover the exact v459 oracle required by the historical tests, read-only.
+          git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git b8bd538dff03569a965cfabfe5faf46f81edc626
+          test "$(git rev-parse b8bd538)" = "b8bd538dff03569a965cfabfe5faf46f81edc626"
           npm ci --ignore-scripts --no-audit --no-fund
           set +e
           node --test --test-reporter=tap --test-name-pattern='inherited property|12000 undo' lab/v939-research/cartera-restoration.property.test.cjs > "$RUNNER_TEMP/restore-red.log" 2>&1
