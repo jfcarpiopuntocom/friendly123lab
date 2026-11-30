@@ -23,7 +23,7 @@
   }
   function money(c) { return +(Number(c || 0) / 100).toFixed(2); }
   function monthOf(iso) { return String(iso || "").slice(0, 7); }
-  function key(kind, id, payeeId) { return [kind, String(id || ""), String(payeeId || "__unassigned__")].join("|"); }
+  function key(kind, id, payeeId) { return JSON.stringify([kind, String(id || ""), payeeId ? String(payeeId) : null]); }
   // 2026-10-07: old importers know sale/adjustment only. Keep the logical
   // void identity in additive metadata, without editing any original fact.
   function itemKey(it) {
