@@ -1,0 +1,44 @@
+name: Lab F12 ficha digest cost and migration budget
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/ficha-digest-cost-v939.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Measure real indexing functions and first migration cost
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin b1dfef1ab3cd1a26c2a653e5060d16b59b64101f f2e96fc1b37f9431263d84e9916904cd649bee81
+          git checkout --detach b1dfef1ab3cd1a26c2a653e5060d16b59b64101f
+          node - <<'NODE'
+          const cp=require('child_process'),{webcrypto}=require('crypto'),assert=require('assert/strict');
+          function load(ref,state){
+            const s=cp.execFileSync('git',['show',ref+':docs/sync-realtime.js'],{encoding:'utf8'});
+            const a=s.indexOf('  var FICHAS_COLS = ['),b=s.indexOf('  async function publicarFichas()',a);
+            assert.ok(a>=0&&b>a);
+            return new Function('window','localStorage','salaIdActual','ws','crypto','TextEncoder',s.slice(a,b)+';return {registrosFichas,firmasActuales};')({OCSync:{estadoParaFichas:()=>state}},{getItem:()=>null,setItem(){}},'lab',null,webcrypto,TextEncoder);
+          }
+          const make=i=>({id:'sale-'+i,productoId:'p'+(i%1000),ubicacionId:'u'+(i%40),cantidad:1,precioUnit:35,costoUnit:10,fecha:'2026-11-30T12:00:00Z',opId:'op-'+i,split:{montoBruto:35,montoComisionSocio:7,montoNetoDueno:28}});
+          const state={productos:Array.from({length:1000},(_,i)=>({id:'p'+i,nombre:'synthetic item '+i,precio:35,stockActual:20})),ventas:Array.from({length:8000},(_,i)=>make(i)),payouts:Array.from({length:1000},(_,i)=>({id:'r'+i,opId:'pay-'+i,payeeId:'p',locationId:'u',amountCents:700,status:'paid',items:[{kind:'sale',sourceId:'sale-'+i,payeeId:'p',amountCents:700}]}))};
+          (async()=>{
+            const engines=[load('b1dfef1ab3cd1a26c2a653e5060d16b59b64101f',state),load('f2e96fc1b37f9431263d84e9916904cd649bee81',state)],times=[[],[]];
+            for(const e of engines)await e.firmasActuales();
+            for(let i=0;i<7;i++)for(const j of i%2?[1,0]:[0,1]){const t=performance.now();await engines[j].firmasActuales();times[j].push(performance.now()-t)}
+            const old=await engines[0].firmasActuales(),now=await engines[1].firmasActuales(),records=await engines[1].registrosFichas();
+            const dirty=Object.keys(records).filter(k=>records[k].firma!==old[k]);
+            let chunks=0,n=0,chars=0;
+            for(const k of dirty){const size=records[k].tam;if(!chunks||n+size>48000){chunks++;n=0}n+=size;chars+=size}
+            const med=a=>a.slice().sort((x,y)=>x-y)[3];
+            assert.equal(Object.keys(records).length,10000);
+            console.log('LAB_FICHA_COST',JSON.stringify({records:Object.keys(records).length,before:times[0],after:times[1],oldP50:med(times[0]),newP50:med(times[1]),slowdown:med(times[1])/med(times[0]),oldSignatureBytes:Buffer.byteLength(JSON.stringify(old)),newSignatureBytes:Buffer.byteLength(JSON.stringify(now)),dirty:dirty.length,rawJsonChars:chars,estimatedRelayOps:chunks,minSendRounds:Math.ceil(chunks/40)}));
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
