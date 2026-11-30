@@ -1,0 +1,46 @@
+name: Lab v941 L21 legacy rescue equivalence
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l21-rescue.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Preserve exact recovery side effects and historical regressions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 7f24a556b81878b08763e886982796093460e908 bf1a3375108e40fadd518ddf3fccf9bb6f987880
+          git checkout -b lab/live-v941-l21-rescue-equivalence-1130 bf1a3375108e40fadd518ddf3fccf9bb6f987880
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/recovery-vault-real-backend.test.cjs test/recovery-vault-origin.test.cjs test/ab-transaction-recovery.test.cjs test/v523-rescate.test.js lab/v941-research/legacy-rescue-equivalence.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const path='docs/mock-backend.js',old=cp.execFileSync('git',['show','7f24a556b81878b08763e886982796093460e908:'+path]),now=fs.readFileSync(path);
+          console.log('L21_SOURCE',JSON.stringify({before:old.length,after:now.length,saved:old.length-now.length}));
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));assert.equal(m.files['./mock-backend.min.js'],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/mock-backend.min.js')).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in docs/mock-backend.min.js|docs/version-manifest.json) ;; *) echo "Unexpected changed file: $p"; exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab L21: rebuild verified legacy rescue helper'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-l21-rescue-equivalence-1130
+          git rev-parse HEAD
