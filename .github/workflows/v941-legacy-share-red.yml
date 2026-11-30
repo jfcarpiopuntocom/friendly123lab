@@ -1,0 +1,31 @@
+name: Lab legacy positional attribution witness
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-legacy-share-red.yml']
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin c56aa519758a7d16d3b69ddafc5bb8c9eea29489
+          git checkout --detach c56aa519758a7d16d3b69ddafc5bb8c9eea29489
+          set +e
+          node --test --test-reporter=tap lab/v941-research/legacy-share-attribution.red.cjs > "$RUNNER_TEMP/red" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$code" = 1
+          grep -F 'ok 1 - control: explicit legacy roles' "$RUNNER_TEMP/red"
+          grep -F 'position-only attribution is ambiguous' "$RUNNER_TEMP/red"
+          grep -F 'filtered attribution must be unknown' "$RUNNER_TEMP/red"
+          grep -F '# pass 1' "$RUNNER_TEMP/red"
+          grep -F '# fail 2' "$RUNNER_TEMP/red"
