@@ -153,11 +153,24 @@
 
   function payoutAppliedMap(payouts) {
     const paid = new Map();
+    // Common path stays Number; promote only before a safe-integer sum would
+    // lose cents. A later reversal can bring a large intermediate back into range.
+    function add(k, delta) {
+      const prev = paid.get(k) || 0;
+      if (Number.isSafeInteger(delta)) {
+        if (typeof prev === "bigint") { paid.set(k, prev + BigInt(delta)); return; }
+        const next = prev + delta;
+        if (Number.isSafeInteger(prev) && !Number.isSafeInteger(next)) {
+          paid.set(k, BigInt(prev) + BigInt(delta)); return;
+        }
+      }
+      paid.set(k, Number(prev) + delta);
+    }
     (Array.isArray(payouts) ? payouts : []).forEach((p) => {
       if (!p || !p.id || p.status !== "paid" || p.reversalOf) return;
       (Array.isArray(p.items) ? p.items : []).forEach((it) => {
         const k = itemKey(it);
-        paid.set(k, (paid.get(k) || 0) + appliedCents(it));
+        add(k, appliedCents(it));
       });
     });
     /* A reversal is append-only: it restores exactly the amounts listed. */
@@ -165,13 +178,13 @@
       if (!p || p.status !== "paid" || !p.reversalOf) return;
       (Array.isArray(p.items) ? p.items : []).forEach((it) => {
         const k = itemKey(it);
-        paid.set(k, (paid.get(k) || 0) - appliedCents(it));
+        add(k, -appliedCents(it));
       });
     });
     // Sum every signed reversal before projecting the legacy nonnegative
     // balance. Clamping each intermediate step makes sync arrival order
     // change the result when a recovery and its refund are both reversed.
-    paid.forEach((amount, k) => paid.set(k, Math.max(0, amount)));
+    paid.forEach((amount, k) => paid.set(k, Math.max(0, Number(amount))));
     return paid;
   }
 
