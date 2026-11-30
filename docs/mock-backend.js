@@ -2591,7 +2591,11 @@
       t = { pct: pp, pctCasa: +(100 - pp).toFixed(2), lectura: "asociado", modalidad: pp >= 50 ? "artista" : "vendedor",
         origen: "producto", fuenteId: u.id, contribFija: 0, escalas: [], metaMensual: 0, minimoGarantizado: 0, base: "bruto", avisos: [] };
     }
-    return repartir(t, montoBruto, acumuladoPrevio, costoTotal);
+    // Only active goal tiers consume monthly history; ordinary sales do not.
+    const acumulado = typeof acumuladoPrevio === "function"
+      ? (t && t.escalas.length && t.metaMensual ? acumuladoPrevio() : 0)
+      : acumuladoPrevio;
+    return repartir(t, montoBruto, acumulado, costoTotal);
   }
   /* B3 (corrida Hugo/Paco/Luis, 2026-09-24). REGLA DURA de JFC: la comision se
      sella en la venta el dia que se hace; cambiar el trato despues NUNCA
@@ -7891,7 +7895,7 @@
               : (precioEntrada != null ? precioEntrada : ((_esTicket && Number.isFinite(_pagado) && _pagado > 0) ? _pagado : rebajaDe(p).precio)));
         const montoBruto = precioEfectivo * cant;
         const _mesVenta = fechaLocalDe(_fechaVentaIso || new Date().toISOString()).slice(0, 7);
-        const acumuladoPrevio = ubicP ? ventasActivas()
+        const acumuladoPrevio = () => ubicP ? ventasActivas()
           .filter(v => v.ubicacionId === ubicP.id && esDelMes(v.fecha, _mesVenta, v.relojDesfaseMs))
           .reduce((s, v) => s + v.precioUnit * v.cantidad, 0) : 0;
         /* DISEÑO JFC (2026-09-22): COUNTER SALE pertenece íntegramente a la
