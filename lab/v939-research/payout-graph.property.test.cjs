@@ -26,3 +26,28 @@ test('transitive conflict is retained in one-shot merge',()=>{
  assert.deepEqual(merged,old.mergePaymentEvidence(list));
  }
 });
+
+test('1500 legacy-flag, reversal and hold histories keep complete obligation projection',()=>{
+ const r=rng();
+ for(let i=0;i<1500;i++){
+ const sales=Array.from({length:r(25)},(_,j)=>({id:'s'+j,ubicacionId:'r',promotoraId:'p',fecha:'2026-11-01',split:{montoComisionSocio:1+r(10)},liquidada:r(2)===0,anulada:r(9)===0,direccionComision:r(7)===0?'asociadoPaga':'casaPaga'}));
+ const payouts=sales.flatMap((v,j)=>r(3)?[{...fixture,id:'p'+j,opId:'op'+j,items:[{...fixture.items[0],sourceId:v.id}]}]:[]);
+ for(const p of payouts.slice())if(r(4)===0)payouts.push({...p,id:'rev'+p.id,opId:'rev'+p.opId,reversalOf:p.id});
+ const input={sales,payouts,locations:[{id:'r',promotoraId:'p'}],month:'2026-11',holdDays:r(2)?7:0,asOf:'2026-11-04T00:00:00Z'};
+ assert.deepEqual(R.buildObligations(input),old.buildObligations(input),'history '+i);
+ assert.deepEqual(R.balancesByPayee(input),old.balancesByPayee(input),'balance '+i);
+ }
+});
+test('historical audit: generated partial payments conserve due, retry idempotence and reject excess',()=>{
+ const r=rng();
+ for(let i=0;i<1000;i++){
+ const due=1+r(50000),amount=1+r(due);
+ const input={sales:[{id:'s',fecha:'2026-11-01',ubicacionId:'r',promotoraId:'p',split:{montoComisionSocio:due/100}}],locations:[{id:'r',promotoraId:'p'}],payouts:[],month:'2026-11',locationId:'r',payeeId:'p',id:'p',opId:'unique',amountCents:amount,method:'efectivo'};
+ const planned=R.planPayout(input);assert.ok(planned.payout,JSON.stringify(planned));
+ const next={...input,payouts:[planned.payout]};
+ assert.equal(R.balancesByPayee(next)[0].dueCents,due-amount);
+ assert.equal(R.planPayout(next).existing,true);
+ const excess=R.planPayout({...input,amountCents:due+1});assert.equal(excess.status,409);
+ assert.equal(R.ledgerAnomalies([planned.payout]).length,0);
+ }
+});
