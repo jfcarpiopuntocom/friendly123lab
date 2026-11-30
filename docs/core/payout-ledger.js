@@ -127,40 +127,25 @@
     return String((v && v.promotoraId) || (location && location.promotoraId) || "") || null;
   }
 
+  function obligationsForFact(kind, fact, parts, fallbackPayee, fallbackAmount) {
+    const reparto = Array.isArray(parts) ? parts.filter(Boolean) : [];
+    return (reparto.length ? reparto : [null]).map((r, i) => ({
+      kind, sourceId: String(fact.id), payeeId: r ? String(r.promotoraId || "") || null : fallbackPayee(),
+      amountCents: cents(r ? r.monto : fallbackAmount),
+      order: String(fact.fecha || "") + "|" + String(i).padStart(4, "0"),
+      locationId: String(fact.ubicacionId || ""), legacyPaid: !!fact.liquidada
+    })).filter(x => x.amountCents !== 0);
+  }
+
   function obligationsForSale(v, location) {
-    // A paid return keeps its original earning/payment; its dated negative
-    // adjustment reverses the earning. Dropping both loses paid history.
+    // Preserve the original earning and payment of a return; its dated adjustment reverses the earning.
     if (!v || !v.id || !v.split || v.anulada) return [];
-    const reparto = Array.isArray(v.split.reparto) ? v.split.reparto.filter(Boolean) : [];
-    if (reparto.length) {
-      return reparto.map((r, i) => ({
-        kind: "sale", sourceId: String(v.id), payeeId: String(r.promotoraId || "") || null,
-        amountCents: cents(r.monto), order: String(v.fecha || "") + "|" + String(i).padStart(4, "0"),
-        locationId: String(v.ubicacionId || ""), legacyPaid: !!v.liquidada
-      })).filter((x) => x.amountCents !== 0);
-    }
-    return [{
-      kind: "sale", sourceId: String(v.id), payeeId: payeeForSale(v, location),
-      amountCents: cents(v.split.montoComisionSocio), order: String(v.fecha || "") + "|0000",
-      locationId: String(v.ubicacionId || ""), legacyPaid: !!v.liquidada
-    }].filter((x) => x.amountCents !== 0);
+    return obligationsForFact("sale", v, v.split.reparto, () => payeeForSale(v, location), v.split.montoComisionSocio);
   }
 
   function obligationsForAdjustment(a, sale, location) {
     if (!a || !a.id) return [];
-    const reparto = Array.isArray(a.reparto) ? a.reparto.filter(Boolean) : [];
-    if (reparto.length) {
-      return reparto.map((r, i) => ({
-        kind: "adjustment", sourceId: String(a.id), payeeId: String(r.promotoraId || "") || null,
-        amountCents: cents(r.monto), order: String(a.fecha || "") + "|" + String(i).padStart(4, "0"),
-        locationId: String(a.ubicacionId || ""), legacyPaid: !!a.liquidada
-      })).filter((x) => x.amountCents !== 0);
-    }
-    return [{
-      kind: "adjustment", sourceId: String(a.id), payeeId: payeeForSale(sale, location),
-      amountCents: cents(a.montoComisionSocio), order: String(a.fecha || "") + "|0000",
-      locationId: String(a.ubicacionId || ""), legacyPaid: !!a.liquidada
-    }].filter((x) => x.amountCents !== 0);
+    return obligationsForFact("adjustment", a, a.reparto, () => payeeForSale(sale, location), a.montoComisionSocio);
   }
 
   function payoutAppliedMap(payouts) {
@@ -404,7 +389,7 @@
     const map = new Map();
     obs.forEach((o) => {
       const pid = o.payeeId || null;
-      const k = String(pid || "__unassigned__");
+      const k = pid;
       const row = map.get(k) || { payeeId: pid, dueCents: 0, earnedCents: 0, paidCents: 0, heldCents: 0, heldUntil: null, obligations: [] };
       row.heldCents += Number(o.heldCents) || 0;
       if (o.heldUntil && (!row.heldUntil || o.heldUntil < row.heldUntil)) row.heldUntil = o.heldUntil; // la proxima que se libera
