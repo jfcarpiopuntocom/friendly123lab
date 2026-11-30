@@ -1,0 +1,51 @@
+name: Lab v939 checkpoint contract diagnosis
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/diagnose-checkpoint-v939.yml']
+permissions:
+  contents: read
+jobs:
+  baseline-and-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Compare unchanged and deduplicated backend on failed product creation
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/checkpoint"
+          cd "$RUNNER_TEMP/checkpoint"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 720eeb5c47f0209ac2a47161a63cdf02a25631d5 af82413878121f945f628961b2c1b6114f04cca4
+          git checkout --detach 720eeb5c47f0209ac2a47161a63cdf02a25631d5
+          npm ci --ignore-scripts --no-audit --no-fund
+          for ref in 720eeb5c47f0209ac2a47161a63cdf02a25631d5 af82413878121f945f628961b2c1b6114f04cca4; do
+            git checkout --detach "$ref"
+            echo "CHECKPOINT_REF $ref"
+            set +e
+            node --test --test-reporter=tap --test-name-pattern='unpublishable state answers 409' test/recovery-vault-real-backend.test.cjs
+            status=$?
+            set -e
+            echo "CHECKPOINT_HISTORIC_TEST_EXIT $status"
+            node - <<'NODE'
+          const assert=require('node:assert/strict'),{browser}=require('./test/helpers/browser.cjs');
+          (async()=>{
+            const m=new Map([['f123_owned',JSON.stringify({instanceId:'SYNTHETIC',licenseCode:'F123-TEST-A'})]]);
+            let fail=false;const ls={get length(){return m.size},key:i=>[...m.keys()][i],getItem:k=>m.get(k)??null,setItem(k,v){if(fail)throw Error('quota');m.set(k,String(v))},removeItem:k=>m.delete(k)};
+            const w=browser(ls);w.OCAuth={rolActual:()=> 'dueno'};
+            const rack=await w.request('/api/ubicaciones','POST',{nombre:'Vault rack',tipo:'socio'});
+            await w.request('/api/productos','POST',{nombre:'Vault cup',barcode:'VAULT-1',precio:10,costo:2,stockInicial:5,ubicacionId:rack.id});
+            const before=await w.request('/api/respaldo/exportar?confirmado=1&completo=1');
+            fail=true;
+            const res=await w.fetch('/api/productos',{method:'POST',body:JSON.stringify({nombre:'Lost write',barcode:'VAULT-3',precio:1,costo:1,stockInicial:1,ubicacionId:rack.id})});
+            const result=await res.json();
+            const exported=await w.fetch('/api/respaldo/exportar?confirmado=1&completo=1');const after=await exported.json();
+            console.log('CHECKPOINT_DIAGNOSIS',JSON.stringify({creationStatus:res.status,code:result.code,exportStatus:exported.status,lostProduct:after.productos?.some(p=>p.barcode==='VAULT-3'),sameProducts:JSON.stringify(before.productos)===JSON.stringify(after.productos),sameSales:JSON.stringify(before.ventas)===JSON.stringify(after.ventas),sameMovements:JSON.stringify(before.movimientos)===JSON.stringify(after.movimientos),sameBusinessCut:JSON.stringify(before)===JSON.stringify(after)}));
+            assert.ok(res.status>=400,'write must not be acknowledged');
+            if(exported.status===200){assert.deepEqual(after,before,'only exact prior confirmed state may be exported');}
+            else assert.equal(exported.status,409);
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
+          done
