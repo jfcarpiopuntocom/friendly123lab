@@ -73,7 +73,7 @@
       // Preserve payee, ROLE and amount, but never treat list position as money.
       Array.isArray(v.reparto)?v.reparto.map(function(r){
         return [String(r&&(r.promotoraId||r.payeeId)||""),String(r&&r.rol||""),finite(r&&r.monto)];
-      }).sort(function(a,b){return JSON.stringify(a).localeCompare(JSON.stringify(b));}):null
+      }).map(function(part){return JSON.stringify(part);}).sort():null
     ]);
   }
   function associateAttribution(v){
