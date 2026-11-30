@@ -136,7 +136,7 @@
     "./dashboard-main.min.css": "sha256-144daf5812ec1af75b05ba165912b10365146a6e953c6c3725774310376e195f",
     "./dashboard-main.min.js": "sha256-87a2b0c08e8c5fa0ea005eebec8ef61ec4ddc705183bc4dab0bd822e2e85fdaf",
     "./core/hechos-chain-readonly.js": "sha256-8fd607dca2a1622514da97dc356e6309f707c8406c50b50d7bb3b0d4d7b59814",
-    "./core/commission-history.js": "sha256-f8de50543dabaa39d5477a6ddc41526dbf47ddcbc7554d577ba07d6ceea99cf7",
+    "./core/commission-history.js": "sha256-9d62d902a31d4a67ea7b87a4c4bb363ab97ac949591872ebfe2a7e2f877b0e35",
     "./core/business-read-model.js": "sha256-655435dd3f038e4d29e20b5c5599aeef10ee8db0468ec843fd4f5f5ae01a8688",
     "./core/demo-huellas.js": "sha256-c7091f4114f78cc8948b01bc80093940d4a69d071948c4622840b9bc2bf8d735",
     "./core/payout-ledger.js": "sha256-7d858b24608cdf90fb43a94fa3eac3e69a8970f844f83ef2443a7fd3c0b7d0d1",
