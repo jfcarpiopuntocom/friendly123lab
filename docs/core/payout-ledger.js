@@ -113,13 +113,13 @@
     // Older receipts without authorRole keep the existing compatibility path.
     if(p.authorRole!=null && !['dueno','admin','demo'].includes(p.authorRole))return 'Payment author has no owner/admin authorization metadata.';
     if(role && !['dueno','admin','demo'].includes(role) && !['dueno','admin','demo'].includes(p.authorRole))return 'Payment has no owner/admin authorization metadata.';
-    let net=0;
+    let net=0n;
     for(const it of p.items){
       if(!it || !['sale','adjustment','void'].includes(it.kind) || typeof it.sourceId!=='string' || !it.sourceId ||
          !Number.isSafeInteger(it.amountCents) || it.amountCents<=0 || (it.payeeId || null)!==(p.payeeId || null))return 'Invalid covered payment item.';
-      net+=(it.offset===true?-1:1)*it.amountCents;
+      net+=BigInt(it.offset===true?-it.amountCents:it.amountCents);
     }
-    if(!Number.isSafeInteger(net) || net!==p.amountCents)return 'Payment items do not reconcile to cash paid.';
+    if(net!==BigInt(p.amountCents))return 'Payment items do not reconcile to cash paid.';
     return null;
   }
 
