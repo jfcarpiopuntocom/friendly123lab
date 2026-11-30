@@ -734,9 +734,12 @@
         if (op && op.tipo === TIPO_FICHAS) {
           try {
             if (op.deviceId !== deviceId() && window.OCSync && window.OCSync.aplicarFichas) {
-              var _antes = firmasActuales();
+              var vigenteFicha = function () { return miGeneracion === _conexionGeneracion && ws === _socketDeEstaConexion && codigoCuadernoActivo() === codigoNorm; };
+              var fkFicha = claveFirmasFichas(), _antes = await firmasActuales();
+              if (!vigenteFicha()) return;
               var _rf = window.OCSync.aplicarFichas(op.payload);
-              marcarFichasRecibidas(_antes, op.payload);
+              if (_rf && _rf.ok === true) await marcarFichasRecibidas(_antes, op.payload, fkFicha, vigenteFicha);
+              if (!vigenteFicha()) return;
               if (typeof window.cargarInventario === "function") window.cargarInventario();
               if (_rf && _rf.ok && (_rf.agregadasU || _rf.agregadosP || _rf.actualizados || _rf.ventasAgregadas || _rf.clientesAgregados || _rf.promotorasAgregadas || _rf.sucursalesAgregadas || (op.payload && Array.isArray(op.payload.hechos) && op.payload.hechos.length))) {
                 try { window.dispatchEvent(new CustomEvent("oc-sync-merge", { detail: { perchas: _rf.agregadasU || 0, productos: _rf.agregadosP || 0, actualizados: _rf.actualizados || 0, ventas: _rf.ventasAgregadas || 0, clientes: _rf.clientesAgregados || 0, origen: "fichas" } })); } catch (_) {}
@@ -1537,7 +1540,7 @@
     ["clientes", "c:"], ["promotoras", "pr:"], ["sucursales", "su:"],
     ["categorias", "cat:"], ["ajustes", "aj:"], ["ventas", "v:"],
     ["gastos", "g:"], ["ajustesComision", "ac:"], ["payouts", "pay:"],
-    ["payoutConflicts", "pc:"], ["payoutQuarantine", "pq:"], ["transferencias", "tr:"],
+    ["payoutConflicts", "pc:"], ["payoutQuarantine", "pq:"], ["payoutAliases", "pa:"], ["transferencias", "tr:"],
     ["actividad", "act:"]
   ];
   function yjsAtascado() {
@@ -1549,43 +1552,63 @@
     var layer = w && w.relayLayer;
     return "f123_fichas_" + salaIdActual + (layer === "f123_relay_cupo_cf_v1" ? "_cf_v1" : "");
   }
-  function firmaFicha(x) { var s = JSON.stringify(x), h = 5381; for (var i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return h.toString(36); }
-  function leerFirmasFichas(key) { try { return JSON.parse(localStorage.getItem(key || claveFirmasFichas()) || "{}") || {}; } catch (_) { return {}; } }
-  function idDeFicha(x, pref) {
-    if (x && x.id != null && x.id !== "") return String(x.id);
-    return pref + firmaFicha(x);
+  // LAB candidate: never use a 32-bit digest as evidence of delivery.
+  // Identity of financial records includes content, not just a reused receipt ID.
+  async function firmaFicha(serialized) {
+    var digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(serialized));
+    return "sha256:" + Array.from(new Uint8Array(digest), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
   }
-  function registrosFichas(hechosLista) {
-    var s = window.OCSync && window.OCSync.estadoParaFichas
-      ? window.OCSync.estadoParaFichas()
-      : (window.OCSync && window.OCSync.estadoParaCheckpoint ? window.OCSync.estadoParaCheckpoint() : null);
-    var out = {};
+  function leerFirmasFichas(key) { try { return JSON.parse(localStorage.getItem(key || claveFirmasFichas()) || "{}") || {}; } catch (_) { return {}; } }
+  function identidadPorContenido(lista) {
+    return lista === "payouts" || lista === "payoutConflicts" || lista === "payoutQuarantine" || lista === "payoutAliases";
+  }
+  async function indexarFichas(entradas) {
+    var out = Object.create(null);
+    // Bound concurrent digests; a full notebook must not enqueue thousands of crypto jobs at once.
+    for (var i = 0; i < entradas.length; i += 128) {
+      await Promise.all(entradas.slice(i, i + 128).map(async function (e) {
+        var serial = JSON.stringify(e.registro), firma = await firmaFicha(serial);
+        var dato = e.registro.dato, k = e.pref;
+        if (dato) k += !identidadPorContenido(e.registro.lista) && dato.id != null && dato.id !== "" ? String(dato.id) : firma;
+        out[k] = { registro: JSON.parse(serial), firma: firma, tam: serial.length };
+      }));
+    }
+    return out;
+  }
+  function entradasFichas(s, hechosLista) {
+    var out = [];
     if (!s) return out;
     FICHAS_COLS.forEach(function (par) {
       (s[par[0]] || []).forEach(function (item) {
-        if (!item) return;
-        out[par[1] + idDeFicha(item, par[1])] = { lista: par[0], dato: item };
+        if (item) out.push({pref:par[1], registro:{lista:par[0],dato:item}});
       });
     });
-    if (Array.isArray(hechosLista)) {
-      hechosLista.forEach(function (h) {
-        if (h && h.id) out["h:" + String(h.id)] = { lista: "hechos", dato: h };
-      });
-    }
-    out.pins = { pins: { pinsRol: s.pinsRol, ownerPinTs: s.ownerPinTs } };
+    if (Array.isArray(hechosLista)) hechosLista.forEach(function (h) {
+      if (h && h.id) out.push({pref:"h:",registro:{lista:"hechos",dato:h}});
+    });
+    if (s.pinsRol !== undefined || s.ownerPinTs !== undefined)
+      out.push({pref:"pins",registro:{pins:{pinsRol:s.pinsRol,ownerPinTs:s.ownerPinTs}}});
     return out;
   }
-  function firmasActuales() { var r = registrosFichas(), f = {}; Object.keys(r).forEach(function (k) { f[k] = firmaFicha(r[k]); }); return f; }
-  // What just arrived is not news to repeat, unless this device held an unsent change of its own to that record.
-  function marcarFichasRecibidas(antes, payload) {
-    var fk = claveFirmasFichas(), ahora = firmasActuales(), guardadas = leerFirmasFichas(fk);
-    FICHAS_COLS.forEach(function (par) {
-      ((payload && payload[par[0]]) || []).forEach(function (x) {
-        var k = par[1] + idDeFicha(x, par[1]);
-        if (antes[k] === guardadas[k] && ahora[k]) guardadas[k] = ahora[k];
-      });
+  async function registrosFichas(hechosLista) {
+    var s = window.OCSync && window.OCSync.estadoParaFichas
+      ? window.OCSync.estadoParaFichas()
+      : (window.OCSync && window.OCSync.estadoParaCheckpoint ? window.OCSync.estadoParaCheckpoint() : null);
+    return indexarFichas(entradasFichas(s, hechosLista));
+  }
+  async function firmasActuales() {
+    var r = await registrosFichas(), f = Object.create(null);
+    Object.keys(r).forEach(function (k) { f[k] = r[k].firma; });
+    return f;
+  }
+  // A received snapshot is not an acknowledgement of a different local revision.
+  async function marcarFichasRecibidas(antes, payload, fk, vigente) {
+    var ahora = await firmasActuales(), recibido = await indexarFichas(entradasFichas(payload));
+    if (!vigente()) return;
+    var guardadas = leerFirmasFichas(fk);
+    Object.keys(recibido).forEach(function (k) {
+      if (antes[k] === guardadas[k] && ahora[k] === recibido[k].firma) guardadas[k] = ahora[k];
     });
-    if (antes.pins === guardadas.pins && ahora.pins) guardadas.pins = ahora.pins;
     try { localStorage.setItem(fk, JSON.stringify(guardadas)); } catch (_) {}
   }
   async function publicarFichas() {
@@ -1609,14 +1632,17 @@
       } catch (_) { hechosLista = []; }
       if (ws !== sock || sock.readyState !== WebSocket.OPEN) return;
       var fk = claveFirmasFichas(sock);
-      var regs = registrosFichas(hechosLista), firmas = leerFirmasFichas(fk), trozos = [], act = null, tam = 0;
+      var generacionFicha = _conexionGeneracion, regs = await registrosFichas(hechosLista);
+      if (ws !== sock || sock.readyState !== WebSocket.OPEN || generacionFicha !== _conexionGeneracion || fk !== claveFirmasFichas(sock)) return;
+      var firmas = leerFirmasFichas(fk), trozos = [], act = null, tam = 0;
       Object.keys(regs).forEach(function (k) {
-        var f = firmaFicha(regs[k]); if (f === firmas[k]) return;
-        var n = JSON.stringify(regs[k]).length;
+        var f = regs[k].firma; if (f === firmas[k]) return;
+        var n = regs[k].tam;
         if (!act || tam + n > 48000) { act = { datos: {}, firmas: {} }; trozos.push(act); tam = 0; }
         tam += n; act.firmas[k] = f;
-        if (regs[k].pins) Object.assign(act.datos, regs[k].pins);
-        else (act.datos[regs[k].lista] = act.datos[regs[k].lista] || []).push(regs[k].dato);
+        var registro = regs[k].registro;
+        if (registro.pins) Object.assign(act.datos, registro.pins);
+        else (act.datos[registro.lista] = act.datos[registro.lista] || []).push(registro.dato);
       });
       var enviadosAhora = Math.min(trozos.length, 40);
       for (var i = 0; i < enviadosAhora; i++) {
