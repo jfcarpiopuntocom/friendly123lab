@@ -213,13 +213,6 @@
     try { if (global.AMG && typeof global.AMG.ventasActuales === "function") return global.AMG.ventasActuales(); } catch (_) {}
     return null;
   }
-  // Sigue la cadena anulada -> restaurada (undo) hasta la venta vigente.
-  function _ventaEfectiva(v, restauradaDe, vistas) {
-    if (!v || vistas[v.id]) return v;
-    vistas[v.id] = true;
-    if (v.anulada && restauradaDe[v.id]) return _ventaEfectiva(restauradaDe[v.id], restauradaDe, vistas);
-    return v;
-  }
   function _centavosVenta(v) {
     if (!v || v.anulada || v.devuelta) return 0;
     if (!v.info || v.info.formaPago !== "fiado") return 0;
@@ -551,13 +544,26 @@
       }
       path.forEach(function(k){done.add(k);});
     });
+    // The restoration graph above has already rejected cycles. Resolve each
+    // suffix at most once per financial cut; never cache across mutable cuts.
+    var effectiveCache = new Map();
+    function ventaEfectiva(v) {
+      var path = [];
+      while (v && !effectiveCache.has(v) && v.anulada && restauradaDe[v.id]) {
+        path.push(v); v = restauradaDe[v.id];
+      }
+      var effective = effectiveCache.has(v) ? effectiveCache.get(v) : v;
+      if (v) effectiveCache.set(v, effective);
+      for (var i = 0; i < path.length; i++) effectiveCache.set(path[i], effective);
+      return effective;
+    }
     // Workshop: known direct sale receipts describe one full obligation, not partial charges.
     // Keep all immutable facts; collapse only matching stored values within a verified sale.
     var saleGroups = new Map(), saleAliases = new Map(), suppressed = new Set();
     mios.forEach(function(h){
       var d=_d(h), v=porId[String(d.ventaId||"")];
       if(h.tipo!==TIPOS.cargo||!v||String(v.clienteId||"")!==String(clienteId))return;
-      var effective=_ventaEfectiva(v,restauradaDe,{});
+      var effective=ventaEfectiva(v);
       if(!effective||effective.anulada||effective.devuelta||!effective.info||effective.info.formaPago!=="fiado"||
         String(effective.clienteId||"")!==String(clienteId))return;
       var key=String(effective.id), g=saleGroups.get(key)||[];
@@ -567,7 +573,7 @@
     mios.forEach(function(h){
       var d=_d(h), id=vinculos[String(h.id)], v=porId[id];
       if(h.tipo!==TIPOS.cargo||d.ventaId||!id||!v||String(v.clienteId||"")!==String(clienteId))return;
-      var effective=_ventaEfectiva(v,restauradaDe,{});
+      var effective=ventaEfectiva(v);
       if(effective&& !effective.anulada && !effective.devuelta && effective.info && effective.info.formaPago==="fiado" && String(effective.clienteId||"")===String(clienteId))manualEffective.add(String(effective.id));
     });
     saleGroups.forEach(function(g,key){
@@ -596,7 +602,7 @@
         // so a receipt left by a failed walk-in -> on-account save adds 0 while
         // the sale is still cash. Sales of ANOTHER customer keep the stored amount.
         if (v && (String(v.clienteId || "") === String(clienteId) || !v.clienteId)) {
-          aporta = _centavosVenta(_ventaEfectiva(v, restauradaDe, {}));
+          aporta = _centavosVenta(ventaEfectiva(v));
         }
       }
       centavos += (esCargo ? -1 : 1) * aporta;
@@ -626,14 +632,14 @@
       var recibidasEfectivas = Object.create(null), vistasEfectivas = Object.create(null);
       Object.keys(recibidas).forEach(function (id) {
         var v = porId[id];
-        var efectiva = v ? _ventaEfectiva(v, restauradaDe, {}) : null;
+        var efectiva = v ? ventaEfectiva(v) : null;
         recibidasEfectivas[String(efectiva && efectiva.id || id)] = true;
       });
       Object.keys(porId).forEach(function (id) {
         var v = porId[id];
         if (!v || !v.info || v.info.fiadoAtomico !== true ||
             v.info.formaPago !== "fiado" || String(v.clienteId || "") !== String(clienteId)) return;
-        var efectiva = _ventaEfectiva(v, restauradaDe, {});
+        var efectiva = ventaEfectiva(v);
         if (!efectiva || !efectiva.id) return;
         var vigenteId = String(efectiva.id);
         if (vistasEfectivas[vigenteId] || recibidasEfectivas[vigenteId]) return;
@@ -657,14 +663,14 @@
       if(m.tipo!=="cargo"||!m.ventaId)return;
       var v=porId[String(m.ventaId)];
       if(!v||String(v.clienteId||"")!==String(clienteId))return;
-      var e=_ventaEfectiva(v,restauradaDe,{});
+      var e=ventaEfectiva(v);
       if(!e||e.anulada||e.devuelta||!e.info||e.info.formaPago!=="fiado"||String(e.clienteId||"")!==String(clienteId))return;
       var id=String(e.id),list=effectiveClaims.get(id)||[];list.push(m);effectiveClaims.set(id,list);
     });
     Object.keys(porId).forEach(function(id){
       var v=porId[id];
       if(String(v.clienteId||"")!==String(clienteId))return;
-      var e=_ventaEfectiva(v,restauradaDe,{});
+      var e=ventaEfectiva(v);
       var claims=e&&effectiveClaims.get(String(e.id));
       if(claims&&claims.length===1&&!claims[0].vinculoManual) saleAliases.set("venta:"+id,claveCargo(claims[0]));
     });
