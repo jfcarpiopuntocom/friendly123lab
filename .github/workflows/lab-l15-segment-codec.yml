@@ -1,0 +1,16 @@
+name: Lab L15 reversible segments
+on:
+  push:
+    branches: [lab/live-v941-l15-segment-codec-1130]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Property tests and benchmark
+        run: L15_BENCH=1 node --test lab/v941-research/l15-segment-codec.test.cjs
