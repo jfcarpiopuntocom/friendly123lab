@@ -19,9 +19,23 @@ jobs:
           git init "$RUNNER_TEMP/f123"
           cd "$RUNNER_TEMP/f123"
           git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
-          git fetch --depth=1 origin 7f24a556b81878b08763e886982796093460e908 bf1a3375108e40fadd518ddf3fccf9bb6f987880
-          git checkout -b lab/live-v941-l21-rescue-equivalence-1130 bf1a3375108e40fadd518ddf3fccf9bb6f987880
+          git fetch --depth=1 origin 7f24a556b81878b08763e886982796093460e908 e6cc0b5ba7d7411fad6a53b3aa248825f9bab1e7
+          git checkout -b lab/live-v941-l21-rescue-equivalence-1130 e6cc0b5ba7d7411fad6a53b3aa248825f9bab1e7
           npm ci --ignore-scripts --no-audit --no-fund
+          cp docs/mock-backend.js "$RUNNER_TEMP/candidate.js"
+          git show 7f24a556b81878b08763e886982796093460e908:docs/mock-backend.js > docs/mock-backend.js
+          cp test/recovery-vault-real-backend.test.cjs "$RUNNER_TEMP/fixture.js"
+          git show 7f24a556b81878b08763e886982796093460e908:test/recovery-vault-real-backend.test.cjs > test/recovery-vault-real-backend.test.cjs
+          set +e
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-name-pattern='unpublishable state' test/recovery-vault-real-backend.test.cjs > "$RUNNER_TEMP/baseline-red" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/baseline-red"
+          test "$code" = 1
+          grep -F '200 !== 409' "$RUNNER_TEMP/baseline-red"
+          cp "$RUNNER_TEMP/fixture.js" test/recovery-vault-real-backend.test.cjs
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-name-pattern='unpublishable state|rejected strict product create' test/recovery-vault-real-backend.test.cjs
+          cp "$RUNNER_TEMP/candidate.js" docs/mock-backend.js
           node scripts/build-min-scripts.cjs
           node scripts/build-min-scripts.cjs --check
           node scripts/gen-manifest.js
