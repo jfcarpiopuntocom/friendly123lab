@@ -22,7 +22,7 @@ jobs:
           git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
           git fetch --depth=1 origin lab/v939-source-reduction 720eeb5c47f0209ac2a47161a63cdf02a25631d5
           git checkout -b lab/v939-source-reduction origin/lab/v939-source-reduction
-          test "$(git rev-parse HEAD)" = "af82413878121f945f628961b2c1b6114f04cca4"
+          test "$(git rev-parse HEAD)" = "b8224af43b667192c316ee78200a47ea9b7f6703"
           npm ci --ignore-scripts --no-audit --no-fund
           node --test --test-reporter=tap lab/v939-research/legacy-rescue-equivalence.test.cjs
           node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/ab-transaction-recovery.test.cjs test/recovery-vault-real-backend.test.cjs
