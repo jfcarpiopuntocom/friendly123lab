@@ -178,12 +178,13 @@
     let comision = +(base * pct / 100).toFixed(2);
     const minimo = Math.max(0, Number(u.minimoGarantizado) || 0);
     if (minimo > 0 && comision < minimo) comision = Math.min(minimo, bruto);
-    comision = Math.max(0, Math.min(bruto, comision));
+    const brutoSellado = +bruto.toFixed(2);
+    comision = Math.max(0, Math.min(brutoSellado, +comision.toFixed(2)));
     return {
       comisionPct: pct,
-      montoBruto: +bruto.toFixed(2),
-      montoComisionSocio: +comision.toFixed(2),
-      montoNetoDueno: +(bruto - comision).toFixed(2),
+      montoBruto: brutoSellado,
+      montoComisionSocio: comision,
+      montoNetoDueno: +(brutoSellado - comision).toFixed(2),
     };
   }
 

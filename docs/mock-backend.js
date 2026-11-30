@@ -2514,17 +2514,21 @@
       comision = Math.min(trato.minimoGarantizado, bruto);   /* nunca mas que lo vendido */
     }
     if (comision > bruto) comision = bruto;
+    // Apply the existing cent rounding to both recorded amounts before
+    // deriving the residual. Never round the two parts independently.
+    var brutoSellado = +bruto.toFixed(2);
+    comision = Math.min(brutoSellado, +comision.toFixed(2));
 
     return {
       comisionPct: pct,
       origenComision: trato.origen,
-      montoBruto: +bruto.toFixed(2),
+      montoBruto: brutoSellado,
       baseComision: baseTipo,
       montoBaseComision: +montoBase.toFixed(2),
       avisoBase: avisoBase,
       contribFijaAplicada: trato.contribFija > 0 ? +Math.min(trato.contribFija, bruto).toFixed(2) : 0,
       montoComisionSocio: comision,
-      montoNetoDueno: +(bruto - comision).toFixed(2)
+      montoNetoDueno: +(brutoSellado - comision).toFixed(2)
     };
   }
 
