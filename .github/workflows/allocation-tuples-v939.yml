@@ -1,0 +1,69 @@
+name: Lab v939 allocation identity and reduction
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/allocation-tuples-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Exact RED, generated histories and historical compatibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-allocation-tuples lab/v939-research lab/v939-baseline
+          test "$(git rev-parse origin/lab/v939-allocation-tuples)" = "e0d5822bee8d17a7bb0cb687561a49afc96cf892"
+          test "$(git rev-parse origin/lab/v939-research)" = "a74d68b47469d3acddba8c426f378df69f20dc4b"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git b8bd538dff03569a965cfabfe5faf46f81edc626
+          git checkout origin/lab/v939-allocation-tuples -- lab/v939-research/cartera-allocation-tuples.property.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='separator in payment|injective pair' lab/v939-research/cartera-allocation-tuples.property.test.cjs > "$RUNNER_TEMP/red.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red.log"
+          test "$red" = 1
+          grep -F '# fail 2' "$RUNNER_TEMP/red.log"
+          git checkout origin/lab/v939-allocation-tuples -- docs/cartera.js
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/customer-debt-follows-sale.test.js test/customer-debt-sale-link.test.js test/customer-debt-double-entry.test.js test/sale-credit-corrections-v489.test.js test/fiado-durable-venta-v519.test.js test/fiados-pagado-por-consumo-v557.test.js lab/v939-research/cartera-restoration.property.test.cjs lab/v939-research/cartera-allocation-tuples.property.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const load=s=>new Function('window',s+';return window.AMG.Cartera;')({});
+          const source=cp.execFileSync('git',['show','a74d68b47469d3acddba8c426f378df69f20dc4b:docs/cartera.js'],{encoding:'utf8'}),current=fs.readFileSync('docs/cartera.js','utf8');
+          const a=load(source),b=load(current),min=load(fs.readFileSync('docs/cartera.min.js','utf8'));
+          const data=Array.from({length:30000},(_,i)=>({id:'c'+i,tipo:'cartera_cargo',ts:i*2001,datos:{clienteId:'syn',monto:1,motivo:'c'+i}}));
+          assert.deepEqual(a.calcularSaldo(data,'syn',[]),b.calcularSaldo(data,'syn',[]));
+          assert.deepEqual(min.calcularSaldo(data,'syn',[]),b.calcularSaldo(data,'syn',[]));
+          const stats=fn=>{let x=[];for(let i=0;i<5;i++){const t=performance.now();fn();x.push(performance.now()-t)}x.sort((a,b)=>a-b);return {p50:x[2],samples:x}};
+          const before=stats(()=>a.calcularSaldo(data,'syn',[])),after=stats(()=>b.calcularSaldo(data,'syn',[]));
+          console.log('LAB_ALLOCATION_BENCH',JSON.stringify({records:data.length,before,after,ratio:before.p50/after.p50,sourceBytesSaved:Buffer.byteLength(source)-Buffer.byteLength(current)}));
+          const manifest=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));assert.equal(manifest.files['./cartera.min.js'],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/cartera.min.js')).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/cartera.js|docs/cartera.min.js|docs/version-manifest.json|lab/v939-research/cartera-allocation-tuples.property.test.cjs) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: make allocation identity injective and eliminate redundant scans'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
