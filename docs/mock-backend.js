@@ -2124,6 +2124,27 @@
   // arrays solo tienen la SEMILLA de ejemplo y hay que vaciarla antes de que el
   // sync mezcle datos reales encima. Ver el guard tras cargarEstadoLocal().
   let _cargoBufferReal = false;
+  function rescatarEstadoLegacyCorrupto(raw) {
+    try { localStorage.setItem("f123_rescate_v4", raw); } catch (_) {}
+    setTimeout(() => {
+      try {
+        if (document.getElementById("oc-estado-corrupto-aviso")) return;
+        const d = document.createElement("div");
+        d.id = "oc-estado-corrupto-aviso";
+        d.setAttribute("role", "alert");
+        d.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:10003;background:#B0183E;padding:12px 16px;text-align:center;cursor:pointer;";
+        // B14 (JFC 2026-08-19): cartel critico hardcoded en espanol en la
+        // app cuyo idioma por defecto es ingles.
+        var _es_c = (function(){try{return window.OCI18n&&window.OCI18n.getLang()==="es";}catch(_){return false;}})();
+        d.innerHTML = '<span style="color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;font-size:15px;font-weight:700;">'
+          + (_es_c ? 'El inventario guardado no pudo cargarse (datos de ejemplo activos). Ve a AVANZADO para recuperar o importar tu respaldo.'
+                   : 'Your saved inventory could not be loaded (example data is showing). Go to ADVANCED to recover or import your backup.')
+          + '</span>';
+        d.addEventListener("click", () => d.remove());
+        (document.body || document.documentElement).appendChild(d);
+      } catch (_) {}
+    }, 800);
+  }
   function cargarEstadoLocal() {
     try {
       const ab = _estadoAB();
@@ -2196,25 +2217,7 @@
         // la rama de abajo. Gap preexistente antes de Fase 3 — el parse vivia
         // fuera de su propio try y un JSON cortado a la mitad se tragaba en
         // silencio sin guardar el rescate ni avisar.
-        try { localStorage.setItem("f123_rescate_v4", raw); } catch (_) {}
-        setTimeout(() => {
-          try {
-            if (document.getElementById("oc-estado-corrupto-aviso")) return;
-            const d = document.createElement("div");
-            d.id = "oc-estado-corrupto-aviso";
-            d.setAttribute("role", "alert");
-            d.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:10003;background:#B0183E;padding:12px 16px;text-align:center;cursor:pointer;";
-            // B14 (JFC 2026-08-19): cartel critico hardcoded en espanol en la
-            // app cuyo idioma por defecto es ingles.
-            var _es_c = (function(){try{return window.OCI18n&&window.OCI18n.getLang()==="es";}catch(_){return false;}})();
-            d.innerHTML = '<span style="color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;font-size:15px;font-weight:700;">'
-              + (_es_c ? 'El inventario guardado no pudo cargarse (datos de ejemplo activos). Ve a AVANZADO para recuperar o importar tu respaldo.'
-                       : 'Your saved inventory could not be loaded (example data is showing). Go to ADVANCED to recover or import your backup.')
-              + '</span>';
-            d.addEventListener("click", () => d.remove());
-            (document.body || document.documentElement).appendChild(d);
-          } catch (_) {}
-        }, 800);
+        rescatarEstadoLegacyCorrupto(raw);
         return;
       }
       if (typeof body._rev === "number" && body._rev < _localRev) return;
@@ -2226,26 +2229,7 @@
       } else {
         // Estado guardado no pasa validación — rescatar raw ANTES de sobrescribir con datos semilla.
         // El dueño puede recuperar el archivo desde Avanzado > Exportar (busca oc_rescate_v4).
-        try { localStorage.setItem("f123_rescate_v4", raw); } catch (_) {}
-        // Banda roja: advertir inmediatamente, no fallar silencioso
-        setTimeout(() => {
-          try {
-            if (document.getElementById("oc-estado-corrupto-aviso")) return;
-            const d = document.createElement("div");
-            d.id = "oc-estado-corrupto-aviso";
-            d.setAttribute("role", "alert");
-            d.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:10003;background:#B0183E;padding:12px 16px;text-align:center;cursor:pointer;";
-            // B14 (JFC 2026-08-19): cartel critico hardcoded en espanol en la
-            // app cuyo idioma por defecto es ingles.
-            var _es_c = (function(){try{return window.OCI18n&&window.OCI18n.getLang()==="es";}catch(_){return false;}})();
-            d.innerHTML = '<span style="color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;font-size:15px;font-weight:700;">'
-              + (_es_c ? 'El inventario guardado no pudo cargarse (datos de ejemplo activos). Ve a AVANZADO para recuperar o importar tu respaldo.'
-                       : 'Your saved inventory could not be loaded (example data is showing). Go to ADVANCED to recover or import your backup.')
-              + '</span>';
-            d.addEventListener("click", () => d.remove());
-            (document.body || document.documentElement).appendChild(d);
-          } catch (_) {}
-        }, 800);
+        rescatarEstadoLegacyCorrupto(raw);
       }
     } catch (_) { _estadoLecturaBloqueada = true; }
   }
