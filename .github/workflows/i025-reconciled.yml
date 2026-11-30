@@ -1,0 +1,34 @@
+name: Lab I025 reconciled identity
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/i025-reconciled.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 309d438d837b98f62d31f5ad21b80be0db367aa0 76b698224dc954f91859e6b37c47c66e09c056bd
+          git checkout --detach 309d438d837b98f62d31f5ad21b80be0db367aa0
+          git checkout 76b698224dc954f91859e6b37c47c66e09c056bd -- lab/v939-research/i025-sheet-replay.property.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='exact replay cannot|ending in :rev|anonymous fact|conflicting product' lab/v939-research/i025-sheet-replay.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$red" = 1
+          grep -F 'not ok 2 - a sale ID ending in :rev' "$RUNNER_TEMP/red"
+          grep -F 'not ok 3 - an anonymous fact' "$RUNNER_TEMP/red"
+          git checkout 76b698224dc954f91859e6b37c47c66e09c056bd -- docs/core/ledger.js
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/ledger-v1.test.js test/payout-ledger-integration-v448.test.js test/payout-ledger-v448.test.js lab/v939-research/i025-sheet-replay.property.test.cjs
