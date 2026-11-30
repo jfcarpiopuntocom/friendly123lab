@@ -1,0 +1,35 @@
+name: Lab v941 F27 native earnings gate
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-f27-earnings-native.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Verify native report and exact guarded fast-forward
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin fd700d187b041f151f91d1d5b9bfba0c5bbca49c lab/live-v941-research
+          test "$(git rev-parse origin/lab/live-v941-research)" = "f61f4a24719ace85bf09e1044c7351966a85ee5c"
+          git checkout --detach fd700d187b041f151f91d1d5b9bfba0c5bbca49c
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm pack tabulator-tables@6.3.1 --pack-destination "$RUNNER_TEMP" --ignore-scripts
+          mkdir -p node_modules/tabulator-tables
+          tar -xzf "$RUNNER_TEMP/tabulator-tables-6.3.1.tgz" -C node_modules/tabulator-tables --strip-components=1
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node --test --test-reporter=tap test/p0-dashboard-d3-profit-native.browser.cjs
+          git diff --exit-code
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-research
+          git rev-parse HEAD
