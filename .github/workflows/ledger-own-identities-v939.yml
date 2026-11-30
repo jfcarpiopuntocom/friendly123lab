@@ -1,0 +1,52 @@
+name: Lab beneficiary identity
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/ledger-own-identities-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: RED GREEN and integrate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/lab"
+          cd "$RUNNER_TEMP/lab"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-research lab/v939-ledger-own-identities
+          test "$(git rev-parse origin/lab/v939-research)" = 52925298ff5045f2dadc2c327fa32717f049f919
+          test "$(git rev-parse origin/lab/v939-ledger-own-identities)" = efe1778efc99235dd8c7716ab3902bf4489f4e7d
+          git checkout -b lab/v939-research origin/lab/v939-research
+          git checkout origin/lab/v939-ledger-own-identities -- lab/v939-research/ledger-own-identities.property.test.cjs
+          set +e
+          node --test lab/v939-research/ledger-own-identities.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$rc" = 1
+          grep -F 'not ok 1 - all beneficiary identifiers' "$RUNNER_TEMP/red"
+          git checkout origin/lab/v939-ledger-own-identities -- docs/core/ledger.js
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 test/ledger-v1.test.js test/commissions-statement-ledger.test.js test/payout-ledger-integration-v448.test.js lab/v939-research/ledger-own-identities.property.test.cjs
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/core/ledger.js|docs/core/ledger.min.js|docs/version-manifest.json|lab/v939-research/ledger-own-identities.property.test.cjs) ;;
+              *) exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: retain all beneficiary identities in ledger balance'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
