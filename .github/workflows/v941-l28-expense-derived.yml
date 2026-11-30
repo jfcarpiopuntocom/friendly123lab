@@ -1,0 +1,23 @@
+name: Lab v941 L28 expense and derived mutation controls
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l28-expense-derived.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 39bbe4475ed3b1cfddddacb1f9bb7a7b44f5dc34 0494415101c9eaf6c426aa6ff910f2035b8541f9
+          git checkout --detach 39bbe4475ed3b1cfddddacb1f9bb7a7b44f5dc34
+          node --test --test-reporter=tap lab/v941-research/l28-expense-derived-mutations.test.cjs
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
