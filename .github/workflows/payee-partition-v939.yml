@@ -1,0 +1,67 @@
+name: Lab v939 payee partition and simplification
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/payee-partition-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: RED GREEN with pinned source and historical property tests
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-research lab/v939-payee-partition lab/v939-baseline 7f4e6de84087d956f84590af2bc15299b9b25969
+          test "$(git rev-parse origin/lab/v939-research)" = "d0a93f228c0e0d432b57f5baff7a7acf77adedf2"
+          test "$(git rev-parse origin/lab/v939-payee-partition)" = "1ef35815ef775f78da445852a60f9e35b15b3e02"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          git checkout 1ef35815ef775f78da445852a60f9e35b15b3e02 -- lab/v939-research/payee-partition.property.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='null payee and literal sentinel' lab/v939-research/payee-partition.property.test.cjs > "$RUNNER_TEMP/red.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red.log"
+          test "$red" = 1
+          grep -F 'not ok 1 - F12: null payee and literal sentinel' "$RUNNER_TEMP/red.log"
+          grep -F '# fail 1' "$RUNNER_TEMP/red.log"
+          git checkout 1ef35815ef775f78da445852a60f9e35b15b3e02 -- docs/core/payout-ledger.js
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/payout-*.test.js test/commission-partial-balance.test.js lab/v939-research/payee-partition.property.test.cjs lab/v939-research/payout-tuple.property.test.cjs lab/v939-research/f27-exact-receipt.property.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const old=cp.execFileSync('git',['show','d0a93f228c0e0d432b57f5baff7a7acf77adedf2:docs/core/payout-ledger.js']);
+          const now=fs.readFileSync('docs/core/payout-ledger.js');
+          assert.ok(now.length<old.length);
+          const manifest=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          assert.equal(manifest.files['./core/payout-ledger.min.js'],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/core/payout-ledger.min.js')).digest('hex'));
+          const budget=JSON.parse(fs.readFileSync('lab/v939-research/canonical-runtime-baseline.json','utf8'));
+          const current=budget.canonicalRuntime.reduce((n,f)=>n+fs.statSync(f.path).size,0);
+          console.log('LAB_PAYEE',JSON.stringify({old:old.length,now:now.length,saved:old.length-now.length,canonicalBaseline:budget.totals.canonicalRuntimeBytes,canonicalCurrent:current}));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/core/payout-ledger.js|docs/core/payout-ledger.min.js|docs/version-manifest.json|lab/v939-research/payee-partition.property.test.cjs) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: isolate beneficiary balances and deduplicate obligation projection'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
