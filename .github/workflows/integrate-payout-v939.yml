@@ -1,0 +1,75 @@
+name: Lab v939 payout graph integration
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/integrate-payout-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify exact differential equivalence before experimental push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123-lab"
+          cd "$RUNNER_TEMP/f123-lab"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-research lab/v939-baseline
+          test "$(git rev-parse origin/lab/v939-research)" = "e08a573e8d7cc6cb82d86fbf0b28784ec5908cb5"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          npm ci --ignore-scripts --no-audit --no-fund
+          mv lab/v939-research/payout-ledger-indexed.js docs/core/payout-ledger.js
+          node --check docs/core/payout-ledger.js
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/payout-*.test.js test/commission-partial-balance.test.js test/house-business-result.test.js test/business-read-model.test.js lab/v939-research/payout-graph.property.test.cjs lab/v939-research/daily-count.property.test.cjs lab/v939-research/daily-permutation.red.cjs
+          set +e
+          node --test --test-reporter=tap lab/v939-research/payout-convergence.red.cjs > "$RUNNER_TEMP/payout-red.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/payout-red.log"
+          test "$red" = 1
+          grep -F 'incremental merge lost alias evidence' "$RUNNER_TEMP/payout-red.log"
+          grep -F 'obligation identity delimiter collision' "$RUNNER_TEMP/payout-red.log"
+          grep -F '# fail 2' "$RUNNER_TEMP/payout-red.log"
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),vm=require('vm'),assert=require('assert/strict'),crypto=require('crypto');
+          const old=new Function('module','globalThis',cp.execFileSync('git',['show','9d45dd77b9530982e54fa27cb7ed85cabcc57cc3:docs/core/payout-ledger.js'],{encoding:'utf8'})+';return module.exports;')({exports:{}},{});
+          const next=require('./docs/core/payout-ledger.js');
+          const p={status:'paid',payeeId:'p',locationId:'r',period:'2026-11',method:'efectivo',amountCents:100,items:[{kind:'sale',sourceId:'s',payeeId:'p',amountCents:100}]};
+          const data=Array.from({length:10000},(_,i)=>({...p,id:'id'+i,opId:'op'+i,items:[{...p.items[0],sourceId:'s'+i}]}));
+          const withConflict=[...data,{...data[0],amountCents:200,items:[{...data[0].items[0],amountCents:200}]}];
+          const stats=(fn)=>{let a=[];for(let i=0;i<5;i++){let t=performance.now();fn();a.push(performance.now()-t)}a.sort((x,y)=>x-y);return {p50:a[2],samples:a}};
+          for(const [scenario,d] of [['unique',data],['one-conflict',withConflict]]){
+            assert.deepEqual(old.mergePaymentEvidence(d),next.mergePaymentEvidence(d));
+            const a=stats(()=>old.mergePaymentEvidence(d)),b=stats(()=>next.mergePaymentEvidence(d));
+            console.log('LAB_PAYOUT_BENCH',JSON.stringify({scenario,records:d.length,old:a,next:b,ratio:a.p50/b.p50}));
+          }
+          const min={};vm.runInNewContext(fs.readFileSync('docs/core/payout-ledger.min.js','utf8'),min);
+          assert.equal(JSON.stringify(min.OCPayoutLedger.mergePaymentEvidence(withConflict)),JSON.stringify(next.mergePaymentEvidence(withConflict)));
+          const manifest=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          for(const p of ['core/payout-ledger.min.js'])assert.equal(manifest.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'),p);
+          NODE
+          git diff --check
+          git diff --stat
+          git diff --name-only | while read -r p; do
+            case "$p" in
+              docs/core/payout-ledger.js|docs/core/payout-ledger.min.js|docs/version-manifest.json|lab/v939-research/payout-ledger-indexed.js) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          git commit -m 'lab: index receipt identity graph and legacy evidence, preserve financial output'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
