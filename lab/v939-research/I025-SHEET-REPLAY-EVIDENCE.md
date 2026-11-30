@@ -1,0 +1,20 @@
+# I-025 — product-sheet replay, anonymous keys, exact reversal identity
+
+Scope: isolated friendly123lab candidate; F12/F26 and H04/R12. No production, workshop or real data. Base ledger at 64039e88011e228872ee8b4213614feeae682020, blob fa864309a41bbdabd34ee14986527a5ade54cf5f. The initial branch received concurrent commit bcf91418742acacbffaee21c76346bbf97258561, which fixed sheet dedup alone. A blob guard rejected overwrite; remainder branch created from that commit. Candidate 3f69715c219e323164d4068654c6de04aa0b7186; ledger blob a996bf73e45bbf2f385a8b7245b187855652b685; payout ledger e0872ff47a1f8de18aa7e4aefdf161df0f606d06; property test dc7f66c2ae2487f33c308381c08023d70b1d3fe9.
+
+## Observed source execution
+- Replay of identical sale s ($10, one unit, $2 commission) duplicated sheet values ($20, two units, $4 commission) while buildLedger posted one sale.
+- Sale ID s:rev was mistaken for reversal; legacy payment 200 cents displayed as paid 0 / due 200.
+- Missing ID followed by legitimate ID matching NUL + sin-id-0 erased the legitimate ledger fact.
+- Conflicting copies of one ID across two products appeared in both product sheets; shared existing lexicographic representative before filtering gives one sale. This preserves current representative policy; it does not validate that policy or resolve conflict globally.
+- Persisted property test executed against original source via V8 assertion harness: 0/5; concurrent partial fix: 3/5; exact candidate reread: 5/5, including 3000 seeded replay/permutation histories. Another 3000 ordinary histories compared old and new full JSON output, 3000 replay and 3000 marginal permutation checks in precommit source execution. Not native node:test, browser, CI, or customer incident evidence.
+
+## Proof obligation
+For finite stable plain JSON facts, nonempty string keys partition input. The existing choice of minimum serialized representation per key is preserved: induction on input length, singleton needs no serialization; on collision compare both candidates (same reference implies same value). Symbols are disjoint from all string keys, so anonymous records cannot overwrite named ones. Filtering by product after selecting representative preserves the ledger's partition on identical complete input. Exact replay does not alter chosen records; row order remains input-first, so only economic marginals are permutation-invariant, not arbitrary output order. Reversal classification compares exact generated ID relative to factId, rather than suffix. For IDs s and s:rev, entry ID strings can still coincide across different factIds; downstream consumers using bare entry IDs remain a separate obligation. This proof does not settle unsafe-number sums, mutable getters, incomplete input or divergent copies across devices.
+
+## Performance — preliminary V8 wall-clock, 10,000 synthetic sales, seven alternating measured samples after two warmups
+Product sheet original 42,54,47,44,42,71,48 ms; candidate 36,44,38,38,41,46,47 ms; medians 47→41 ms (1.15x). buildLedger original 165,207,168,185,169,178,169 ms; candidate 144,195,157,175,177,204,169 ms; medians 169→175 ms (+3.55%, unresolved noise/regression; not a demonstrated improvement). Original proposal with extra map wrappers had worse sheet timings; revised implementation removes wrappers and reuses per-sale amount/quantity. Source delta -139 characters against original, -185 vs concurrent fix; not LOC reduction or global 50%. Need fresh controlled benchmark, duplicate-heavy cases and p95, real browser, served assets, full regression. No PR-triggered CI run visible via connector on exact SHA.
+
+## Reproduce
+node --test lab/v939-research/i025-sheet-replay.property.test.cjs
+Optional F123_LEDGER_MODULE points to a checkout of historical ledger.js with its adjacent payout-ledger.js. Do not mark verified until native Node gate and appropriate old/current/browser/full suites, independent review and safe integration of concurrent branch. F12/F26 remain open. No automatic merge.
