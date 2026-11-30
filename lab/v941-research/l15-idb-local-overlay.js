@@ -63,7 +63,7 @@ function transact(db,mode,work){
 // order, literal Unicode identity, no inferred aliases or business deduplication.
 function canonical(v){
  if(v===null||typeof v==="string"||typeof v==="boolean")return JSON.stringify(v);
- if(typeof v==="number"){if(!Number.isFinite(v))throw Error("nonfinite JSON number");return JSON.stringify(v);}
+ if(typeof v==="number"){if(!Number.isSafeInteger(v))throw Error("safe integer JSON number required");return JSON.stringify(v);}
  if(Array.isArray(v))return "["+v.map(canonical).join(",")+"]";
  if(typeof v==="object")return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canonical(v[k])).join(",")+"}";
  throw Error("invalid JSON");
