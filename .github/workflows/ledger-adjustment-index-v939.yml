@@ -1,0 +1,60 @@
+name: Lab v939 ledger adjustment index
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/ledger-adjustment-index-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Differential gate and paired benchmark
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-research lab/v939-ledger-adjustment-index
+          test "$(git rev-parse origin/lab/v939-research)" = "3ed6b66c18f106dd1574772e4a0c7b51900884f1"
+          test "$(git rev-parse origin/lab/v939-ledger-adjustment-index)" = "7f033d8176cb61fd21dbc4e122b6cbfb38c061cf"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          git checkout 7f033d8176cb61fd21dbc4e122b6cbfb38c061cf -- docs/core/ledger.js lab/v939-research/ledger-adjustment-index.property.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/ledger-v1.test.js test/payout-ledger-integration-v448.test.js test/payout-ledger-v448.test.js lab/v939-research/ledger-adjustment-index.property.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const PL=require('./docs/core/payout-ledger.js');
+          const A=new Function('module','globalThis','require',cp.execFileSync('git',['show','3ed6b66c18f106dd1574772e4a0c7b51900884f1:docs/core/ledger.js'],{encoding:'utf8'})+';return module.exports;')({exports:{}},{},()=>PL),B=require('./docs/core/ledger.js');
+          const f={ajustes:Array.from({length:12000},(_,j)=>({id:'a'+j,ubicacionId:'r',fecha:'2026-11-02',montoComisionSocio:10})),ubicaciones:[{id:'r',promotoraId:'p'}]};
+          assert.deepEqual(A.buildLedger(f),B.buildLedger(f));
+          const before=[],after=[];
+          for(let i=0;i<5;i++)for(const [api,arr] of (i%2?[[B,after],[A,before]]:[[A,before],[B,after]])){const t=performance.now();const result=api.buildLedger(f);arr.push(performance.now()-t);assert.equal(result.entries.length,12000)}
+          const median=x=>[...x].sort((a,b)=>a-b)[2];
+          console.log('LAB_LEDGER_INDEX',JSON.stringify({before,after,ratio:median(before)/median(after),oldP50:median(before),newP50:median(after)}));
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          assert.equal(m.files['./core/ledger.min.js'],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/core/ledger.min.js')).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/core/ledger.js|docs/core/ledger.min.js|docs/version-manifest.json|lab/v939-research/ledger-adjustment-index.property.test.cjs) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: index ledger adjustment obligations per projection'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
