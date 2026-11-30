@@ -129,12 +129,32 @@
 
   function obligationsForFact(kind, fact, parts, fallbackPayee, fallbackAmount) {
     const reparto = Array.isArray(parts) ? parts.filter(Boolean) : [];
-    return (reparto.length ? reparto : [null]).map((r, i) => ({
+    const rows = (reparto.length ? reparto : [null]).map((r, i) => ({
       kind, sourceId: String(fact.id), payeeId: r ? String(r.promotoraId || "") || null : fallbackPayee(),
       amountCents: cents(r ? r.monto : fallbackAmount),
       order: String(fact.fecha || "") + "|" + String(i).padStart(4, "0"),
       locationId: String(fact.ubicacionId || ""), legacyPaid: !!fact.liquidada
     })).filter(x => x.amountCents !== 0);
+    // Two roles of one beneficiary share a single receipt identity. Combine
+    // homogeneous signed parts before applying payments; keep fact immutable.
+    // Mixed-sign or unsafe imported partitions need separate reconciliation.
+    if (rows.length < 2) return rows;
+    const groups = new Map(), ambiguous = new Set();
+    for (const row of rows) {
+      const prior = groups.get(row.payeeId);
+      if (!prior) groups.set(row.payeeId, {...row});
+      else if (Math.sign(prior.amountCents) !== Math.sign(row.amountCents) ||
+          !Number.isSafeInteger(prior.amountCents + row.amountCents)) ambiguous.add(row.payeeId);
+      else prior.amountCents += row.amountCents;
+    }
+    const emitted = new Set();
+    return rows.flatMap(row => {
+      const id = row.payeeId;
+      if (ambiguous.has(id)) return [row];
+      if (emitted.has(id)) return [];
+      emitted.add(id);
+      return [groups.get(id)];
+    });
   }
 
   function obligationsForSale(v, location) {
