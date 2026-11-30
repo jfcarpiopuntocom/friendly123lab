@@ -1,0 +1,61 @@
+name: Lab v941 commission canonical replay
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-commission-replay.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify causal replay conflict and combine with proven lazy signatures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 8bca1e4946b3f3e3dc1bf870577e51d81ae19404 4e66e0d85bbbc8ba5b55ea0243883077e1544d82 aaff88dbe74268040718118854f064909ed1ca35 lab/live-v941-research
+          test "$(git rev-parse origin/lab/live-v941-research)" = "8bca1e4946b3f3e3dc1bf870577e51d81ae19404"
+          git checkout -b lab/live-v941-research 8bca1e4946b3f3e3dc1bf870577e51d81ae19404
+          git checkout 4e66e0d85bbbc8ba5b55ea0243883077e1544d82 -- lab/v941-research/commission-replay-unicode.property.test.cjs
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='C149 replay of distinct' lab/v941-research/commission-replay-unicode.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$code" = 1
+          grep -F 'identical economic shares must not conflict under permutation' "$RUNNER_TEMP/red"
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('docs/core/commission-history.js')
+          s=p.read_text()
+          old='}).sort(function(a,b){return JSON.stringify(a).localeCompare(JSON.stringify(b));}):null'
+          new='}).map(function(part){return JSON.stringify(part);}).sort():null'
+          assert s.count(old)==1
+          p.write_text(s.replace(old,new))
+          PY
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=30000 --test-reporter=tap test/p0-c142-commission-conflict-local-day.test.cjs test/p0-c149-commission-split-order-identity.test.cjs test/p0-c172-commissions-date-formatter-cache.test.cjs test/p0-c175-commissions-client-id-conflict.test.cjs test/p0-c175-commissions-inverted-range-no-false-zero.test.cjs test/p0-belen-commissions-all-dates.test.cjs lab/v941-research/commission-lazy-signatures.property.test.cjs lab/v941-research/commission-replay-unicode.property.test.cjs lab/v941-research/f27-exact-net.property.test.cjs lab/v941-research/f27-business-net.red.cjs
+          node - <<'NODE'
+          const fs=require('fs'),crypto=require('crypto'),assert=require('assert/strict'),m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          for(const p of ['core/commission-history.js','core/business-read-model.min.js'])assert.equal(m.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in docs/core/commission-history.js|docs/version-manifest.json|lab/v941-research/commission-replay-unicode.property.test.cjs) ;; *) echo "Unexpected changed file: $p"; exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: canonical exact commission share replay and combined regressions'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-research
+          git rev-parse HEAD
