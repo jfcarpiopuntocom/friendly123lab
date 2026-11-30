@@ -80,12 +80,13 @@
     if(Array.isArray(v.reparto)&&v.reparto.length){
       // Payee order can change across peers. Prefer stable payee IDs, then
       // the same role-based display fallback used by the actual grouping.
+      var actual=_saleAssociates(v,"en");
       return JSON.stringify(v.reparto.map(function(r,i){
         var rol=String(r&&r.rol||"");
         var fallback=rol==="asistente"?v.asistenteNombre:
           rol==="vendedor"?v.asociadoNombre:
           (i===1?v.asistenteNombre:v.asociadoNombre);
-        return JSON.stringify([String(r&&(r.promotoraId||r.payeeId||r.nombre)||fallback||""),finite(r&&r.monto)]);
+        return JSON.stringify([String(r&&(r.promotoraId||r.payeeId||r.nombre)||fallback||""),actual[i].id,actual[i].commissionCents]);
       }).sort());
     }
     return String(v.promotoraId||v.asociadoNombre||"");
