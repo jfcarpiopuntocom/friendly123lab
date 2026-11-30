@@ -1,0 +1,59 @@
+name: Lab read model date and arithmetic reuse
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/read-model-date-once-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Prove differential equivalence and alternate benchmark
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-research 885fe83ad2203d853d89001b063d5bc8b6b00466
+          test "$(git rev-parse origin/lab/v939-research)" = "b1dfef1ab3cd1a26c2a653e5060d16b59b64101f"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          git checkout 885fe83ad2203d853d89001b063d5bc8b6b00466 -- docs/core/business-read-model.js lab/v939-research/read-model-date-once.property.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/business-read-model.test.js test/house-business-result.test.js test/money-return-tax-corrections.test.js lab/v939-research/read-model-date-once.property.test.cjs lab/v939-research/business-history.property.test.cjs lab/v939-research/daily-count.property.test.cjs lab/v939-research/monthly-identity.property.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict');
+          const load=s=>new Function('module','globalThis',s+';return module.exports;')({exports:{}},{});
+          const old=load(cp.execFileSync('git',['show','b1dfef1ab3cd1a26c2a653e5060d16b59b64101f:docs/core/business-read-model.js'],{encoding:'utf8'})),now=load(fs.readFileSync('docs/core/business-read-model.js','utf8'));
+          const input={sales:Array.from({length:30000},(_,i)=>({id:'s'+i,fecha:new Date(Date.UTC(2026,10,1)+i*60000).toISOString(),cantidad:1,precioUnit:35,costoUnit:10,noCommission:true})),expenses:Array.from({length:3000},(_,i)=>({id:'e'+i,fecha:new Date(Date.UTC(2026,10,1)+i*600000).toISOString(),monto:1})),month:'2026-11'};
+          assert.deepEqual(old.businessResult(input),now.businessResult(input));
+          for(const a of [old,now])a.businessResult(input);
+          const times=[[],[]],engines=[old,now];
+          for(let i=0;i<7;i++)for(const j of i%2?[1,0]:[0,1]){const t=performance.now();engines[j].businessResult(input);times[j].push(performance.now()-t);}
+          const median=a=>a.slice().sort((x,y)=>x-y)[3];
+          console.log('LAB_READ_MODEL',JSON.stringify({sales:input.sales.length,expenses:input.expenses.length,before:times[0],after:times[1],p50Before:median(times[0]),p50After:median(times[1]),ratio:median(times[0])/median(times[1])}));
+          assert.ok(median(times[1])<median(times[0]),'candidate must improve measured median');
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/core/business-read-model.js|docs/core/business-read-model.min.js|docs/version-manifest.json|lab/v939-research/read-model-date-once.property.test.cjs) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: reuse date conversion and paired monetary arithmetic'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
