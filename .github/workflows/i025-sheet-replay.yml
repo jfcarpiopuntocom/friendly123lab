@@ -1,0 +1,31 @@
+name: Lab I025 sheet replay
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/i025-sheet-replay.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 4e69948f9405f1effb96e7b1411f118e20c180e7 8cd941e65593f063633a59f894f82b13c126612c 2966d5fa6fe30ea5ad610e4177062b4aaf570e9f
+          git checkout --detach 4e69948f9405f1effb96e7b1411f118e20c180e7
+          git checkout 8cd941e65593f063633a59f894f82b13c126612c -- lab/v939-research/product-sheet-replay.property.test.cjs
+          set +e
+          node --test --test-reporter=tap lab/v939-research/product-sheet-replay.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$red" = 1
+          grep -F 'not ok 1 - I025 exact replay' "$RUNNER_TEMP/red"
+          git checkout 8cd941e65593f063633a59f894f82b13c126612c -- docs/core/ledger.js
+          node --test --test-reporter=tap lab/v939-research/product-sheet-replay.property.test.cjs lab/v939-research/product-sheet-index.property.test.cjs
+          node --check docs/core/ledger.js
