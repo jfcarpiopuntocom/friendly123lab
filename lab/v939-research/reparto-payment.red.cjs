@@ -56,5 +56,5 @@ test('homogeneous negative adjustment split consumes only one credit',()=>{
  const f={...fixture(s,'p'),adjustments:[{id:'adjustment',ventaId:'s',ubicacionId:'r',fecha:'2026-11-02',reparto:[{promotoraId:'p',monto:-2},{promotoraId:'p',monto:-3}]}]};
  const plan=R.planPayout(f);assert.ok(plan.payout);assert.equal(R.validatePayoutRecord(plan.payout),null);
  const a=R.balancesByPayee({...f,payouts:[plan.payout]})[0];assert.equal(a.dueCents,1500);
- assert.equal(a.obligations.find(x=>x.kind==='adjustment').dueCents,0);
+ assert.ok(a.obligations.find(x=>x.kind==='adjustment').dueCents===0,'signed zero represents no outstanding credit');
 });
