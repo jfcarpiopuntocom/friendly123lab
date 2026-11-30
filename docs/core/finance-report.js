@@ -14,14 +14,14 @@
       let bucket=buckets.get(key);if(!bucket)buckets.set(key,bucket=[]);
       for(const v of records)bucket.push(v);
     };
-    let copied=0;
+    let extra=0;
     const {groups,anonymous}=RM.indexReceipts(sales);
-    for(const v of anonymous){put(scopeKey(v),[v]);copied++;}
+    for(const v of anonymous)put(scopeKey(v),[v]);
     for(const g of groups.values()){
-      if(!g.repeats){put(scopeKey(g.first),[g.first]);copied++;continue;}
+      if(!g.repeats){put(scopeKey(g.first),[g.first]);continue;}
       const keys=new Set(g.repeats.map(scopeKey));keys.delete('');keys.delete(null);
       // Cap additional references under adversarial cross-scope conflicts.
-      copied+=keys.size*g.repeats.length;if(copied>2*sales.length)return null;
+      extra+=Math.max(0,keys.size-1)*g.repeats.length;if(extra>sales.length)return null;
       for(const key of keys)put(key,g.repeats);
     }
     return buckets;
