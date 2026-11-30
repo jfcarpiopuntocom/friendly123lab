@@ -1,0 +1,29 @@
+name: Lab I027 batch sale shares
+on:
+  push:
+    branches: [lab/v939-i027-batch-sale-shares-1130]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Exact historical oracle and focused Node gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=4e69948f9405f1effb96e7b1411f118e20c180e7
+          dir="$(mktemp -d)"
+          git show "$base:docs/core/ledger.js" > "$dir/ledger.js"
+          git show "$base:docs/core/payout-ledger.js" > "$dir/payout-ledger.js"
+          test "$(git hash-object "$dir/ledger.js")" = fa864309a41bbdabd34ee14986527a5ade54cf5f
+          test "$(git hash-object "$dir/payout-ledger.js")" = e0872ff47a1f8de18aa7e4aefdf161df0f606d06
+          test "$(git hash-object docs/core/payout-ledger.js)" = e0872ff47a1f8de18aa7e4aefdf161df0f606d06
+          node --version
+          F123_BASE_LEDGER="$dir/ledger.js" node --test lab/v939-research/i027-batch-shares.property.test.cjs
