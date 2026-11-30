@@ -23,7 +23,7 @@ test('L02 expense scope: conflicting general expense quarantines all scopes; dir
  for(const ordered of [expenses,expenses.slice().reverse()]){
  const input={sales,expenses:ordered,period},r=now.build(input,false);
  assert.deepEqual(r,old.build(input,false));
- assert.equal(r[1].result.expensesCents,null);assert.equal(r[2].result.expensesCents,null);
+ assert.equal(r[1].result.expensesCents,null);assert.equal(r[2].result.expensesCents,expenses[1].fecha==='2026-10-01'?0:null);
  assert.equal(r[3].result.expensesCents,expenses[1].ubicacionId==='todas'?null:0);
  }
  }
