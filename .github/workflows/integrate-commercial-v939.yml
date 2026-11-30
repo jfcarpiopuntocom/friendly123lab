@@ -1,0 +1,81 @@
+name: Lab v939 commercial integration
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/integrate-commercial-v939.yml']
+permissions:
+  contents: write
+jobs:
+  verified-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Isolated checkout and reproducible build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123-lab"
+          cd "$RUNNER_TEMP/f123-lab"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-research lab/v939-baseline
+          git checkout -b lab/v939-research FETCH_HEAD
+          git reset --hard 75fa494203a939a82f4ecb3643ae525bf4dc339d
+          test "$(git rev-parse origin/lab/v939-research)" = "75fa494203a939a82f4ecb3643ae525bf4dc339d"
+          test "$(git rev-parse origin/lab/v939-baseline)" = "9d45dd77b9530982e54fa27cb7ed85cabcc57cc3"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node -e 'if(require("esbuild").version!=="0.28.2")process.exit(1)'
+          set +e
+          node --test --test-reporter=tap lab/v939-research/daily-permutation.red.cjs > "$RUNNER_TEMP/red.log" 2>&1
+          red=$?
+          set -e
+          cat "$RUNNER_TEMP/red.log"
+          test "$red" = 1
+          grep -F 'same set of records must yield same daily projection' "$RUNNER_TEMP/red.log"
+          node lab/v939-research/apply-commercial-candidate.cjs
+          node --check docs/core/business-read-model.js
+          node --check docs/mock-backend.js
+          node --check src/app/app-inline-01.js
+          node --check src/dashboard/dashboard-main.js
+          node scripts/build-app-entry.cjs
+          node scripts/build-dashboard-entry.cjs
+          node scripts/build-min-scripts.cjs
+          node scripts/gen-manifest.js
+          node scripts/build-app-entry.cjs --check
+          node scripts/build-dashboard-entry.cjs --check
+          node scripts/build-min-scripts.cjs --check
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/invariantes.test.js test/business-read-model.test.js test/house-business-result.test.js test/money-read-model-corrections.test.js lab/v939-research/invariantes.property.test.cjs lab/v939-research/business-history.property.test.cjs lab/v939-research/daily-permutation.red.cjs lab/v939-research/daily-count.property.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),vm=require('vm'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const old=new Function('module','globalThis',cp.execFileSync('git',['show','9d45dd77b9530982e54fa27cb7ed85cabcc57cc3:docs/core/business-read-model.js'],{encoding:'utf8'})+';return module.exports;')({exports:{}},{});
+          const next=require('./docs/core/business-read-model.js');
+          const sales=Array.from({length:30000},(_,i)=>({id:'s'+i,fecha:new Date(Date.UTC(2026,10,1+i%29,12)).toISOString(),cantidad:1,precioUnit:12.34,costoUnit:3.21,noCommission:true}));
+          const d='2026-11-29';
+          assert.deepEqual(old.daily(sales,d),next.daily(sales,d));
+          const stats=(fn)=>{let a=[];for(let i=0;i<11;i++){let t=performance.now();fn();a.push(performance.now()-t)}a.sort((x,y)=>x-y);return {p50:a[5],p95:a[10],samples:a}};
+          const a=stats(()=>old.daily(sales,d)),b=stats(()=>next.daily(sales,d));
+          console.log('LAB_DAILY_BENCH',JSON.stringify({records:sales.length,old:a,next:b,ratio:a.p50/b.p50}));
+          const min={};vm.runInNewContext(fs.readFileSync('docs/core/business-read-model.min.js','utf8'),min);
+          const conflict=[sales[0],{...sales[0],fecha:'2026-11-29'}];
+          assert.equal(JSON.stringify(min.OCBusinessReadModel.daily(conflict,d)),JSON.stringify(next.daily(conflict,d)));
+          const manifest=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          for(const p of ['core/business-read-model.js','core/business-read-model.min.js','mock-backend.min.js','app-inline-01.min.js','dashboard-main.min.js'])assert.equal(manifest.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'),p);
+          NODE
+          git diff --check
+          git diff --stat
+          git diff --name-only | while read -r p; do
+            case "$p" in
+              docs/core/business-read-model.js|docs/core/business-read-model.min.js|docs/mock-backend.js|docs/mock-backend.min.js|src/app/app-inline-01.js|docs/app-inline-01.min.js|src/dashboard/dashboard-main.js|docs/dashboard-main.min.js|docs/version-manifest.json|test/p0-sw-document-affinity.test.cjs|lab/v939-research/business-read-model-candidate.js) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          git commit -m 'lab: converge daily sales count and preserve verified monthly projection'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
