@@ -1,0 +1,1038 @@
+{
+  "schema": 1,
+  "metric": "architecture-quality-engineering-review",
+  "asOf": "2026-11-21",
+  "comparison": {
+    "previousScore": 80.4,
+    "previousSource": "friendly-123/docs/engineering/architecture-2-quality-score.json @ 76a31d7aa25c7542b0bfdfdf1018ee71b6554a99",
+    "previousReviewedDate": "2026-11-20"
+  },
+  "score": 84,
+  "maximum": 100,
+  "dimensions": [
+    {
+      "id": "business",
+      "weight": 20,
+      "score": 20,
+      "previous": 19,
+      "justification": "C33 Workerd SQLite 3 committed receipts tested; C34 real browser backend cash qty/cents and C36 PR #831 original opId from actual saved sale + dedup replay (1 sale, 1 stock movement) through BOTH persistent transport topologies and actual C31 typed mapper, RED→GREEN 3/3 plus 11/11 regressions, release v815 real SHA. QA-only; no proof of live production DO committed confirmation, PC/Safari physical GO or all economic modes. C40 #835 MERGED actual docs/sync-yjs.js exposes DO-authoritative receipt for same original local sale opId, with Workerd SQLite QA verifying exactly one stock/cash/receipt after failback/replay. +0.2 engineering quality only; no real PC/iPhone or commercial GO. C42 #838 actual v818 checkout source tracks business-committed DO receipt vs 202/quarantine/dispatch-reject for same original sale opId, and C42-R #839 actual code source negative tests verified RED4/4→GREEN4/4 for receipt mismatch, stale 202 and reject and quarantine precedence. Local full sales snapshot persisted via existing A/B/IDB save; one ledger writer guarded. +0.2 QA trust only; no device GO or live customer switch. C44 v0.8.19 MERGED product adjustment and credit payment: exact docs/mock-backend.js + docs/sync-realtime.js + docs/sync-yjs.js, Workerd SQLite with real typed stock 5→8, debt 3000→1500, exactly two receipts/effects after repeated identical abono. An initial C44 regression found an invented inventario_abono on lost-response retry (Chromium/WebKit EN/ES), then final C44 restored exact original receipt facts without second EventBus movement. Final 46/46 CI on corrected candidate and successful Cloudflare Workers Build for exact merged SHA. +0.2 engineer trust in negative replay QA; QA switches OFF, no physical A-B-A or live 2.0 commercial change. C68 economic SQL readback source PR #869 MERGED master df43c24ac081fc9530e45cc595c1f2edcd6ae0f5: original installBusinessBaseline retry accepted a previously certified frozen business head even if original fiado vanished, balance changed without opId, cash inflated, stock altered, payment effect dropped, or phantom SKU/receivable appeared. Source-executed real SQLite RED run44739485973: positive sale/payment/count PASS and seven negative tests FAIL by missing exceptions (1/8); GREEN run44739725091: 8/8 native SQLite, 2/2 Workerd fiado/payment and 2/2 Workerd business sale/cash, 12/12 final SHA GH workflows, Cloudflare Workers Build exact merged SHA SUCCESS uuid 6c3c2215-0810-4bbb-9541-9765a0fc348e. New reconcileCertifiedBusinessReadback read-only during duplicate baseline reopen computes signed stock effect, cash and receivable payments using BigInt and original separately SHA-anchored baseline WeakMap, checks exact existing IDs and balances, fails closed without compensation writes. +0.1 engineering business QA assurance only, NOT proof of immutable typed receipt cross-join, no real Firebase HEAD or customer financial reconciliation, GO0/6 physical0/5, Sync3 untouched. C72 product PR #872 MERGED master e68ab10634721d3e0315055f47a226a0736c3e91: original C68 SQL certified reopening checked balances against effects but could still ACK balanced orphan effects without actual typed business-committed receipt or retained 200 receipt after loss of its effect. Source-executed native SQLite RED 2/10 (eight authentic false ACK misses), GREEN 10/10; adversarial coordinated payload+effect+cash SHA tamper RED 10/11 then mature zero-dependency MIT @noble/hashes@2.4.0 pinned exact tarball SHA512 replaces non-bundleable node:crypto to verify original payload SHA inside SAME synchronous SQLite readback, 202 pending without effects accepted and any 202 with effect rejected. Final source 11/11 native SQLite typed ledger, C68 8/8, Workerd sale/fiado 4/4, original fixed100 CLI passed, 13/13 full GitHub Actions workflow, exact merged SHA Cloudflare Worker Builds SUCCESS UUID 6f5697c2-49e7-4657-b5ac-6b05938ab190. Only +0.1 engineering business quality, separate from earlier C68 balance replay. Not an external signature and no independent real Firebase HEAD / R2 binding / physical PC-iPhone GO; commercial GO0/6, physical0/5, Sync3 intact. C74 real product source [PR #875 MERGED](https://github.com/jfcarpiopuntocom/friendly-123/pull/875), master 45d54fbdec1fb07fbca52f090c2abcc75528c040. The already SHA-anchored typed receipt/effects replay C72 allowed forged but internally SHA-consistent sale receipt/effect/cash with amount4998 for original certified 2 units ×1999 (=3998); and first certified economic baseline could be installed over preexisting typed_commercial_payloads or f123_frozen_unions history without causal cut. True RED SQLite native test 2/5 PASS, 3 negatives FAIL (Actions44749696133), after first syntax harness failure Actions44749545420 was repaired without credit. Minimal source fix reuses BigInt and original frozen state.products unitPriceCents, separately checks sale effects against original price×quantity and blocks bootstrap when either omitted table contains rows. GREEN Actions44749881266 5/5 C74 real native SQLite, 11/11 C72, 8/8 C68, 4/4 actual Workerd payment/sale QA and original100 CLI, final source head 14/14 GH workflows all success. Cloudflare Workers Builds GET exact merged product master SHA 45d54fb... success, UUID d4c8a595-0ef2-4b26-8788-7966307703fa. +0.1 engineering Business trust ONLY, independently distinct from C72 receipt↔effect SHA, not external signature; no real Firebase HEAD, R2 binding, physical A→B→A or GO; Sync3 intact, QA OFF. C76 genuine source PR #877 MERGED master 53d4aa15fbd486dd593fc407814adc6cc707cd0a. Previously on certified 2.0 shop cold reopen, C72 receipt→payload and receipt200↔economic effect never scanned durable typed_commercial_payloads without typed_commercial_ops receipt. A lost 202 pending receipt or a saved orphan operation could be hidden behind false already:true with neither ACK nor money, contrary to Belén's durability requirements. REAL native Node22 SQLite source+typed ledger RED Actions44753135356 3/6 PASS and 3/6 FAIL by Missing expected exception, GREEN Actions44753281288 6/6 C76, 5/5 C74, 11/11 C72, 8/8 C68, 4/4 actual Workerd QA on source, final HEAD 15/15 GitHub workflows all success. Minimal read-only guard saved.length===receipts.length per license preserving genuine 202 with payload and no effect, isolating foreign license and retaining orphan original bytes; no ACK fabrication, compensation or hot sale changes. Cloudflare Workers Builds real account branch master source SHA exact 53d4aa15... SUCCESS build b35b11b1-134f-4576-8f96-edce535e5333. +0.1 business engineering quality only, genuinely different from C72 receipt SHA and C74 certified price. Not evidence of original Firebase real HEAD, external signed receipts, R2 binding, physical Opera/iPhone or commercial GO. C80 real production source [PR #881 MERGED](https://github.com/jfcarpiopuntocom/friendly-123/pull/881), master 52dd4b6f7d854387a578cc53a8be9c761ffc8105: a physical stock count stock.adjust is an ABSOLUTE quantity N already in SHA-verified canonical receipt, while previous SQL cold-reopen checked only cash=0 and the final stock sum of unchecked deltas. Changing count original5 from baseline10 to effect quantity_delta=-4 plus stock6 without modifying SHA receipt falsely gave already:true. True RED Actions44763936393 on real typed ledger/native SQLite: 4/7 PASS, 3/7 FAIL by Missing expected exception (single false count, count between two sales, count0→1). First GREEN source Actions44764234653 7/7 target but failed original source-backed audit due to changed formal function signature, not counted as full GREEN. Final source Actions44764713480 preserves verifyTypedBusinessEffects(sql,license,effects) audited signature and callback, returns SHA-verified Map of absolute count quantities, reconciler reads SQL effects ORDER BY rowid (local insertion order) and requires stockBefore+delta===count N for every count opId; negative intermediate stock fails closed. GREEN 7/7 C80, 6/6 C78, 6/6 C76, 5/5 C74, 11/11 C72, 8/8 C68, 4/4 true Workerd payments and sales, CLI original100 PASS. Final source HEAD 17/17 GitHub Actions workflows all GREEN. Cloudflare Workers Builds GET account real master exact merged SHA 52dd4b6... success UUID 39f2a22c-5fbc-4bd4-8ed5-8bb75e5da2ec. +0.1 Business integrity ONLY, distinct from C74 original unit-price verification. No original Firebase event chronology external signature, no customer physical GO or R2 binding, no hot sale code changes, Sync3 intact. C106 independent post-C92 source/QA audit: C96 binds immutable economic union payloads to independent C93 digest and C103 refuses inconsistent legacy abono cents/dollars before certified replay; post-C92 negative RED→GREEN source QA. +0.2 engineering quality only, GO and physical unchanged. C115: v0.8.38 PR #931 signed opId of actual manual stock HTTP request reused twice previously caused two deltas; same id used for another amount formerly lacked conflict; UI manual-box omitted stable opId. Real-source GHA RED 35/38 with 3 specific failures, GREEN 38/38, P0 172/172, release-control SUCCESS, merged b5ce01a7f46e801001cc052c2797aa2150bb3cba. Exactly-once adjustment, collision 409, resend same original stock op payload on ambiguous ACK, browser UUID stable per action; +0.1 business QA quality only. Not live A→B→A or commercial GO. C136 PR#961 v0.8.49 (merged 4223a7db5ede522cde51e3319d3c446f541a8047): both Commissions interfaces show all dates by default, optional inclusive date range and five grouping views, business money kept read-only cross-period with explicit monthly settlement; exact source tests and native embed partial-payment guards passed P0/Release. +0.1 business, no migration/recovery/physical claim. C141 PR #966 merged source SHA 05f5b094bf5ebae313ffd464e33bbb2d54a1b3ef: both Commissions views read cent-exact, duplicate-free receipts including split, 7/7 source tests + required P0 gate and Release Control GREEN, +0.1 engineering business correctness, no claim monthly payout changes. C142 PR #968 merged bca9ecc80c63eca15ae99b8c61cf08bccf6066b8: current read-only Commissions warning when an ID has conflicting economic values and proper Ecuador calendar-only date/fechaLocal; 15/15 exact-source Node regressions, no ledger changes. +0.1 independently earned business quality. C146 PR #970 merged 16c370c6e498847441b4d4139dc02fb9fb340d38: all 3 sale UI paths require matching opId + nonempty sale receipt before claimed success; source RED4→GREEN4, build and P0/release CI GREEN. +0.1 business correctness for no false UI ACK, not proof of physical A→B→A. C149 PR #972 merged 7996eeee1456b134468686c93abe10c8af9d718a: read-only Commissions app+Dashboard now treats same-payee split as order-independent by payee ID, role and amount; labels by roles, true conflicting receipts remain visible. Original source RED3/3, patch GREEN3/3, P0+Release CI exact-head green. +0.1 business-engineering correctness only; no customer money/write or historical rescue. C151 PR #974 merged ad94cb2af84497b1d9f7d01b939d9f38c10a1c0b: single-entry explicit commission reparto correctly credited to beneficiary, not default seller, in both read-only Commissions surfaces. Source-executed RED→GREEN and 25/25 GitHub CI, +0.1 business-engineering correctness only, monthly payout and stock unchanged. C161 PR #986 merged 18f0c5a682ad83c0a62bfa694196b7a02555c293: the shared, read-only Commissions projector compares explicit payee shares to receipt total in safe integer cents and marks impossible/missing amounts as unverified instead of misleading exact business money. Source-executed RED3/3→GREEN3/3; P0 Hotfix Gate and Release Control GREEN; +0.1 business original100 only, no ledger or physical device changes.",
+      "evidence": "https://github.com/jfcarpiopuntocom/friendly-123/pull/913"
+    },
+    {
+      "id": "durability",
+      "weight": 20,
+      "score": 20,
+      "previous": 18.7,
+      "justification": "C21b atomic settled_ops tombstones persist after 2.0 business-committed receipt; C27 runtime opsMap fence and C29 P0 preinit cold Safari reload closes the uncovered window where legacy would publish an opId already committed by 2.0 while coordinator was still null. Exact docs/sync-yjs.js function RED 3/4 tests then GREEN 4/4, 48/48 global CI in PR #823, with QA OFF legacy synchronous path unchanged. Still missing real Safari/PC A→B→A acceptance and true atomic across-engine multi-tab cutover. C51 v0.8.21 merged Web Locks AbortController bounded wait 1500ms and existing IDB atomic CAS fallback after timeout, preserving rejection on real write errors. 53/53 workflow CI, nonblocking/hung-lock tests and validated manifest; source also guards 2.0 operational startup behind dual QA flags, no production enrollment. +0.2 engineering durability QA only, not actual Safari BFCache physical proof. C60 actual merged same-app Workerd source trusted-frozen-source.mjs field-order robust reader: prior JSON.stringify(sourceRow) versus detached public catalog projectedRow rejected valid public Yjs JSON object with reordered keys in both signed legacy v1 and paged v2. RED 28/30 (exact two legitimate-structure misses) and GREEN 30/30 full focused (including private ownerPin/costo still fail-closed); 15/15 CI, Cloudflare exact source merge SUCCESS. +0.2 cold-join compatibility durability QA only, not Firebase HEAD real/customer proof; unknown legacy-root-only gap still P0. C64 PR #864 independently demonstrated real source false ACK at frozen SQL cold reopen when original `documento_bloques` base disappears but valid later Yjs journal alone survives (RED 1/2 44731412320); separate adversarial legacy single-row `documento` substitution also RED 2/3 44731901974. Actual `cloudflare-yparty-worker/src/open-existing-store.mjs` now fail-closes on any `snapshotKind` other than `blocks` for already-certified imports; cannot certify lost history from a receipt or legacy snapshot. GREEN 3/3 exact source-executed synthetic SQL fixture, real YParty Workerd cold-open 5/5, 14/14 final SHA CI; PR #864 MERGED master ca86aa4bbe7df1d9da0293e803896edbac53380b, Cloudflare Workers Build exact merged SHA SUCCESS b09be442-96ae-4802-a5b6-21f6256ceee3. Add +0.1 architectural engineering durability confidence ONLY. Does not prove original frozen bytes after compaction, genuine Firebase economic HEAD, R2 binding, physical Safari/Opera or GO. C66 product PR #866 MERGED SHA a46da3753ec23ecee2606f5ed206fe4c6ba10f25: original frozen Yjs state vector (independently SHA-pinned) now stored in the SAME atomic SQLite transaction as frozen base/certificate and checked against live merged snapshot+journal on every cold reopen via mature Yjs encodeStateVectorFromUpdate/decodeStateVector. Before the source fix real native SQLite scenario lost an entire independent writer while syntactically valid documento_bloques yielded false opened:true (RED 1/2 run44735648192). GREEN 6/6 native SQLite source tests including replace-writer, missing/tampered cert, old pre-vector refusal, valid post-cut deletion and compaction, plus original frozen import 9/9, C64 3/3 and real Tienda Workerd 5/5; full 15/15 GH workflows and exact Cloudflare merged build UUID b091735c-0cc5-4351-9c29-f5894c836544 SUCCESS. Earn +0.1 ONLY engineering durability quality. State-vector dominance is necessary causal continuity, not cryptographic proof of individual amounts or Firebase real HEAD; commercial GO0/6, physical0/5, QA OFF, Sync3 unchanged. C92: C70 #871 MERGED a94445d5a7efb157917a3cc209f69426b9667433 persists frozen/union causal state-vectors in the same Workerd SQLite transaction and detects missing clocks on cold reopen; RED->GREEN real Yjs+native SQL 18 GitHub head checks SUCCESS. +0.1 engineering durability ONLY; no physical convergence or Firebase original HEAD claimed. C106 independent post-C92 source/QA audit: C97 R2 immutable pages-first publisher, exact SHA readback and crash-resume without exposing partial manifest; real Workerd R2 synthetic negative tests. +0.1 engineering quality only, GO and physical unchanged. C110 PR #925 MERGED source v0.8.34 corrects genuine double manual stock delta after IndexedDB strict CAS committed but returned false: 7→5 and two movements on original source vs 7→6, one durable movement on changed source in actual Chromium E2E negative test. 39/39 stock regressions, P0 hotfix and release-control HEAD success, hotfix 44863363356 production published both origins and Chromium+WebKit readonly smoke green. +0.1 durability engineering quality only; does not certify remote op resend, physical A→B→A or GO. C115: v0.8.36 PR #927 Safari IndexedDB UnknownError strict-CAS reopen ONCE without false ACK after aborted transaction: source-executed negative cases RED0/2→GREEN2/2, 27/27 checks, published. +0.1 durability. v0.8.37 PR #930 browser product creation used to report HTTP 200 before durable save; corrected signed product creation now waits for exact strict IDB CAS, rollback product, movement seal and variant family, publishes only after confirmed commit. RED→GREEN real backend tests, P0 and release-control SUCCESS, public version with 131 SHA-matched assets. +0.1 durability only. No physical GO/real user proof. C124 PR #945 merged v0.8.44: canonical applied-opId receipt Set formerly evicted oldest receipts at >2000 even after C123 removed export cap, allowing replay after catch-up. Minimal product fix retains all canonical receipts and bounds only best-effort localStorage mirror; actual-source 10001-id/quota regression, 46/46 CI exact head after one QA flaky rerun, live Cloudflare version 728 v0.8.44 and manifest hash confirmed. +0.1 durability, not physical/commercial GO. C133 PR #956 merged `8c97e908b8e824036c745beee572740afb18eb18`: source-executed S4 no-age-eviction regression (180-day pending sale survives cold open, concurrent current sale intact, removal only after explicit ACK), 9/9 exact-head GitHub workflows. +0.1 independently earned durability QA, no runtime redesign, no old data investigation. C137 PR #963 MERGED 1ffdc7480bea87104aa46d1057d7a618d32fe72b: legacy encrypted outbox reopens stale IDB on current read/write, one bounded retry, no false ACK; local 14/14 source tests and CI exact head 28/28 green. +0.1 independent durability source fix, does not claim main S4 or customer physical acceptance. C153 PR #976 merged 89fb3fe56c61c74bb78d21a8a7527b5389d48633: WebKit abnormal IDBDatabase `onclose` now invalidates only the stale active handle. Source-executed RED lifecycle 6/7→GREEN 7/7, sale CAS+two tab/closed handle controls 12/12, P0 Hotfix Gate and Release Control CI green. +0.1 durability engineering QA, no second writer, historical rescue or false receipt ACK. C163 PR #988 merged e720181f9832fc00471b5d1e254df6fb0041e8ba: after current encrypted queue fallback was committed during IDB write failure, a stale IDB row no longer masks latest current queued facts on immediate/cold reopen; existing fallback is removed only by successful later IDB commit. Source executed RED1/3→GREEN3/3, 17/17 focused+neighbor tests, exact-head P0 and release CI GREEN. +0.1 durability only, no new state layer nor physical customer GO. C165 PR #990 merged fd65842dda72d66dd1c64f00fdc1b1231513d9b4: Service Worker install in official app preloads same 134 files with <=3 concurrent Cache API requests rather than 134 simultaneous, preserves offline shell and SHA, source-executed original 3/4 RED vs updated 4/4 GREEN, 25/25 CI exact-head and public v862. +0.1 source-backed durability only; user's real iPhone crash still requires post-deploy physical retest. C171 PR #1004 merged b7d00c39a8173d5808674a5aaf68a8eab63eb1fe: preserved newer encrypted outbox local fallback from a second tab across older IDB commit; original real source RED + merged source GREEN with 3 source tests, 171/171 release-control and 3 required gates. +0.1 Durability only; not global atomicity or physical sign-off. C173 PR #1006 merged 727598c0a02249139d28be53769c4e0cfe1b2ea1: read-only Commissions Safari 1400 date formatter constructions/700 ISO receipts → one reusable timezone formatter, bounded four zones, same receipts/totals/dates; source-executed 3 regression cases and required CI green. +0.1 Durability (boot resource pressure), no physical canary.",
+      "evidence": "https://github.com/jfcarpiopuntocom/friendly-123/pull/899"
+    },
+    {
+      "id": "sync",
+      "weight": 20,
+      "score": 16.3,
+      "previous": 15.9,
+      "justification": "C46 extended real product source Workerd SQLite C21a cutover handoff QA A1→B1→A2→B2→A3 (two full cycles), five distinct sale opIds with replays, stock5→0, cash500→8000, exactly five SQL effects and receipts; no post-failback duplicate. +0.1 for tested sequential cross-device DO interoperability only; not physical devices, not simultaneous multi-tab or commercial GO, no new production route. C56 source-integration real Workerd SQLite A→B→A with independently scoped synthetic A and B VM browsers and existing C21a/C25/C54 coordinator; 3 distinct business-committed effects/receipts, stock5→4→9→8, cash500→3500c, debt unchanged, replay same opId remains exactly three. RED without certified baseline and 1/1 GREEN using existing test-only C49 independently hashed baseline, GH head 11/11 CI, Cloudflare exact merge successful. +0.2 cross-device QA financial proof only, not actual physical/real Firebase head. C106 independent post-C92 source/QA audit: C99 existing Safari foreground runtime re-arms guarded C21a 2.0 after C94 failback; real browser-source test, no unguarded legacy second writer. +0.1 engineering quality only, GO and physical unchanged. C109 source-tested in PR #918 merged v0.8.33: committed-count path reuses verified epoch and catalog, publishes only selected product in original Y.Doc transaction instead of sales/photos/PIN/finance fanout. RED32/34, GREEN34/34 stock-focused, 63/63 full GHA; synthetic source VM 4201 map writes before versus 1 after, not physical Safari wallclock evidence. +0.1 independently earned Sync engineering quality, distinct from C106 foreground recovery. C129 PR #951 merged master 6ca3ecb044ddf92a1c1021787bca55e99834b2b3: S4 global deferred legacy >512/>8MiB no longer rejects new current writes; preserves strict atomic IDB failure block. Source-extracted RED/GREEN C129 regression, 64/64 exact-head workflows GREEN. +0.1 sync correctness only; no physical commercial evidence claimed. C131 PR #953 merged master 8e7c97019d3713c48eefb01066cd9bc5ea4ea0b8: S4 v2Db() previously permanently cached a null when IDB had not opened yet or its initial metadata read failed; now clears that transient promise on next operation, retaining deferred legacy path and strict atomic ACK. Two source-executed tests GREEN inside C127 QA; 64/64 workflows exact-head including WebKit, P0 and release control. +0.1 sync continuity only, independent from C129 large-legacy writes; public app is GitHub Pages.",
+      "evidence": "https://github.com/jfcarpiopuntocom/friendly-123/pull/918"
+    },
+    {
+      "id": "security",
+      "weight": 15,
+      "score": 11.3,
+      "previous": 11.1,
+      "justification": "C9/C10/C11 public boundary, scoped central tickets, plus PR #797 manual-only license Worker deployment with 108 synthetic tests and four bindings asserted before deploy. No Cloudflare deployment performed C47 v0.8.20 real product docs/sync-yjs.js role switch subscribed to oc-login/oc-logout: adversarial RED3/21 (forged Owner event, disguised live demo, logout during awaiting activate20) followed by GREEN21/21 plus isolated C38 and full GH Actions52/52 success. Runtime compares real OCAuth.rolActual() and OCAuth.esDemo(), increments API.__authEpoch20 and fails back to legacy if authentication changes while cutover awaits. Cloudflare exact master build success. +0.2 engineering security confidence only; 2.0 QA switches OFF; no physical role-authorization certification or GO. C58 same real product v0.8.24 OCAuth-verified any oc-login now revokes prior C21a catalog coordinator lease and Owner photo PUT before new session rebind, even same-role Owner or admin; Team credential failure leaves old Owner client null. RED GH Actions 44681992293 18/21 PASS 3 FAIL, GREEN GH Actions 44682377422 21/21 PASS and source SHA head full 57/57 GH workflows GREEN, Cloudflare exact merged SHA 6723cf24... SUCCESS. +0.2 engineering security assurance only; no real physical Owner/Team QA, no commercial GO. C62 real trusted-frozen-source.mjs Workerd Yjs security: source catalog root allowlist now applies to BOTH v1 numeric and v2 paged, rejects all unknown-only roots including private products, banco_privado and eventos even with matching independently claimed SHA. RED Actions44720698975 30/31, GREEN44721086871 31/31 and 15/15 full CI incl real Tienda onStart public -cat independent from -ops, Cloudflare exact real merged C62 SHA SUCCESS. +0.2 QA trust boundary only, no certified historical Firebase HEAD or customers. C78 merged actual source PR #879 master 2980aa59f3345b757a9e504465c54fd6b703987d: Previously certified SQL reopen checked SHA/canonical bytes for 200 financial effects, but a 202 queued expense.record or credit.customer.payment.record skipped all original SHA validation in the if(!contract) continue branch; this accepted changed expense amount, changed customerId or entirely unknown kind as a valid pending receipt, silently producing already:true. Actual real typed ledger + native SQLite RED Actions44758958830 3/6 PASS, 3/6 FAIL Missing expected exception, GREEN Actions44759148908 C78 6/6, C76 6/6, C74 5/5, C72 11/11, C68 8/8, Workerd payment/sales 4/4, fixed100 CLI, global 16/16 GitHub workflows successful. One-file fix expands readback typed contract to BOTH valid queued-only kinds and routes all five classes through existing MIT @noble/hashes@2.4.0 synchronous canonical SHA verification, rejecting unknown kinds and queued-only 200/effects; no new dependency or executor/Sync3/client changes. Cloudflare Workers Builds account GET exact merged source SHA 2980aa59... SUCCESS UUID 8540651c-9dfc-4d52-ae59-aa46377e44d3. Credited +0.1 engineering Security SHA validation only, NOT business dimension twice; no real Firebase economic HEAD/R2 binding/physical QA/commercial GO. C85 por C84 PR #883 MERGED: R2-only estricto rechaza v1 legacy autodeclarado sin manifiesto externo, preserva v1 flag OFF y v2 SHA/root; verdadero RED3/5→GREEN5/5 con OSS Yjs y SHA de fuente real. GitHub source merge 8c34cb3d40fc987d537ce2c0ba54d75d6224027b Cloudflare Workers Builds autenticado build 6116411e-29a2-44de-a2ab-b0757719d28c SUCCESS. +0.1 seguridad QA, NO Firebase real HEAD ni Service Binding/GO fisico. C106 independent post-C92 source/QA audit: C91/C98 least-privilege frozen R2 source/authority Service Bindings independently observed in deployed QA Worker, 15/15 preserved, 6/6 secure QA flags on; no public credential bypass. +0.1 engineering quality only, GO and physical unchanged.",
+      "evidence": "https://github.com/jfcarpiopuntocom/friendly-123/pull/902"
+    },
+    {
+      "id": "photos",
+      "weight": 10,
+      "score": 8.1,
+      "previous": 7.8,
+      "justification": "C46 PR #844 merged actual product source: real docs/idb-fotos.js + Sync3/yparty SHA photo bridge + F123Application.recoverShelfPhoto; Owner stores exact bytes in Workerd SQLite -fotos DO, cold Team with distinct fake IndexedDB retrieves identical verified bytes without legacy Yjs binary shadow. Full Workerd Miniflare 1/1 and complete CI 11/11 green with Cloudflare master build success. +0.2 engineering QA for photo bridge; UI real devices CAS/physical still pending. C49 merged real mock-backend shelf-photo optimistic CAS guard exercised 200 valid -> 409 stale preserves hash -> 200 valid revision, then actual IDB photo + sync-yjs runtime and Workerd SQLite -fotos DO with cold Team recovery exact SHA. Distinct from C46 initial cold-join readback; 11/11 PR CI and C49 Workerd rerun on combined v0.8.21 source both success. +0.2 QA engineering, not live physical photo UI acceptance. C92: C68 #868 MERGED a2c178081fe9b4e918d186a9ffa5012d0a6d7c6c v0.8.25 real browser UI recovers signed fotoSha bytes by SHA-256 without legacy fotosMap, seeds after catalog event only when photo-cutover ON, resets bounded remote-read budget per authentication bridge; 66 GitHub head checks SUCCESS, browser-source VM and Workerd QA. +0.1 engineering PHOTOS ONLY. Real PC/iPhone photo cutover milestone still unearned and GO0/6. C155 PR #978 merged 1b65e3e38bc2e071047618d0cd8a784b8075351b: Safari photo IDB unexpected onclose now resets ONLY old cached DB promise and in-memory confirmed-byte witness; next new photo opens valid handle and old delayed close cannot clear new promise. Source-executed regression, P0/Release CI 28/29 at merge. +0.1 photo durability QA, no stock/money/relay changes. C157 PR #980 merged 3a90d2d3139fe0e077bc42422ad4f507296db05e: Safari photo DB silently closed without onclose now invalidates cached live handle after InvalidStateError/UnknownError, failed new write never acknowledged, next write reopens, original committed bytes intact; source-executed 2 new regression cases, P0+release exact-head GREEN. +0.1 photos engineering quality only, no historical recovery. C159 PR #983 merged 31fa335db591259e971a56177326683f69913e49: two real new-capture paths optimize BEFORE durable photo hash with WebP high quality, stopping at <=half JPEG size when possible, with Safari JPEG conservative fallback and no manipulation of existing photos. 7/7 source tests, 32/32 exact-head CI; +0.1 photo quality engineering only. Physical ratio on actual Safari image dataset not established.",
+      "evidence": "https://github.com/jfcarpiopuntocom/friendly-123/pull/868"
+    },
+    {
+      "id": "migration",
+      "weight": 10,
+      "score": 8.3,
+      "previous": 7.9,
+      "justification": "D6-D7 immutable R2 source and deterministic package in real repo, not yet deployed against actual Firebase HEAD C52 v0.8.22 merged real docs/sync-yjs.js source conditional Yjs transport emission: canalSombra and opsCanal stop on modoCorte20Activo, fotosCanal stops on corteFotosShaActivo; VM regression verifies retirement with flags ON and resumption after failback, full PR #851 55/55 GH CI. +0.2 confidence in bounded legacy-sender cutover, not full writer retirement, physical GO or commercial migration. C54 v0.8.23 real product Yjs primary route no longer publishes to the OLD relay when the YParty pilot fails under active 2.0; pilot retains sending and legacy resumes on failback. Extended real-source C52 in-process VM reproduces RED fallback write and GREEN skip; 55/55 CI including browser parity and release-control, Cloudflare exact merged product SUCCESS. +0.2 bounded source regression confidence only; QA OFF, no device acceptance or full legacy retirement. C89: C86 real product PR #886 MERGED 129e5d45155c4eeb7052c246a5944696f17ce461 closes legitimate 1.0 decimal-dollar abono.monto=12.5 and optional undefined-key rejection in frozen imported ops canonicalization. C86 real source RED->GREEN and Yjs/R2 packager + DO SQLite cold reopen regression, 13/13 GitHub head workflows successful; still rejects NaN/Infinity, out-of-range, invalid arrays. +0.1 engineering migration confidence ONLY; authenticated Firebase economic HEAD, R2 Service Binding, PC/iPhone physical acceptance and GO are all unverified. Sync3 unaffected. C92: C90 #890 MERGED fc139809784880f1f9250c05b946bdb0fda1280d fixes real Firebase REST /k checkpoints JSON array representation while preserving sparse holes and strict revision bounds, reproduced read-only -ops authentic 153 frames/227 opIds, 14 head GitHub checks SUCCESS; -y missing 17 fragment pieces and legacy-exclusive facts remain UNRECOVERED. +0.1 engineering MIGRATION quality ONLY; NOT 2.0 actual historic HEAD, R2 Service Binding or physical GO. C106 independent post-C92 source/QA audit: C93 deterministic union of present observations with conflict quarantine and credential rejection, C95 immutable -cat/-ops archive seal with authenticated proof, C97 Workerd SHA readback publisher; distinct beyond C92 Firebase REST /k parsing. +0.3 engineering quality only, GO and physical unchanged. C127 PR #949 MERGED master 87f21b217098dc86ae30c4228ea16b57498ca53b: real S4 v2Db() extracted and executed against synthetic IndexedDB fixture, 513 ops leaves legacy untouched, 512 migrates all ids/checkpoint/ACK in one simulated transaction, >8MiB fallback; 9/9 exact-head workflows green. +0.1 migration QA guardrail, NOT real browser crash atomicity, live client first activation or physical GO.",
+      "evidence": "https://github.com/jfcarpiopuntocom/friendly-123/pull/897"
+    },
+    {
+      "id": "physical",
+      "weight": 5,
+      "score": 0,
+      "previous": 0,
+      "justification": "No real PC↔Safari A→B→A x2 acceptance; gate is separate from PORT engineering percent",
+      "evidence": null
+    }
+  ],
+  "disclaimer": "C126 source-backed engineering quality 81.8/100, fixed original100 weights. +0.1 durability from C124 product receipt retention fix PR #945, live v0.8.44 verified. C125 PR #946 improves QA correctness without score credit. Prior C115/C110 and all earlier evidence retained; PORT 100.0/100 implementation only; physical 0/5 and commercial GO 0/6 not verified.",
+  "assessedProductSha": "4dc0de90d1a0544a63c8343cfe478db8f01c5ea2",
+  "history": [
+    {
+      "review": "2026-11-17",
+      "score": 67,
+      "source": "friendly123workshop/projects/assembled-v783/quality/score-v1.json"
+    },
+    {
+      "review": "2026-11-19 before C16a/CAS",
+      "score": 72.7,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json"
+    },
+    {
+      "review": "2026-11-19 before C19a/C20",
+      "score": 74.6,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ 8bdbf32b37effee0649ced353ad9db50fed323bc"
+    },
+    {
+      "review": "2026-11-19 before C24 audited bundle scoring",
+      "score": 74.9,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ 10f6004cab97200c0f11359e21e9f7912d118945"
+    },
+    {
+      "review": "2026-11-19 before C25 product bundle",
+      "score": 75.4,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ df50e190027d29276461a89c2ca10be9a5cf24f3"
+    },
+    {
+      "review": "2026-11-19 before C29 verified guard score",
+      "score": 75.6,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ 07fada25fd9c6b3ee92d13752fb8497881bce12c"
+    },
+    {
+      "review": "2026-11-19 before C33+C34 independent credit",
+      "score": 75.8,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ 686f0fa162a1a9b82dd0dd8f6590b5ad6e0d23dd"
+    },
+    {
+      "review": "2026-11-19 before C36 identity continuity scoring",
+      "score": 76,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ d1878b13e14a83bc7cb1026cb0dede16abed7d18"
+    },
+    {
+      "review": "2026-11-19 before C38 local legacy relay gate score",
+      "score": 76.2,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ ec60623396d1f0bf3ef0267f828484cf17029ef2"
+    },
+    {
+      "review": "2026-11-19 before C40 real receipt merger",
+      "score": 76.4,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ 8437839275b7f007cd05f5b3105887320edc95d9"
+    },
+    {
+      "review": "2026-11-19 before C42 checkout receipt status/anti-false ACK score",
+      "score": 76.6,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ 07ad93bf76289b7207edf722181a76851a06b20b"
+    },
+    {
+      "review": "2026-11-19 before C44 real ajuste/abono envelopes and replay regression",
+      "score": 76.8,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ f7d96a7435cf6059e773ac34ba9aa3887a389c01"
+    },
+    {
+      "review": "2026-11-19 before C46 certified QA-only browser photo bridge and two Workerd handoff cycles",
+      "score": 77,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ be032b2b27fd52c299d8e1b6942d9b7bb2596934"
+    },
+    {
+      "review": "2026-11-19 before merged C47 authenticated Owner/Team role and fail-closed epoch RED→GREEN; same app v0.8.20",
+      "score": 77.3,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ a1b716855e9f1048c4e99b22ae54768211c82b53"
+    },
+    {
+      "review": "2026-11-19 before real C49 photo CAS Workerd source E2E + C51 Web Locks fallback double-QA bootstrap, both merged",
+      "score": 77.5,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ 80da1366304b7c5e848a4dadb7abbb34885167da"
+    },
+    {
+      "review": "2026-11-19 before merged C52 legacy-sender guarded suppression in real v0.8.22 source; no customer GO",
+      "score": 77.9,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ 40192ecc51b41e59fdcaa2d91c3be0522813069a"
+    },
+    {
+      "review": "2026-11-19 before C54 selected-primary legacy relay writer fence, product v0.8.23 SHA6022725, only source QA confidence",
+      "score": 78.1,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ 7c5f6637ceab125711da84bbd25b1152a79b5df3"
+    },
+    {
+      "review": "2026-11-20 pre C92 three already merged sources",
+      "score": 80.1,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ a2c178081fe9b4e918d186a9ffa5012d0a6d7c6c"
+    },
+    {
+      "review": "2026-11-20 immediately before C106 post-C92 re-audit",
+      "score": 80.4,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ 76a31d7aa25c7542b0bfdfdf1018ee71b6554a99"
+    },
+    {
+      "review": "2026-11-20 C106 independently source audited before C108",
+      "score": 81.2,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ 144c9317590554dbe79d58cd7a02a55694b47d6e"
+    },
+    {
+      "review": "2026-11-20 C110 independent P0 real browser stock CAS false-ACK replay v0.8.34 PR925; quality durability +0.1; PORT100, GO0/6 and physical0/5 unchanged",
+      "score": 81.4,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ c6d5120cf3cbfbaef0639fee64d1d6bec663ed61"
+    },
+    {
+      "review": "2026-11-20 C115 source-audited three browser reliability fixes #927 IDB lost reconnect, #930 product-create durable ACK, #931 HTTP opId exactly-once. Fixed original100 quality +0.3, port100, GO0/6 and physical0/5 unchanged.",
+      "score": 81.7,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ b5ce01a7f46e801001cc052c2797aa2150bb3cba"
+    },
+    {
+      "review": "2026-11-21 C126 product C124 receipt eviction fix PR945, live v0.8.44, durability +0.1; C125 QA-only no credit; PORT100, physical0/5, GO0/6 unchanged.",
+      "score": 81.8,
+      "source": "friendly-123/docs/engineering/architecture-2-quality-score.json @ b6a0dfbfbe312feca131cbd78e73ca9f4263e6ed"
+    },
+    {
+      "review": "2026-11-21 C128 C127 executable production S4 v1→v2 boundary regression (#949): 512 migrates, 513/>8MiB fallback; 9/9 CI, +0.1 migration engineering-only; PORT100, physical0/5, GO0/6 unchanged.",
+      "score": 81.9,
+      "source": "friendly-123 @ 87f21b217098dc86ae30c4228ea16b57498ca53b"
+    },
+    {
+      "review": "2026-11-21 C130 C129 S4 forward-writes unblock source fix PR951 64/64 CI; +0.1 sync original100, PORT100, physical0/5, GO0/6 unchanged.",
+      "score": 82,
+      "source": "friendly-123 @ 6ca3ecb044ddf92a1c1021787bca55e99834b2b3"
+    },
+    {
+      "review": "2026-11-21 C132 C131 S4 current-write startup IDB-ready retry PR953 merged, 64/64 exact-head CI; +0.1 sync original100, PORT100, physical0/5, GO0/6 unchanged.",
+      "score": 82.1,
+      "source": "friendly-123 @ 8e7c97019d3713c48eefb01066cd9bc5ea4ea0b8"
+    },
+    {
+      "review": "2026-11-21 C134 exact-source S4 180-day pending-sale retention/ACK regression PR#956 (9/9 checks): +0.1 durability engineering QA. PORT100/100; physical and GO unchanged.",
+      "score": 82.2,
+      "source": "friendly-123 @ 8c97e908b8e824036c745beee572740afb18eb18"
+    },
+    {
+      "review": "2026-11-21 C138 v0.8.49 Belén all-history Commissions in app + dashboard, grouped/date flexible, original month-scope payout retained, PR961 33/34 green + public v849; +0.1 business. No field or GO credit.",
+      "score": 82.3,
+      "source": "friendly-123 @ 4223a7db5ede522cde51e3319d3c446f541a8047"
+    },
+    {
+      "review": "2026-11-21 C140 C137 encrypted R2 outbox current-operation bounded IDB reopen #963, 14/14 local Node and 28/28 exact-head CI. +0.1 durability QA, PORT100, physical and commercial GO unchanged.",
+      "score": 82.4,
+      "source": "friendly-123 @ 1ffdc7480bea87104aa46d1057d7a618d32fe72b"
+    },
+    {
+      "review": "2026-11-21 C142 PR966 C141 exact-cent read-only Commissions app+Dashboard and receipt-ID dedup, source tests and required P0 Release Control green; +0.1 business only. PORT100; physical/GO unchanged.",
+      "score": 82.5,
+      "source": "friendly-123 @ 05f5b094bf5ebae313ffd464e33bbb2d54a1b3ef"
+    },
+    {
+      "review": "2026-11-21 C144 C142 shared Commissions receipt conflict ID and local Ecuador calendar date PR #968 merged, 15/15 source tests and 24/25 CI at merge. +0.1 business quality, PORT 100.0, commercial QA independent.",
+      "score": 82.6,
+      "source": "friendly-123 @ bca9ecc80c63eca15ae99b8c61cf08bccf6066b8"
+    },
+    {
+      "review": "2026-11-21 C148 PR970 v853 three sale UI paths require verifiable opId/ventaId, original source RED4→GREEN4, deterministic bundle and P0 + release CI green; +0.1 business only. PORT100 unchanged, physical and GO unevaluated.",
+      "score": 82.7,
+      "source": "friendly-123 @ 16c370c6e498847441b4d4139dc02fb9fb340d38"
+    },
+    {
+      "review": "2026-11-21 C150 C149 commission payee-order neutral economic replay and stable role identity (#972), original RED3 / patched GREEN3 and P0+Release CI passed. +0.1 Business only, PORT100, physical and GO unchanged.",
+      "score": 82.8,
+      "source": "friendly-123 @ 7996eeee1456b134468686c93abe10c8af9d718a"
+    },
+    {
+      "review": "2026-11-21 C152 C151 single-explicit-payee Commissions A+B attribution, source RED→GREEN and 25/25 exact-head CI; +0.1 Business only, physical/GO unchanged.",
+      "score": 82.9,
+      "source": "friendly-123 @ ad94cb2af84497b1d9f7d01b939d9f38c10a1c0b"
+    },
+    {
+      "review": "2026-11-21 C154 C153 WebKit onclose invalidates active business IDB only, source RED6/7→GREEN7/7 + strict sale CAS12/12, P0 and Release CI green, +0.1 durability, PORT100.",
+      "score": 83,
+      "source": "friendly-123 @ 89fb3fe56c61c74bb78d21a8a7527b5389d48633"
+    },
+    {
+      "review": "2026-11-21 C156 C155 Safari photo IDB onclose, source-tested and P0/release CI verified; photos +0.1, no historical rescues or physical claim.",
+      "score": 83.1,
+      "source": "friendly-123 @ 1b65e3e38bc2e071047618d0cd8a784b8075351b"
+    },
+    {
+      "review": "2026-11-21 C158 C157 silent Safari photo InvalidStateError guard; +0.1 photos current writes, P0/release CI verified, no physical test or rescues.",
+      "score": 83.2,
+      "source": "friendly-123 @ 3a90d2d3139fe0e077bc42422ad4f507296db05e"
+    },
+    {
+      "review": "2026-11-21 C160 C159 new photo size optimization with safe Safari JPEG fallback, source 7/7 and CI 32/32; +0.1 Photos. Universal 50% and physical Safari NOT asserted.",
+      "score": 83.3,
+      "source": "friendly-123 @ 31fa335db591259e971a56177326683f69913e49"
+    },
+    {
+      "review": "2026-11-21 C162 C161 PR #986 mismatch payee commissions flagged as unverified in both Commissions UIs, source RED3/3→GREEN3/3 and 24/25 exact-head CI at merge. Original100 +0.1 Business only; PORT100.0 physical/GO unchanged.",
+      "score": 83.4,
+      "source": "friendly-123 @ 18f0c5a682ad83c0a62bfa694196b7a02555c293"
+    },
+    {
+      "review": "2026-11-21 C164 C163 actual current encrypted outbox fallback must outrank stale IDB after write-abort; source RED→GREEN and 17/17 adjacent, P0+Release CI green. +0.1 Durability only, PORT100, GO/physical unchanged.",
+      "score": 83.5,
+      "source": "friendly-123 @ e720181f9832fc00471b5d1e254df6fb0041e8ba"
+    },
+    {
+      "review": "2026-11-21 C166 PR#990 Safari iOS app boot SW precache fan-out 134→3: original source 3/4 RED, patch 4/4 GREEN + 25/25 GitHub CI. Original100 +0.1 Durability only, physical Safari crash not yet verified resolved.",
+      "score": 83.6,
+      "source": "friendly-123 @ fd65842dda72d66dd1c64f00fdc1b1231513d9b4"
+    },
+    {
+      "review": "2026-11-21 C171 P0 PR #1004 merged: cross-tab newer encrypted fallback no longer deleted by older pending IDB commit. Original source RED, merged source GREEN; 3/3 source tests and release 171/171. +0.1 Durability, original100, PORT100, physical/GO unchanged.",
+      "score": 83.7,
+      "source": "friendly-123 @ b7d00c39a8173d5808674a5aaf68a8eab63eb1fe"
+    },
+    {
+      "review": "2026-11-21 C173 PR #1006 merged: source-executed Commissions 700 ISO timestamp rows Intl constructors 1400→1 with same money/dates, 3 regression cases and required GH gates green. +0.1 Durability only; physical, GO and PORT unchanged.",
+      "score": 83.8,
+      "source": "friendly-123 @ 727598c0a02249139d28be53769c4e0cfe1b2ea1"
+    },
+    {
+      "review": "2026-11-21 C178 original100 +0.2: C176 Safari essential SRI fail-closed (+0.1 Durability, now 20.0/20 cap) and C177 Commissions CSV formula injection prevention (+0.1 Security), source RED/GREEN and merged required CI green; port100.0, GO/physical unchanged.",
+      "score": 84,
+      "source": "friendly-123 @ 60ed7f28611ec5948edabaa0243e564697496679"
+    }
+  ],
+  "lastAuditedProductSha": "b5ce01a7f46e801001cc052c2797aa2150bb3cba",
+  "latestReview": {
+    "id": "C178",
+    "date": "2026-11-21",
+    "baseline": 83.8,
+    "score": 84,
+    "delta": 0.2,
+    "sourceSha": "60ed7f28611ec5948edabaa0243e564697496679",
+    "method": "Original100 fixed 100-point rubric, two DISTINCT merged source-executed P0 changes only. +0.1 Durability (20.0/20.0 cap) C176 PR#1011: Safari installer previously called skipWaiting and replaced the last known-good offline SW when essential cached asset AND network retry both failed SHA256; real install handler RED 1 unsafe activation, GREEN no activation on bad index/core while valid refreshed digest heals and optional mismatch does not brick offline. Source tests 4 cases, exact merged SHA fa55c26; preserves C165/167 concurrency cap. +0.1 Security (11.3/15) C177 PR#1014: live Commissions global/monthly CSV output previously exported untrusted formula-prefixed cells (=,+,-,@ and fullwidth), violating OWASP ASVS 5.0 V1.2.10/CWE-1236. Actual source/helper RED escaped only RFC4180 quotes, GREEN prefixed tabs inside quoted CSV text on both app source and exactly generated published minified bundle; real numeric negative -5.00 stays intact. C177 also blocks inverted date ranges that previously returned false $0; business dimension already max 20.0, no extra credit or duplicate event. Exact release identity v0.8.71 SHA60ed7 and required GitHub gates PASS, 132 SHA256 assets sealed. Not proof physical Safari crash resolved, Excel save/reopen safety across all apps, customer data audit, or commercial GO. PORT100.0, GO0/6, physical0/5 unchanged.",
+    "evidence": [
+      {
+        "dimension": "durability",
+        "delta": 0.1,
+        "pr": 1011,
+        "sourceSha": "fa55c26f62b1df76b5fb4e8e48db928abbb11bfb",
+        "qa": "test/p0-c176-safari-essential-sri-install.test.cjs",
+        "why": "Real SW installer negative: corrupted essential SHA cannot skipWaiting and replace old offline worker; tested reload heals valid bytes and optional corruption does not block. Distinct from C165 network fan-out."
+      },
+      {
+        "dimension": "security",
+        "delta": 0.1,
+        "pr": 1014,
+        "sourceSha": "60ed7f28611ec5948edabaa0243e564697496679",
+        "qa": "test/p0-c176-commissions-csv-formula-injection.test.cjs",
+        "why": "Real source and exact esbuild published bundle neutralize OWASP formula prefixes in text fields for both CSV exports while retaining numeric monetary values; reversed dates blocked without false zero."
+      }
+    ],
+    "physicalAcceptance": {
+      "confirmed": false,
+      "commercialGo": "0/6",
+      "reason": "No physical iPhone Safari/PWA cold launch and PC→iPhone→PC acceptance proof; no direct Excel physical import certification."
+    }
+  },
+  "auditTrail": [
+    {
+      "id": "C106",
+      "date": "2026-11-20",
+      "baseline": 80.4,
+      "score": 81.2,
+      "delta": 0.8,
+      "sourceSha": "76a31d7aa25c7542b0bfdfdf1018ee71b6554a99",
+      "method": "Independent engineering quality increments tied to merged source and adversarial QA, not inferred from 100% PORT completion. Preserve original category weights and external verification gates.",
+      "evidence": [
+        {
+          "dimension": "business",
+          "delta": 0.1,
+          "pr": 898,
+          "qa": "cloudflare-yparty-worker/qa/p0-c95-seal-present-union-r2.test.mjs",
+          "why": "C96 binds true accepted economic payload SHA to immutable union digest"
+        },
+        {
+          "dimension": "business",
+          "delta": 0.1,
+          "pr": 913,
+          "qa": "cloudflare-yparty-worker/qa/p0-c86-frozen-ops-legacy-decimals.test.mjs",
+          "why": "C103 rejects mismatch between amountCents and monto"
+        },
+        {
+          "dimension": "durability",
+          "delta": 0.1,
+          "pr": 899,
+          "qa": "cloudflare-yparty-worker/qa/p0-c97-r2-immutable-publish.test.mjs",
+          "why": "C97 pages-first immutable R2 SHA verification and crash retry"
+        },
+        {
+          "dimension": "sync",
+          "delta": 0.1,
+          "pr": 906,
+          "qa": "test/p0-c99-safari-foreground-reactivation.test.cjs",
+          "why": "C99 Safari lifecycle guarded foreground reactivation"
+        },
+        {
+          "dimension": "security",
+          "delta": 0.1,
+          "pr": 902,
+          "qa": "cloudflare-yparty-worker/qa/p0-gated6-frozen-r2-source-workerd.test.mjs",
+          "why": "C98 secure Service Binding and auth/frozen source installed in QA, verified against active Cloudflare version"
+        },
+        {
+          "dimension": "migration",
+          "delta": 0.1,
+          "pr": 894,
+          "qa": "cloudflare-yparty-worker/qa/p0-c93-current-state-union.test.mjs",
+          "why": "C93 present-state union deterministic conflict quarantine"
+        },
+        {
+          "dimension": "migration",
+          "delta": 0.1,
+          "pr": 897,
+          "qa": "cloudflare-yparty-worker/qa/p0-c95-seal-present-union-r2.test.mjs",
+          "why": "C95 -cat/-ops archive seal and authenticated digest proof"
+        },
+        {
+          "dimension": "migration",
+          "delta": 0.1,
+          "pr": 899,
+          "qa": "cloudflare-yparty-worker/qa/p0-c97-r2-immutable-publish.test.mjs",
+          "why": "C97 immutable R2 release readback for both archive channels"
+        }
+      ],
+      "qaDeployment": {
+        "script": "friendly123-yparty-port2-canary-qa",
+        "version": "9c6c12b6-c286-4fa4-85a0-3901b62314f9",
+        "trafficPercent": 100,
+        "bindingsVerified": 15,
+        "qaFlagsEnabled": 6,
+        "notCommercialProduction": true
+      }
+    },
+    {
+      "id": "C109",
+      "date": "2026-11-20",
+      "baseline": 81.2,
+      "score": 81.3,
+      "delta": 0.1,
+      "sourceSha": "c13b449c40ad249fdaca6ed6ff668358848d54a2",
+      "method": "Independent Sync quality improvement for verified v0.8.33 bounded physical-count seeding, distinct from C106 Safari foreground resume. Prior C106 review preserved in auditTrail, original cumulative baseline comparison remains 80.4. Synthetic QA, not physical GO.",
+      "evidence": [
+        {
+          "dimension": "sync",
+          "delta": 0.1,
+          "pr": 918,
+          "qa": "test/p0-c108-one-product-physical-seed.test.cjs",
+          "why": "Original verified-epoch Safari Yjs seed only publishes the chosen product, reuses catalog, preserves default scheduled full seed and money/photos/PIN. RED 32/34, GREEN 34/34, GHA 63/63, simulated 4201 vs 1 Y.Map writes, public v0.8.33."
+        }
+      ],
+      "release": {
+        "version": "v0.8.33",
+        "shell": "f123-shell-v833",
+        "cache": "golden369",
+        "commit": "c13b449c40ad249fdaca6ed6ff668358848d54a2",
+        "sourcePullRequest": 918
+      },
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6",
+        "reference": "JFC conducts external Safari/PC acceptance separately"
+      }
+    },
+    {
+      "id": "C110",
+      "date": "2026-11-20",
+      "baseline": 81.3,
+      "score": 81.4,
+      "delta": 0.1,
+      "sourceSha": "c6d5120cf3cbfbaef0639fee64d1d6bec663ed61",
+      "method": "Independent scored durability improvement from real stock-CAS false ACK replay defect, corrected and published in v0.8.34 PR #925. Original C109 Sync +0.1 retained unmodified in auditTrail. This is synthetic/Chromium E2E engineering QA, not physical commercial GO.",
+      "evidence": [
+        {
+          "dimension": "durability",
+          "delta": 0.1,
+          "pr": 925,
+          "qa": "test/p0-v834-delta-retry-no-double.test.cjs",
+          "why": "Original signed −1 adjustment persisted to IndexedDB but returned false; legacy CAS rebase 7→5 and two audit movements. Updated source adopts already committed opId once, yields 7→6 in memory + IDB with one movement. RED master, GREEN PR head, 39/39 stock regressions, required P0+release checks SUCCESS, deployment run 44863363356 SUCCESS with read-only Chromium/WebKit navigation. No economic/sync/physical GO inferred."
+        }
+      ],
+      "release": {
+        "version": "v0.8.34",
+        "shell": "f123-shell-v834",
+        "cache": "golden370",
+        "commit": "c6d5120cf3cbfbaef0639fee64d1d6bec663ed61",
+        "sourcePullRequest": 925
+      },
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6",
+        "reference": "Cross-device Opera PC and iPhone Safari/PWA A→B→A not physically certified; remote republish after ambiguous ACK and external duplicate requests remain separate checks."
+      }
+    },
+    {
+      "id": "C115",
+      "date": "2026-11-20",
+      "baseline": 81.4,
+      "score": 81.7,
+      "delta": 0.3,
+      "sourceSha": "b5ce01a7f46e801001cc052c2797aa2150bb3cba",
+      "method": "Three distinct source-tested fixes after C110, each earns +0.1 on unchanged original100 rubric: Safari strict IDB lost-connection recovery (#927), browser new-product strict durable ACK (#930), independent external HTTP repeated stock opId idempotency (#931). C110 preserved intact in auditTrail. No double-credit for #925's earlier local CAS rebase. QA engineering quality only, not real device or commercial acceptance.",
+      "evidence": [
+        {
+          "dimension": "durability",
+          "delta": 0.1,
+          "pr": 927,
+          "sourceSha": "a9b299ed5efdc09e0703331db16e0d2b6f4fd936",
+          "qa": "test/p0-v834-idb-connection-lost-reopen.test.cjs",
+          "why": "Safari WebKit IndexedDB transaction abort UnknownError 'Connection to Indexed Database server lost' was previously treated as permanent even though no commit occurred. Aborted strict CAS reopens one time and retries same revision; second failure remains no ACK. Real source fixture RED0/2→GREEN2/2; 27/27 exact-head workflows GREEN, v0.8.36 publicly verified."
+        },
+        {
+          "dimension": "durability",
+          "delta": 0.1,
+          "pr": 930,
+          "sourceSha": "6d5e40805eff7924c9b6005ac908870bac8dbb7d",
+          "qa": "test/p0-c112-product-create-durable-ack.test.cjs",
+          "why": "Original POST /api/productos returned HTTP200 and broadcast before fire-and-forget finally save, so product could vanish after reload. Real source tests: false ACK 503 and no phantom stock/movement, CAS still in flight no 200 or fan-out, true ACK exactly one signed movement, A/B compatibility. P0+release gates SUCCESS; v0.8.37 deployed to both origins and browser smoke SUCCESS."
+        },
+        {
+          "dimension": "business",
+          "delta": 0.1,
+          "pr": 931,
+          "sourceSha": "b5ce01a7f46e801001cc052c2797aa2150bb3cba",
+          "qa": "test/p0-browser-stock-adjustment-opid.test.cjs",
+          "why": "Independent duplicate HTTP request carrying the SAME opId previously reapplied delta; same id/mismatched amount did not return409; real browser quantity box omitted opId. Actual-source RED GHA 35/38 (three exact failures), GREEN focused 38/38, P0 Hotfix Gate 172/172, release-control SUCCESS. Reuses signed operation fingerprint and original event, no second stock mutation."
+        }
+      ],
+      "release": {
+        "version": "v0.8.38",
+        "shell": "f123-shell-v838",
+        "cache": "golden374",
+        "commit": "b5ce01a7f46e801001cc052c2797aa2150bb3cba",
+        "sourcePullRequest": 931
+      },
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6",
+        "reference": "No physical PC Opera↔Safari iPhone A→B→A, Firebase original HEAD, 2.0 live switch, or customer-store certification claimed."
+      }
+    },
+    {
+      "id": "C126",
+      "date": "2026-11-21",
+      "baseline": 81.7,
+      "score": 81.8,
+      "delta": 0.1,
+      "sourceSha": "b6a0dfbfbe312feca131cbd78e73ca9f4263e6ed",
+      "method": "Fixed original100 rubric: +0.1 durability for distinct actual-product receipt eviction defect C124, corrected, source-tested and deployed v0.8.44. C125 test-only correction earns zero additional score. Port100 and physical0/5, GO0/6 unchanged.",
+      "evidence": [
+        {
+          "dimension": "durability",
+          "delta": 0.1,
+          "pr": 945,
+          "sourceSha": "b6a0dfbfbe312feca131cbd78e73ca9f4263e6ed",
+          "qa": "test/c123-receipt-window-red.test.cjs",
+          "why": "C123 removed export truncation, but _marcarOpAplicada still evicted oldest applied opIds from canonical Set after 2000. C124 retains canonical Set, bounds only localStorage mirror; 10001-id and quota-failure real-marker test, exact-head 46/46 green after rerun of unrelated flaky payment test, live v0.8.44 verified by version.json + manifest SHA-256."
+        }
+      ],
+      "release": {
+        "version": "v0.8.44",
+        "shell": "f123-shell-v844",
+        "cache": "golden380",
+        "commit": "b6a0dfbfbe312feca131cbd78e73ca9f4263e6ed",
+        "sourcePullRequest": 945
+      },
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6",
+        "reference": "No physical PC Opera↔Safari iPhone A→B→A, customer business cutover or independent full device certification claimed."
+      }
+    },
+    {
+      "id": "C128",
+      "date": "2026-11-21",
+      "baseline": 81.8,
+      "score": 81.9,
+      "delta": 0.1,
+      "sourceSha": "87f21b217098dc86ae30c4228ea16b57498ca53b",
+      "method": "Fixed original100 rubric: +0.1 migration engineering assurance only for NEW executable S4 boundary regression on authentic source v2Db(): 513 legacy ops and >8MiB envelope keep untouched v1 fallback; 512 ops migrate preserving operation ids, checkpoint and ACK metadata within one synthetic IDB transaction. PR #949 merged, exact-head 9/9 CI green. Tests use synthetic transaction and do NOT demonstrate real IDB crash atomicity, live customer migration, physical GO or commercial GO. C125 test assertion correction remains zero credit.",
+      "evidence": [
+        {
+          "dimension": "migration",
+          "delta": 0.1,
+          "pr": 949,
+          "sourceSha": "87f21b217098dc86ae30c4228ea16b57498ca53b",
+          "qa": "test/c127-s4-legacy-boundary.test.cjs",
+          "why": "New source-executed S4 legacy migration boundary coverage absent before C127: 513 / 512 ops and >8MiB envelope. Prevents unintentional future destructive migration threshold regressions; 9/9 GitHub checks passed, master merged. Does not test real quota or physical iPhone."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6",
+        "reference": "Original 100-point rubric unchanged; physical Opera PC ↔ Safari iPhone A→B→A x2 remains 0/5. Commercial GO 0/6, no live S4 global cutover evidence."
+      }
+    },
+    {
+      "id": "C130",
+      "date": "2026-11-21",
+      "baseline": 81.9,
+      "score": 82,
+      "delta": 0.1,
+      "sourceSha": "6ca3ecb044ddf92a1c1021787bca55e99834b2b3",
+      "method": "Original100 rubric unchanged: +0.1 sync source fix to restore current writes for S4 deferred legacy outbox while maintaining strict atomic-IDB failure block. 64/64 CI on PR #951 exact head. No historical rescue, no new hardware gate, no physical/commercial claim.",
+      "evidence": [
+        {
+          "dimension": "sync",
+          "delta": 0.1,
+          "pr": 951,
+          "sourceSha": "6ca3ecb044ddf92a1c1021787bca55e99834b2b3",
+          "qa": "test/c127-s4-legacy-boundary.test.cjs",
+          "why": "Real production mutator source execution verifies deferred legacy writes succeed and nondeferred missing IDB rejects; production v846 pending live verification."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C132",
+      "date": "2026-11-21",
+      "baseline": 82,
+      "score": 82.1,
+      "delta": 0.1,
+      "sourceSha": "8e7c97019d3713c48eefb01066cd9bc5ea4ea0b8",
+      "method": "Original100 unchanged. +0.1 sync for distinct real-source S4 startup race: first IndexedDB not-ready or transient metadata-read null was permanently cached, preventing later CURRENT writes; minimal retry on next operation. PR #953 merged, 64/64 CI exact-head GREEN, live GitHub Pages v847 verification tracked separately. No historical data rescue or device census.",
+      "evidence": [
+        {
+          "dimension": "sync",
+          "delta": 0.1,
+          "pr": 953,
+          "sourceSha": "8e7c97019d3713c48eefb01066cd9bc5ea4ea0b8",
+          "qa": "test/c127-s4-legacy-boundary.test.cjs",
+          "why": "Real production v2Db() source executed after initial absent IDB and transient failed metadata read, both recover next operation without reload; 6/6 S4 specific QA, 64/64 full CI including release-control and two-tab sales."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C134",
+      "date": "2026-11-21",
+      "baseline": 82.1,
+      "score": 82.2,
+      "delta": 0.1,
+      "sourceSha": "8c97e908b8e824036c745beee572740afb18eb18",
+      "method": "Fixed original100 rubric unchanged: +0.1 durability engineering QA for new exact production S4 source regression. 180-day-old unacknowledged sale and a new sale persist across cold IndexedDB VM browser contexts; old row removed only after explicit ACK and tombstone retained. PR #956 merged master, 9/9 exact-head workflows GREEN. Test-only independent verification, not new runtime feature, historical rescue or physical browser acceptance.",
+      "evidence": [
+        {
+          "dimension": "durability",
+          "delta": 0.1,
+          "pr": 956,
+          "sourceSha": "8c97e908b8e824036c745beee572740afb18eb18",
+          "qa": "test/p0-outbox-v2-two-tabs-web-lock.test.cjs",
+          "why": "Source-backed cold-open transaction test guards against age_evicted / maxAgeHours policy regressions for critical current operations while preserving ACK exactly-once semantics; no production code modified."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C138",
+      "date": "2026-11-21",
+      "baseline": 82.2,
+      "score": 82.3,
+      "delta": 0.1,
+      "sourceSha": "4223a7db5ede522cde51e3319d3c446f541a8047",
+      "method": "Same original100 rubric: +0.1 business functionality for C136 merged v0.8.49 on the canonical GitHub Pages app, two full-history Commissions UIs with optional date filters/grouping and unchanged month-scoped payout editor. Exact-head PR #961 33/34 checks green at merge; P0 Hotfix and Release Control green; remaining optional QA no-deploy pending. Verified public v849 shell golden385. Award business functionality only, not physical customer acceptance or GO.",
+      "evidence": [
+        {
+          "dimension": "business",
+          "delta": 0.1,
+          "pr": 961,
+          "sourceSha": "4223a7db5ede522cde51e3319d3c446f541a8047",
+          "qa": "test/p0-belen-commissions-all-dates.test.cjs",
+          "why": "Cross-month full-history source executed, optional from/to grouping, split commission no double earning, both UI source contract, monthly payment test dashboard-embed Chromium/WebKit preserved; P0 and release-control green."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C140",
+      "date": "2026-11-21",
+      "baseline": 82.3,
+      "score": 82.4,
+      "delta": 0.1,
+      "sourceSha": "1ffdc7480bea87104aa46d1057d7a618d32fe72b",
+      "method": "Original 100-point rubric and dimensions unchanged. Credit +0.1 durability for C137 merged source-level R2 encrypted outbox repair: WebKit silently dead IDB handles reopen once on current write/read; no false ACK if IDB and localStorage both fail; late onclose cannot invalidate new DB. 14/14 source executed local tests (7 new + 7 adjacent), 28/28 exact-head GitHub workflows GREEN; merged #963. Bounded to legacy R2 outbox, not falsely counted as S4 sales flow, physical QA, or historical recovery.",
+      "evidence": [
+        {
+          "dimension": "durability",
+          "delta": 0.1,
+          "pr": 963,
+          "sourceSha": "1ffdc7480bea87104aa46d1057d7a618d32fe72b",
+          "qa": "test/p0-sync-outbox-idb-closed-reopen.test.cjs",
+          "why": "New current-operation recovery on silent InvalidStateError/UnknownError, fail-closed if quota and open both fail, concurrent reuse and old-event invalidation regression; source fix and release v0.8.50."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C142",
+      "date": "2026-11-21",
+      "baseline": 82.4,
+      "score": 82.5,
+      "delta": 0.1,
+      "sourceSha": "05f5b094bf5ebae313ffd464e33bbb2d54a1b3ef",
+      "method": "Original100 evidence credit for the only shared commercial Commissions read-only projection: integer cents instead of float accumulation; receipt-id dedup aligned with established business-read-model; unsafe cents explicitly unverified. C141 PR #966 merged in master, 24/25 CI success at merge including required P0 Hotfix Gate and Release Control, final remaining shadow check not used as business evidence; synthetic/source checks 7/7 focused. Preserves monthly payout ledger, no new writer, no data migration, no physical acceptance claim.",
+      "evidence": [
+        {
+          "dimension": "business",
+          "delta": 0.1,
+          "pr": 966,
+          "sourceSha": "05f5b094bf5ebae313ffd464e33bbb2d54a1b3ef",
+          "qa": "test/p0-belen-commissions-all-dates.test.cjs",
+          "why": "C141 verifiable cross-period exact cents, no duplicated economic sale ID or duplicated associate split; affects Commissions in app and Dashboard via same read-only core."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C144",
+      "date": "2026-11-21",
+      "baseline": 82.5,
+      "score": 82.6,
+      "delta": 0.1,
+      "sourceSha": "bca9ecc80c63eca15ae99b8c61cf08bccf6066b8",
+      "method": "Same original100 rubric; +0.1 business for C142 incremental current Commissions read-only integrity in BOTH app and dashboard. PR #968 merged master v0.8.52: duplicate receipt ID with discordant business amounts/recipient/date now shows explicit review instead of arbitrarily counting the first copy; YYYY-MM-DD and fechaLocal respect Ecuador business day. 15/15 exact-source local node tests (8 existing C136/C141 plus 7 new C142), 24/25 GitHub exact-head checks passed at merge with last QA-only shadow check pending; no business writes, payouts, sync or product migration. Not claiming physical device acceptance.",
+      "evidence": [
+        {
+          "dimension": "business",
+          "delta": 0.1,
+          "pr": 968,
+          "sourceSha": "bca9ecc80c63eca15ae99b8c61cf08bccf6066b8",
+          "qa": "test/p0-c142-commission-conflict-local-day.test.cjs",
+          "why": "Source-backed recognition of conflicting receipt IDs and Ecuador-local commercial dates stops silent arbitrary revenue/commission attribution across both shared Commissions surfaces, while retaining existing C141 integer-cent and simple dedup fixes."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C148",
+      "date": "2026-11-21",
+      "baseline": 82.6,
+      "score": 82.7,
+      "delta": 0.1,
+      "sourceSha": "16c370c6e498847441b4d4139dc02fb9fb340d38",
+      "method": "Original 100-point rubric unchanged. +0.1 business integrity for C146 #970 merged v0.8.53: all three live sale entry points now verify same opId plus nonempty sale receipt before clearing pending intent, consuming basket line or signaling success. Real source-executed basket 4/4 RED in old source, 4/4 GREEN in fixed; deterministic production build, P0 Hotfix Gate, Release Control, sale opId continuity and 26/27 exact-head CI success at merge (shadow auxiliary pending). No changes to server, stock, payout, Sync3 or S4. No claim of physical acceptance.",
+      "evidence": [
+        {
+          "dimension": "business",
+          "delta": 0.1,
+          "pr": 970,
+          "sourceSha": "16c370c6e498847441b4d4139dc02fb9fb340d38",
+          "qa": "test/p0-sale-ui-receipt-ack.test.cjs",
+          "why": "HTTP200 without verified receipt must retain user basket and original opId; retry with the exact ack commits one sale and clears intent; partial baskets maintain only unresolved lines. Same helper is guarded in quick, basket and modal sales."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C150",
+      "date": "2026-11-21",
+      "baseline": 82.7,
+      "score": 82.8,
+      "delta": 0.1,
+      "sourceSha": "7996eeee1456b134468686c93abe10c8af9d718a",
+      "method": "Original100 fixed rubric unchanged. +0.1 business correctness for C149 PR #972 merged v0.8.54. Production shared Commissions projector now canonicalizes reparto payees by payee identity+role+amount before checking duplicate sale conflict; labels seller/assistant by role and explicit row name rather than list index. Identical reordered remote sale does not hide real money as an erroneous conflict, while actual amount/role disagreement still fails visibly. Exact source original RED 3/3, updated GREEN 3/3; 24/25 GitHub workflows success at merge including P0 Hotfix Gate and Release Control. No ledger, stock, payout, S4 or physical device changes.",
+      "evidence": [
+        {
+          "dimension": "business",
+          "delta": 0.1,
+          "pr": 972,
+          "sourceSha": "7996eeee1456b134468686c93abe10c8af9d718a",
+          "qa": "test/p0-c149-commission-split-order-identity.test.cjs",
+          "why": "Both app and dashboard read the same commission-history projector. Reversed order same saleId/payees/role/amount must count one sale, preserve correct payee name/commission; changed amount or role must remain conflict. Baseline 3/3 RED, fixed 3/3 GREEN."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C152",
+      "date": "2026-11-21",
+      "baseline": 82.8,
+      "score": 82.9,
+      "delta": 0.1,
+      "sourceSha": "ad94cb2af84497b1d9f7d01b939d9f38c10a1c0b",
+      "method": "Original 100-point fixed rubric unchanged. +0.1 Business for independently fixed C151 merged PR #974. Shared read-only Commissions projection in real app AND dashboard formerly ignored single-entry reparto[] and falsely attributed commission to default seller; current source honors sole explicit payee/role, preserves empty-list fallback, matching duplicate receipts and existing monthly settlements. Source-executed RED single-assistant fixture and GREEN after one-line predicate correction, adjacent tests pass; exact-head 25/25 GitHub CI including P0 Hotfix Gate and Release Control. No payout, stock, storage, sync, historical rescue or physical device changes.",
+      "evidence": [
+        {
+          "dimension": "business",
+          "delta": 0.1,
+          "pr": 974,
+          "sourceSha": "ad94cb2af84497b1d9f7d01b939d9f38c10a1c0b",
+          "qa": "test/p0-c151-single-payee-commission.test.cjs",
+          "why": "Sole assistant explicitly allocated $20 must display Lucía instead of default seller Belén in BOTH Commissions surfaces; single seller and empty fallback preserve old behavior."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C154",
+      "date": "2026-11-21",
+      "baseline": 82.9,
+      "score": 83,
+      "delta": 0.1,
+      "sourceSha": "89fb3fe56c61c74bb78d21a8a7527b5389d48633",
+      "method": "Original100 rubric remains fixed. +0.1 Durability for C153 PR #976 merged master v0.8.56. Safari/WebKit abnormal IDBDatabase onclose invalidates only the active cached Promise<IDBDatabase>, allowing the next current CAS / journal write to reopen a fresh DB. Demonstrated real source RED 6/7 -> GREEN 7/7 lifecycle tests plus strict sale CAS source-executed 12/12, preserving revision fence, stock, receipts and delayed old onclose safety. GitHub 26/27 workflow results were success including P0 Hotfix Gate and Release Control at merge; no failures, one auxiliary workflow still pending. No historical migration/rescue, additional storage, backend redesign, or physical iPhone test.",
+      "evidence": [
+        {
+          "dimension": "durability",
+          "delta": 0.1,
+          "pr": 976,
+          "sourceSha": "89fb3fe56c61c74bb78d21a8a7527b5389d48633",
+          "qa": "test/idb-adapter-lifecycle.test.cjs; test/p0-idb-closed-handle-reopen-sale.test.cjs",
+          "why": "Unexpected onclose reconnects exact current strict CAS without false ACK; stale close cannot revoke the newly open connection; source-executed RED→GREEN."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C156",
+      "date": "2026-11-21",
+      "baseline": 83,
+      "score": 83.1,
+      "delta": 0.1,
+      "sourceSha": "1b65e3e38bc2e071047618d0cd8a784b8075351b",
+      "method": "Original100 unchanged; +0.1 photos for C155 PR#978 merged master v0.8.57. Safari photo IDB now invalidates its cached promise on unexpected onclose while avoiding invalidation of a newly opened connection by a late old event and clearing only in-memory confirmed-photo evidence. Source-executed new regression in test/idb-adapter-lifecycle.test.cjs. Exact-head CI 28/29 GREEN (including P0 Hotfix Gate and Release Control), one auxiliary shadow at merge; no claims of physical iPhone test or historical recovery. Writes and transaction ACK already remain guarded by tx.oncomplete.",
+      "evidence": [
+        {
+          "dimension": "photos",
+          "delta": 0.1,
+          "pr": 978,
+          "sourceSha": "1b65e3e38bc2e071047618d0cd8a784b8075351b",
+          "qa": "test/idb-adapter-lifecycle.test.cjs",
+          "why": "C155 new test reopens exact current photo DB after unexpected onclose, prevents old-connection delayed event from cancelling newer DB, preserves photo bytes/commit ACK."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C158",
+      "date": "2026-11-21",
+      "baseline": 83.1,
+      "score": 83.2,
+      "delta": 0.1,
+      "sourceSha": "3a90d2d3139fe0e077bc42422ad4f507296db05e",
+      "method": "Original100 fixed rubric unchanged. +0.1 Photos after merged C157 PR980 v0.8.58. Source-backed regression on real docs/idb-fotos.js verifies WebKit invalidates an active connection silently without onclose; current photo write correctly returns false and does not mutate old committed bytes; next live photo/hashed-byte write reopens IDB. C155 onclose behavior preserved and late old connection does not clear new. Exact-head CI 28/29 green at review, including P0 and release-control, one shadow workflow still running; no physical Safari client acceptance. No migration or historic recovery.",
+      "evidence": [
+        {
+          "dimension": "photos",
+          "delta": 0.1,
+          "pr": 980,
+          "sourceSha": "3a90d2d3139fe0e077bc42422ad4f507296db05e",
+          "qa": "test/idb-adapter-lifecycle.test.cjs",
+          "why": "C157 source-executed two tests cover silent InvalidStateError for per-shelf photo and hashed photo, both fail-closed and reopen on next current operation; previous data stays committed, no false ACK."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C160",
+      "date": "2026-11-21",
+      "baseline": 83.2,
+      "score": 83.3,
+      "delta": 0.1,
+      "sourceSha": "31fa335db591259e971a56177326683f69913e49",
+      "method": "Original100 fixed rubric unchanged; +0.1 Photos for JFC C159 PR #983 merged v0.8.59. New shelf and expense photos are optimized BEFORE SHA/durable write against original canvas pixels, WebP q0.92/0.88/0.84 stops at the highest fidelity candidate <=half JPEG bytes when reachable; Safari WebP export unsupported so bounded same-resolution JPEG option never lowers below readability floor. If ratio cannot be reached safely, retains smaller high-fidelity image or original JPEG. All existing photos and payment/stock/business ledgers untouched. Source-executed codec policy tests 7/7 and exact-head GitHub Actions 32/32 success (P0 Hotfix Gate, Release Control, synthetic sync browser). Does NOT claim real iPhone/Belén photo dataset achieves half universally or physical GO.",
+      "evidence": [
+        {
+          "dimension": "photos",
+          "delta": 0.1,
+          "pr": 983,
+          "sourceSha": "31fa335db591259e971a56177326683f69913e49",
+          "qa": "test/p0-c159-half-weight-new-photos.test.cjs",
+          "why": "7 source-executed tests cover 50% achieved at q>=0.84 with same pixels, highest-quality preference, Safari no-WebP fallback, no false improvements or photo hash rewriting, and both capture surfaces."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C162",
+      "date": "2026-11-21",
+      "baseline": 83.3,
+      "score": 83.4,
+      "delta": 0.1,
+      "sourceSha": "18f0c5a682ad83c0a62bfa694196b7a02555c293",
+      "method": "Original100 fixed rubric unchanged. +0.1 Business for merged C161 PR #986 (v0.8.60). Both Commissions surfaces share pure read-only docs/core/commission-history.js; previously sale commission $20 vs explicit payout $12+$9 appeared as two incompatible exact monetary totals without any warning. New source-executed RED 0/3 before patch and GREEN 3/3 after patch; cents-exact payout shares reconcile to receipt, mismatches/nonfinite/missing payee amounts set visible splitConflicts, unknownCommission and unknown per-person amounts, preserve sale/gross and good splits/replays. PR exact-head GitHub checks: 24/25 success (including p0-hotfix-gate and release-control), remaining auxiliary job pending at merge. No business money/stock/PIN/outbox writes, no historical recovery, no real client physical test claim. Business 19.9→20.0 (weight 20), overall 83.3→83.4; PORT remains 100.0.",
+      "evidence": [
+        {
+          "dimension": "business",
+          "delta": 0.1,
+          "pr": 986,
+          "sourceSha": "18f0c5a682ad83c0a62bfa694196b7a02555c293",
+          "qa": "test/p0-c161-commission-split-amount-consistency.test.cjs",
+          "why": "Inconsistent receipt-versus-payee totals cannot render exact amounts; missing/nonfinite amounts also fail closed; consistent cents and reversed duplicate receipt unchanged. Real source RED3/3→GREEN3/3."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C164",
+      "date": "2026-11-21",
+      "baseline": 83.4,
+      "score": 83.5,
+      "delta": 0.1,
+      "sourceSha": "e720181f9832fc00471b5d1e254df6fb0041e8ba",
+      "method": "Original100 fixed rubric unchanged; +0.1 Durability for merged C163 P0 PR #988, v0.8.61. In the existing encrypted OCOutbox adapter, an IDB write abort left prior ciphertext in durable IDB and committed a newer outbox ciphertext to the already-existing localStorage fallback; leer() silently preferred stale IDB ciphertext on immediate or cold reopen. Source-executed real browser module RED 1/3 (current fallback omitted), after minimal read-priority fix GREEN 3/3; adjacent real module suites 17/17 GREEN across onclose/versionchange/reopen, quota-fail-closed, blocked open, and eventual IDB success removing fallback. At merge 25/26 exact-head GitHub workflows GREEN including p0-hotfix-gate and release-control, last unrelated shadow-switch job running. No new storage layer, ledger writer, customer data rescue, inventory, financial or backend changes. Durability19.5→19.6 and quality83.4→83.5; PORT100.0, physical/GO not promoted.",
+      "evidence": [
+        {
+          "dimension": "durability",
+          "delta": 0.1,
+          "pr": 988,
+          "sourceSha": "e720181f9832fc00471b5d1e254df6fb0041e8ba",
+          "qa": "test/p0-c163-outbox-fallback-freshness.test.cjs",
+          "why": "Actual encrypted current queue survives IDB write failure and cold reopen; successful future IDB commit clears legacy fallback. Source RED1/3→GREEN3/3 and 14 adjacent cases GREEN."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6"
+      }
+    },
+    {
+      "id": "C166",
+      "date": "2026-11-21",
+      "baseline": 83.5,
+      "score": 83.6,
+      "delta": 0.1,
+      "sourceSha": "fd65842dda72d66dd1c64f00fdc1b1231513d9b4",
+      "method": "Original100 fixed rubric unchanged. +0.1 Durability for C165 PR #990, Safari-focused Service Worker boot resource pressure. The original install handler launched 134 simultaneous Cache.add requests while app JS loaded; new source-executed test of REAL serviceWorker.install with original 134 resource declarations: previous source RED 3/4 due to peak 134, corrected source GREEN 4/4 with peak <=3, all 134 attempted, optional failure does not block, essential failure rejects to retain older shell, SHA256 verification intact. Exact head 25/25 GitHub CI green incl P0 Hotfix Gate/Release Control. v0.8.62 / f123-shell-v862 observed publicly, SW confirms bounded workers, Chromium remote smoke opens PIN/demo UI. User iPhone screenshot proves an actual Safari process crash but no verified post-fix physical Safari test yet; DO NOT claim crash closed or commercial GO. No app economic or customer storage changes.",
+      "evidence": [
+        {
+          "dimension": "durability",
+          "delta": 0.1,
+          "pr": 990,
+          "sourceSha": "fd65842dda72d66dd1c64f00fdc1b1231513d9b4",
+          "qa": "test/p0-c165-safari-bounded-shell-precache.test.cjs",
+          "why": "Reduce on-install simultaneous 134 HTTP/CacheStorage operations to 3 in production SW while preserving all 134 assets, essential fail-closed and optional fail-open; source-executed original 3/4 RED, candidate 4/4 GREEN, 25/25 CI."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6",
+        "reason": "No repeat of previously crashing iPhone physical Safari session after deployment has been observed."
+      }
+    },
+    {
+      "id": "C171",
+      "date": "2026-11-21",
+      "baseline": 83.6,
+      "score": 83.7,
+      "delta": 0.1,
+      "sourceSha": "b7d00c39a8173d5808674a5aaf68a8eab63eb1fe",
+      "method": "Original100 fixed rubric unchanged. +0.1 Durability only for C170 PR #1004: current encrypted outbox fallback written by tab B after its IndexedDB failure was erased when tab A's earlier IDB transaction completed and unconditionally removed the shared localStorage key. Actual production module source-executed in two independent JS contexts with shared IDB/localStorage: original master RED (two successful save ACKs, A commit removes B's newer value, cold read resurrects older queue), C170 GREEN (B newer fallback survives and cold read returns newest value). Node source regression 3/3 including preserved C163 replacement and identical payload case; release-control selected 171/171 source/business tests PASS, required release-control/P0-hotfix-gate/stable-focused green on exact C170 head and source merged as SHA b7d00c3. v0.8.66 shell v866 SRI 132 assets sealed. This is an improvement against one demonstrated cross-tab interleaving, not atomic localStorage CAS or proof of complete cross-device exactly-once synchronization. No customer physical A→B→A confirmation; commercial GO0/6 and physical0/5 unchanged.",
+      "evidence": [
+        {
+          "dimension": "durability",
+          "delta": 0.1,
+          "pr": 1004,
+          "sourceSha": "b7d00c39a8173d5808674a5aaf68a8eab63eb1fe",
+          "qa": "test/p0-c170-outbox-cross-tab-fallback.test.cjs",
+          "why": "Cross-tab A commits older IDB while B wrote newer encrypted fallback: original source destroys B and reload returns A, merged source preserves B; test 3/3 and touched-area 171/171 green with C163 semantics intact."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6",
+        "reason": "No new physical iPhone/PC signed canary or proof of all-browser multi-writer atomicity."
+      }
+    },
+    {
+      "id": "C173",
+      "date": "2026-11-21",
+      "baseline": 83.7,
+      "score": 83.8,
+      "delta": 0.1,
+      "sourceSha": "727598c0a02249139d28be53769c4e0cfe1b2ea1",
+      "method": "Original100 fixed rubric: +0.1 Durability for C172 source-verified iOS Safari Commissions report memory/CPU pressure. Actual `docs/core/commission-history.js` previously instantiated 2 Intl.DateTimeFormat objects per ISO receipt because two passes, 700 receipts→1400 constructors (instrumented source execution). Merged C172 caches immutable formatter by timezone, max four zones; 700 receipts→1 constructor per zone while preserving exact 14000 gross, 1400 commissions, date boundaries UTC/Guayaquil, literal fechaLocal and optional group/date filtering. Test/p0-c172-commissions-date-formatter-cache.test.cjs source-executed 3 scenarios, required release-control/P0 Hotfix Gate/stable-focused green at SHA before #1006 merged 727598c. C169 financial projector and C170 durable outbox unaffected. No measured physical Safari crash fix, no claim of deployment/client proof or customer data audit. PORT100.0, GO0/6, physical0/5 unchanged.",
+      "evidence": [
+        {
+          "dimension": "durability",
+          "delta": 0.1,
+          "pr": 1006,
+          "sourceSha": "727598c0a02249139d28be53769c4e0cfe1b2ea1",
+          "qa": "test/p0-c172-commissions-date-formatter-cache.test.cjs",
+          "why": "Source-executed full all-date report cuts Intl.DateTimeFormat constructors from 1400 to 1 for 700 ISO receipts in one zone, without caching or altering monetary rows and local calendar boundaries."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6",
+        "reason": "Production Safari physical crash re-test and A→B→A not observed."
+      }
+    },
+    {
+      "id": "C178",
+      "date": "2026-11-21",
+      "baseline": 83.8,
+      "score": 84,
+      "delta": 0.2,
+      "sourceSha": "60ed7f28611ec5948edabaa0243e564697496679",
+      "method": "Original100 fixed 100-point rubric, two DISTINCT merged source-executed P0 changes only. +0.1 Durability (20.0/20.0 cap) C176 PR#1011: Safari installer previously called skipWaiting and replaced the last known-good offline SW when essential cached asset AND network retry both failed SHA256; real install handler RED 1 unsafe activation, GREEN no activation on bad index/core while valid refreshed digest heals and optional mismatch does not brick offline. Source tests 4 cases, exact merged SHA fa55c26; preserves C165/167 concurrency cap. +0.1 Security (11.3/15) C177 PR#1014: live Commissions global/monthly CSV output previously exported untrusted formula-prefixed cells (=,+,-,@ and fullwidth), violating OWASP ASVS 5.0 V1.2.10/CWE-1236. Actual source/helper RED escaped only RFC4180 quotes, GREEN prefixed tabs inside quoted CSV text on both app source and exactly generated published minified bundle; real numeric negative -5.00 stays intact. C177 also blocks inverted date ranges that previously returned false $0; business dimension already max 20.0, no extra credit or duplicate event. Exact release identity v0.8.71 SHA60ed7 and required GitHub gates PASS, 132 SHA256 assets sealed. Not proof physical Safari crash resolved, Excel save/reopen safety across all apps, customer data audit, or commercial GO. PORT100.0, GO0/6, physical0/5 unchanged.",
+      "evidence": [
+        {
+          "dimension": "durability",
+          "delta": 0.1,
+          "pr": 1011,
+          "sourceSha": "fa55c26f62b1df76b5fb4e8e48db928abbb11bfb",
+          "qa": "test/p0-c176-safari-essential-sri-install.test.cjs",
+          "why": "Real SW installer negative: corrupted essential SHA cannot skipWaiting and replace old offline worker; tested reload heals valid bytes and optional corruption does not block. Distinct from C165 network fan-out."
+        },
+        {
+          "dimension": "security",
+          "delta": 0.1,
+          "pr": 1014,
+          "sourceSha": "60ed7f28611ec5948edabaa0243e564697496679",
+          "qa": "test/p0-c176-commissions-csv-formula-injection.test.cjs",
+          "why": "Real source and exact esbuild published bundle neutralize OWASP formula prefixes in text fields for both CSV exports while retaining numeric monetary values; reversed dates blocked without false zero."
+        }
+      ],
+      "physicalAcceptance": {
+        "confirmed": false,
+        "commercialGo": "0/6",
+        "reason": "No physical iPhone Safari/PWA cold launch and PC→iPhone→PC acceptance proof; no direct Excel physical import certification."
+      }
+    }
+  ]
+}
