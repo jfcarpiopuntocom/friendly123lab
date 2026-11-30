@@ -27,3 +27,32 @@ test('filtered legacy conflict must not certify full or arbitrary associate comm
  assert.equal(r.totals.unknownCommission,1,'filtered attribution must be unknown');
  }
 });
+
+test('1000 generated legacy splits: ambiguous unequal shares quarantined, explicit identities preserved',()=>{
+ for(let i=0;i<1000;i++){
+ const x=1+(i%99),y=101-x;
+ for(const mode of ['position','role','id']){
+ const reparto=[{monto:x},{monto:y}];
+ if(mode==='role'){reparto[0].rol='vendedor';reparto[1].rol='asistente';}
+ if(mode==='id'){reparto[0].promotoraId='A';reparto[1].promotoraId='B';}
+ const v={...a,comisionAsociado:x+y,reparto},w={...v,reparto:reparto.slice().reverse()};
+ for(const sales of [[v,w],[w,v]]){
+ const r=R.project({sales,group:'comisionista',associateDetails:true});
+ assert.equal(r.totals.commission,x+y);
+ assert.equal(r.totals.associateConflicts,mode==='position'?1:0);
+ if(mode!=='position'){
+ assert.equal(r.groups.find(g=>g.id==='A').commission,x);
+ assert.equal(r.groups.find(g=>g.id==='B').commission,y);
+ }
+ const q=R.project({sales,group:'total',filtros:{comisionista:['A']}});
+ assert.equal(q.totals.unknownCommission,mode==='position'?1:0);
+ if(mode!=='position')assert.equal(q.totals.commission,x);
+ }
+ }
+ }
+});
+test('equal position-only amounts do not create a monetary attribution conflict',()=>{
+ const v={...a,reparto:[{monto:5},{monto:5}]};
+ const w={...v,reparto:v.reparto.slice().reverse()};
+ assert.equal(R.project({sales:[v,w],group:'comisionista'}).totals.associateConflicts,0);
+});
