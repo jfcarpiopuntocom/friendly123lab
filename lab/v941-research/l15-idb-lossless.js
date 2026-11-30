@@ -272,7 +272,35 @@ async function open(name,scope){
    set({references:refs.result.length,blobs:map.size,referencedBytes:referenced,uniqueBytes:[...map.values()].reduce((a,b)=>a+b,0)});
   });refs.onsuccess=done;blobs.onsuccess=done;keys.onsuccess=done;
  });}
- return {stage,pointer,appendLocal,snapshot,audit,storage,close:()=>db.close()};
+ // Capture the committed prefix, then verify one immutable segment per read.
+ // Safe only while cuts and referenced blobs cannot be deleted or rewritten.
+ async function* auditStream(bytes,expected){
+  const m=await manifestOf(bytes,expected);
+  const state=await ro((tx,cut,segments,set,guard)=>{
+   const q=cut.get(expected);q.onsuccess=guard(()=>{
+    const c=q.result;
+    if(!c||!Number.isSafeInteger(c.cursor)||c.cursor<0||c.cursor>m.entries.length||c.total!==m.entries.length)throw Error("audit cut");
+    set(c);
+   });
+  });
+  for(let i=0;i<state.cursor;i++){
+   const e=m.entries[i];
+   const raw=await ro((tx,cut,segments,set,guard)=>{
+    const q=segments.get([expected,i]);q.onsuccess=guard(()=>{
+     const v=q.result;
+     if(!v||v.start!==e.start||v.count!==e.count||v.hash!==e.hash)throw Error("audit reference");
+     const b=tx.objectStore("blobs").get(v.hash);b.onsuccess=guard(()=>{
+      if(!(b.result instanceof Uint8Array))throw Error("missing blob");
+      set(b.result);
+     });
+    });
+   });
+   if(raw.length!==e.raw||await hash(raw)!==e.hash)throw Error("audit digest");
+   yield {index:i,raw};
+  }
+  return {cursor:state.cursor,total:state.total,complete:state.cursor===state.total};
+ }
+ return {stage,pointer,appendLocal,snapshot,audit,auditStream,storage,close:()=>db.close()};
 }
 window.L15Lossless={open};
 })();
