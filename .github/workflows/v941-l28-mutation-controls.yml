@@ -1,0 +1,24 @@
+name: Lab v941 L28 mutation controls
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l28-mutation-controls.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check positive control and three intentionally broken variants
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 1bddedd7c3bf397f5a9b95e042a3cbcdcce470b9
+          git checkout --detach 1bddedd7c3bf397f5a9b95e042a3cbcdcce470b9
+          node --test --test-reporter=tap lab/v941-research/l28-mutation-controls.test.cjs
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
