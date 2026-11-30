@@ -140,7 +140,8 @@
     })).filter(x => x.amountCents !== 0);
     // A receipt identifies a source/payee, not an individual role in reparto.
     // The usual single-payee-part and distinct-payee paths keep their rows.
-    if (rows.length < 2 || new Set(rows.map(r => r.payeeId)).size === rows.length) return rows;
+    if (rows.length < 2 || (rows.length === 2 && rows[0].payeeId !== rows[1].payeeId)) return rows;
+    if (rows.length > 2 && new Set(rows.map(r => r.payeeId)).size === rows.length) return rows;
     const byPayee = new Map(), ambiguous = new Set();
     for (const row of rows) {
       const prior = byPayee.get(row.payeeId);
