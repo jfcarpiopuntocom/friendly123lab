@@ -1,0 +1,68 @@
+name: Lab v941 L02 expense scope
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l02-expense-scope.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Causal work-count RED, projection parity and bounded index
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin dc32cd8d9e435fad1d7272c7797b6ec63481cc45 f3b0eefc65896d0369a43bcba7a5e512d6c58b5e 066a2da3ec7674b7eeb64d26ac57f3817a46b19f 31d32eaf1274e2b7b297387e8aa4a5b18597fc39
+          git checkout -b lab/live-v941-l02-expense-scope-1130 f3b0eefc65896d0369a43bcba7a5e512d6c58b5e
+          cp docs/core/finance-report.js "$RUNNER_TEMP/new.js"
+          git show dc32cd8d9e435fad1d7272c7797b6ec63481cc45:docs/core/finance-report.js > docs/core/finance-report.js
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='exactly 2N expense' lab/v941-research/l02-expense-scope.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$code" = 1
+          grep -F 'must avoid full expense scan per scope' "$RUNNER_TEMP/red"
+          grep -F '101000 !== 2000' "$RUNNER_TEMP/red"
+          cp "$RUNNER_TEMP/new.js" docs/core/finance-report.js
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 test/finance-stability-core.test.js test/business-read-model.test.js test/house-business-result.test.js test/dashboard-d3-cuanto-me-dejo.test.js lab/v941-research/l02-scoped-sales.property.test.cjs lab/v941-research/l02-adjustment-sales.property.test.cjs lab/v941-research/l02-expense-scope.property.test.cjs
+          node --expose-gc - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const RM=require('./docs/core/business-read-model.js'),load=(s,r)=>new Function('module','globalThis','require',s+';return module.exports')({exports:{}},{},()=>r);
+          const a=cp.execFileSync('git',['show','dc32cd8d9e435fad1d7272c7797b6ec63481cc45:docs/core/finance-report.js'],{encoding:'utf8'}),b=fs.readFileSync('docs/core/finance-report.js','utf8');
+          const old=load(a,RM),now=load(b,RM);
+          const med=x=>x.slice().sort((a,b)=>a-b)[2];
+          for(const groups of [10,100,500])for(const general of [0,0.1]){
+            const n=10000,sales=Array.from({length:n},(_,i)=>({id:'s'+i,ubicacionId:'r'+i%groups,fecha:'2026-11-01',cantidad:1,precioUnit:35,costoUnit:5,noCommission:true}));
+            const expenses=Array.from({length:n},(_,i)=>({id:'g'+i,ubicacionId:i<n*general?'todas':'r'+i%groups,fecha:'2026-11-01',monto:1}));
+            const input={sales,expenses,period:{from:'2026-11-01',to:'2026-11-30'}};
+            const expected=old.build(input,false);assert.deepEqual(now.build(input,false),expected);
+            assert.equal(expected[0].result.expensesCents,n*100);
+            const count=s=>{let entries=0;const r={...RM,businessResult(input){entries+=input.expenses.length;return RM.businessResult(input)}};load(s,r).build(input,false);return entries};
+            const t=[],u=[];const time=f=>{global.gc();const start=performance.now();f.build(input,false);return performance.now()-start};
+            for(let i=0;i<5;i++){if(i%2){u.push(time(now));t.push(time(old))}else{t.push(time(old));u.push(time(now))}}
+            console.log('L02_EXPENSE',JSON.stringify({groups,general,before:med(t),after:med(u),entriesBefore:count(a),entriesAfter:count(b),t,u}));
+          }
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));assert.equal(m.files['./core/finance-report.js'],'sha256-'+crypto.createHash('sha256').update(b).digest('hex'));
+          console.log('L02_EXPENSE_BYTES',Buffer.byteLength(b)-Buffer.byteLength(a));
+          NODE
+          git add -u
+          git diff --cached --check
+          test "$(git diff --cached --name-only)" = docs/version-manifest.json
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab L02: regenerate verified expense scope manifest'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-l02-expense-scope-1130
+          git rev-parse HEAD
