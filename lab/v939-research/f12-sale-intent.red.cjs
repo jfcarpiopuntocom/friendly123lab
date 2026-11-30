@@ -26,3 +26,17 @@ test('F12 RED: same opId and quantity but changed payment medium is a conflict',
  const b=await raw(app,path,{...body,info:{...body.info,formaPago:'transferencia'}});
  assert.equal(b.status,409,'same intention ID with different payment medium must not return successful duplicate');
 });
+
+test('F12 RED: catalog round-trip preserves the original sale intention ID',async()=>{
+ const {app,prod,path}=await shop(),body={cantidad:1,opId:'lab-sale-intention-0004',info:{precioOverride:35,formaPago:'efectivo'}};
+ const a=await raw(app,path,body);assert.equal(a.status,200);
+ const cat=app.catalog(),s=cat.ventas.find(v=>v.id===a.body.ventaId);assert.ok(s,'sale must be present in outgoing catalog');
+ const b=browser();await b.receive(app);
+ const before=await b.request('/api/respaldo/exportar');const remote=before.ventas.find(v=>v.id===a.body.ventaId);assert.ok(remote,'remote sale must exist');
+ assert.equal(s.opId,body.opId,'catalog must preserve stable operation identity');
+ assert.equal(remote.opId,body.opId,'import must preserve stable operation identity');
+ const retry=await raw(b,path,body);assert.equal(retry.status,200);assert.equal(retry.body.duplicate,true);assert.equal(retry.body.ventaId,a.body.ventaId);
+ const after=await b.request('/api/respaldo/exportar');
+ assert.equal(after.ventas.filter(v=>v.productoId===prod.id).length,before.ventas.filter(v=>v.productoId===prod.id).length);
+ assert.equal(after.productos.find(p=>p.id===prod.id).stockActual,before.productos.find(p=>p.id===prod.id).stockActual);
+});
