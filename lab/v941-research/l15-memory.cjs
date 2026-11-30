@@ -14,6 +14,15 @@ const sales=corpus(10000,process.env.ENTROPY==="1"),mode=process.env.MODE;
 let result,bytes;
 if(mode==="json"){const raw=Buffer.from(JSON.stringify(sales));bytes=raw.length;result=JSON.parse(raw);}
 else if(mode==="gzip"){const body=gzipSync(Buffer.from(JSON.stringify(sales)));bytes=body.length;result=JSON.parse(gunzipSync(body));}
+else if(mode.startsWith("file-")){
+ const fs=require("node:fs"),os=require("node:os"),path=require("node:path");
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"l15-mem-")),file=path.join(dir,"body");
+ try{
+  let x;const w=fs.openSync(file,"w");try{x=C.encodeTo(sales,Number(mode.slice(5)),b=>{let o=0;while(o<b.length){const n=fs.writeSync(w,b,o,b.length-o);if(!n)throw Error("write stalled");o+=n;}});}finally{fs.closeSync(w);}
+  bytes=x.manifest.length+fs.statSync(file).size+64;
+  const r=fs.openSync(file,"r");result=[];try{const reader=C.readFrom(x.manifest,x.digest,n=>{const b=Buffer.alloc(n);let o=0;while(o<n){const k=fs.readSync(r,b,o,n-o,null);if(!k)break;o+=k;}return b.subarray(0,o);});let p;while(!(p=reader.next()).done)result.push(...p.value);if(!p.value.complete)throw Error("incomplete");}finally{fs.closeSync(r);}
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+}
 else {const x=C.encode(sales,Number(mode));bytes=x.manifest.length+x.body.length+64;const d=C.decode(x.manifest,x.digest,x.body);if(!d.complete)throw Error("incomplete");result=d.records;}
 const rssKiB=process.resourceUsage().maxRSS,heapUsed=process.memoryUsage().heapUsed;
 console.log("L15-MEM",JSON.stringify({mode,entropy:process.env.ENTROPY,bytes,rssKiB,heapUsed,count:result.length,hash:createHash("sha256").update(JSON.stringify(result)).digest("hex")}));
