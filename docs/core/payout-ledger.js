@@ -376,7 +376,7 @@
     const map = new Map();
     obs.forEach((o) => {
       const pid = o.payeeId || null;
-      const k = String(pid || "__unassigned__");
+      const k = pid;
       const row = map.get(k) || { payeeId: pid, dueCents: 0, earnedCents: 0, paidCents: 0, heldCents: 0, heldUntil: null, obligations: [] };
       row.heldCents += Number(o.heldCents) || 0;
       if (o.heldUntil && (!row.heldUntil || o.heldUntil < row.heldUntil)) row.heldUntil = o.heldUntil; // la proxima que se libera
