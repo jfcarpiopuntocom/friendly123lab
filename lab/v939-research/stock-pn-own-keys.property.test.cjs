@@ -58,13 +58,14 @@ test('PN: actual Yjs witness index keeps own counters in active epoch',()=>{
  const vm=require('node:vm'),{webcrypto}=require('node:crypto'),{browser}=require('../../test/helpers/browser.cjs');
  const ctx=browser();Object.assign(ctx,{crypto:webcrypto,TextEncoder,TextDecoder});
  vm.runInContext(fs.readFileSync('docs/vendor/yjs-bundle.min.js','utf8'),ctx);
- const Y=ctx.Y,doc=new Y.Doc(),map=doc.getMap('stock');
+ const Y=ctx.Y,doc=new Y.Doc(),map=doc.getMap('stock');ctx.labMap=map;
+ const set=(key,value)=>vm.runInContext('labMap.set('+JSON.stringify(key)+','+JSON.stringify(value)+')',ctx);
  try{
-  map.set('w1',{p:'p',b:35,e:'e',d:'__proto__',a:0,s:1,t:10});
+  set('w1',{p:'p',b:35,e:'e',d:'__proto__',a:0,s:1,t:10});
   let result=witness.incorporarTestigosStock([make([])],map)[0];
   assert.equal(result.stockActual,34);assert.ok(own(result.stockPN,'__proto__'));
-  map.set('w2',{p:'p',b:35,e:'e',d:'__proto__',a:0,s:2,t:11});
-  map.set('w3',{p:'p',b:35,e:'e',d:'constructor',a:1,s:0,t:12});
+  set('w2',{p:'p',b:35,e:'e',d:'__proto__',a:0,s:2,t:11});
+  set('w3',{p:'p',b:35,e:'e',d:'constructor',a:1,s:0,t:12});
   result=witness.incorporarTestigosStock([make([])],map)[0];
   assert.equal(result.stockActual,34);assert.deepEqual(result.stockPN,pn([['__proto__',0,2],['constructor',1,0]]));
  }finally{doc.destroy()}
