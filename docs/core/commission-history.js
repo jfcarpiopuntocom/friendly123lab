@@ -179,21 +179,18 @@
       ?input.filtros.comisionista.map(String):null;
     var rows=[],tot={count:0,cancelled:0,conflicts:0,splitConflicts:0,customerConflicts:0,associateConflicts:0,gross:0,commission:0,unknownGross:0,unknownCommission:0};
     var groups=new Map(),seen=new Set(),firstById=new Map(),conflictingIds=new Set();
-    var firstCustomerById=new Map(),conflictingCustomerIds=new Set();
-    var firstAssociateById=new Map(),conflictingAssociateIds=new Set();
+    var conflictingCustomerIds=new Set(),conflictingAssociateIds=new Set();
+    function signatures(v){
+      return [economicSignature(v,zone),String(v.clienteId||v.clienteNombre||""),associateAttribution(v)];
+    }
     all.forEach(function(v){
       if(!v||typeof v!=="object"||v.id==null||String(v.id)==="")return;
-      var receiptId=String(v.id),signature=economicSignature(v,zone);
-      if(firstById.has(receiptId)&&firstById.get(receiptId)!==signature)conflictingIds.add(receiptId);
-      else if(!firstById.has(receiptId))firstById.set(receiptId,signature);
-      // Client identity controls BY-CLIENT allocation, not the monetary
-      // validity of an otherwise matching receipt.
-      var customerKey=String(v.clienteId||v.clienteNombre||"");
-      if(firstCustomerById.has(receiptId)&&firstCustomerById.get(receiptId)!==customerKey)conflictingCustomerIds.add(receiptId);
-      else if(!firstCustomerById.has(receiptId))firstCustomerById.set(receiptId,customerKey);
-      var associateKey=associateAttribution(v);
-      if(firstAssociateById.has(receiptId)&&firstAssociateById.get(receiptId)!==associateKey)conflictingAssociateIds.add(receiptId);
-      else if(!firstAssociateById.has(receiptId))firstAssociateById.set(receiptId,associateKey);
+      var id=String(v.id),first=firstById.get(id);
+      if(!first){firstById.set(id,{record:v,keys:null});return;}
+      var prev=first.keys||(first.keys=signatures(first.record)),next=signatures(v);
+      if(prev[0]!==next[0])conflictingIds.add(id);
+      if(prev[1]!==next[1])conflictingCustomerIds.add(id);
+      if(prev[2]!==next[2])conflictingAssociateIds.add(id);
     });
     all.forEach(function(v){
       if(!v||typeof v!=="object")return;
