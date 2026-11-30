@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           for entropy in 0 1; do
-            for mode in json gzip 64 256 1024 4096; do
+            for mode in json gzip 64 256 1024 4096 file-64 file-256 file-1024 file-4096; do
               for i in 1 2 3; do
                 ENTROPY=$entropy MODE=$mode node lab/v941-research/l15-memory.cjs
               done
