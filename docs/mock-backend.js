@@ -3883,7 +3883,7 @@
     const epPrev = typeof p.stockEpochId === "string" ? p.stockEpochId : "";
     if (previo !== null && (previo !== base || epPrev !== epoch)) return false;
     if (previo === null && p.stockPN && Object.keys(p.stockPN).length) return false;
-    const pn = Object.assign({}, p.stockPN || {});
+    const pn = Object.assign(Object.create(null), p.stockPN || {});
     const old = pn[actor] || {add:0,sub:0};
     pn[actor] = {add: Math.max(Number(old.add)||0, add), sub: Math.max(Number(old.sub)||0, sub)};
     let physical = base;
@@ -3893,7 +3893,7 @@
       physical += Number(v.add) - Number(v.sub);
       if (!Number.isSafeInteger(physical)) return false;
     }
-    p.stockBase = base; p.stockEpochId = epoch; p.stockPN = pn;
+    p.stockBase = base; p.stockEpochId = epoch; p.stockPN = {...pn};
     p.stockActual = Math.max(0, physical); p.stockDeficit = Math.max(0, -physical);
     return true;
   }
@@ -3927,7 +3927,7 @@
       // Keep legacy numeric keys for old backups; add epoch-scoped keys for new ones.
       const key = ep ? JSON.stringify([Number(base),ep]) : String(Number(base));
       const prev = out[key] || {};
-      const acc = Object.assign({}, prev.pn || {});
+      const acc = Object.assign(Object.create(null), prev.pn || {});
       Object.keys(pn).sort().forEach((id) => {
         if (!id || id.length > 120) return;
         const v = pn[id] || {}, a = Number(v.add), b = Number(v.sub);
@@ -3936,7 +3936,7 @@
         acc[id] = { add: Math.max(Number(old.add) || 0, a),
                     sub: Math.max(Number(old.sub) || 0, b) };
       });
-      out[key] = { base: Number(base), pn: acc, ts: Math.max(Number(prev.ts) || 0, Number(ts) || 0),
+      out[key] = { base: Number(base), pn: {...acc}, ts: Math.max(Number(prev.ts) || 0, Number(ts) || 0),
         ...(ep ? {epoch:ep} : {}) };
     }
     fuentes.forEach((x) => {
@@ -4032,9 +4032,9 @@
               let idStock = idOperacion || "";
               if (!idStock) try { idStock = (window.OCSyncControl && window.OCSyncControl.deviceIdActual && window.OCSyncControl.deviceIdActual()) || localStorage.getItem("f123_device_id") || ""; } catch (_) {}
               if (!idStock) { idStock = uuid("stock-device-"); try { localStorage.setItem("f123_device_id", idStock); } catch (_) {} }
-              const contador = _sp.stockPN[idStock] || { add: 0, sub: 0 };
+              const contador = (Object.prototype.hasOwnProperty.call(_sp.stockPN,idStock) && _sp.stockPN[idStock]) || { add: 0, sub: 0 };
               if (delta > 0) contador.add += delta; else contador.sub += -delta;
-              _sp.stockPN[idStock] = contador;
+              Object.defineProperty(_sp.stockPN,idStock,{value:contador,enumerable:true,writable:true,configurable:true});
               // Do not mint stockPNHecho from an inferred baseline. Existing
               // real physical epochs and historical explicit bases retain it.
               if (window.OCYjs && window.OCYjs.esLicenciaPruebaJfc) {
@@ -4804,7 +4804,7 @@
           }
         } else if (!epochConflict && _baseR !== null && (_baseL === _baseR || (_baseL === null &&
             (_stockLConocido === null || _stockLConocido === _baseR || _stockLConocido === _stockRConocido)))) {
-          const pn = Object.assign({}, _pnL || {});
+          const pn = Object.assign(Object.create(null), _pnL || {});
           Object.keys(_pnR || {}).forEach((id) => {
             const antes = pn[id] || {}, nuevo = _pnR[id] || {};
             pn[id] = { add: Math.max(Number(antes.add) || 0, Number(nuevo.add) || 0),
@@ -4816,7 +4816,7 @@
              vendida dos veces sin red. Se guarda aparte, derivado del contador. */
           const _deficit = _crudo < 0 ? -_crudo : 0;
           if (calculado !== Number(mio.stockActual) || JSON.stringify(pn) !== JSON.stringify(_pnL) || _baseL === null || _deficit !== (Number(mio.stockDeficit) || 0)) actualizados++;
-          mio.stockBase = _baseR; mio.stockPN = pn; mio.stockActual = calculado; mio.stockDeficit = _deficit;
+          mio.stockBase = _baseR; mio.stockPN = {...pn}; mio.stockActual = calculado; mio.stockDeficit = _deficit;
           mio.stockTs = Math.max(_tsL, _tsR);
           mio.stockCountTs = Math.max(Number(mio.stockCountTs) || 0, Number(p.stockCountTs) || 0);
         } else if (!epochConflict && _baseL === null && _baseR === null && (_tsR > _tsL || (_stockLConocido === null && _tsR === _tsL)) && _stockRConocido !== null) {
@@ -4854,8 +4854,7 @@
              (ver _ganaEpocaStockRemota, identica en sync-yjs.js). El que pierde adopta base y
              contadores completos del ganador: desde ahi comparten base y las ventas se suman.
              Prueba: test/stock-base-conflicto-v515.test.js */
-          const pnG = {};
-          Object.keys(_pnR || {}).forEach((id) => { pnG[id] = { add: Number(_pnR[id].add) || 0, sub: Number(_pnR[id].sub) || 0 }; });
+          const pnG = Object.fromEntries(Object.keys(_pnR || {}).map(id => [id,{add:Number(_pnR[id].add)||0,sub:Number(_pnR[id].sub)||0}]));
           const _crudoG = _baseR + Object.keys(pnG).reduce((n, id) => n + pnG[id].add - pnG[id].sub, 0);
           if (_crudoG > 0 || !(_stockLConocido > 0) || _formaTestigoR ||(_baseR > 0 && _stockHechosNoVacios(p))) {
             mio.stockBase = _baseR; mio.stockPN = pnG; mio.stockActual = Math.max(0, _crudoG);
