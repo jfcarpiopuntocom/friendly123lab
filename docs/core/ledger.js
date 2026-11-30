@@ -317,7 +317,7 @@
     const inp = input || {};
     const productId = str(inp.productId);
     const ledger = inp.ledger || { entries: [] };
-    const sales = (Array.isArray(inp.sales) ? inp.sales : []).filter((v) => v && str(v.id) && str(v.productoId) === productId);
+    const sales = dedupe((Array.isArray(inp.sales) ? inp.sales : []).filter(v => v && str(v.id)), v => str(v.id)).map(x => x.f).filter(v => str(v.productoId) === productId);
     const saleIds = new Set(sales.map((v) => str(v.id)));
     const totalOf = (v) => { const c = v.cantidad == null ? 1 : Number(v.cantidad); return cents((Number(v.precioUnit) || 0) * (Number.isFinite(c) ? c : 1)); };
     const qtyOf = (v) => { const c = v.cantidad == null ? 1 : Number(v.cantidad); return Number.isFinite(c) ? c : 1; };
