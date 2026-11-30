@@ -217,7 +217,7 @@
   function computeBalances(entries) {
     const accounts = {};
     ACCOUNTS.forEach((a) => { accounts[a] = { debitCents: 0, creditCents: 0, balanceCents: 0 }; });
-    const byPerson = {};
+    const byPerson = Object.create(null);
     entries.forEach((e) => e.lines.forEach((l) => {
       const a = accounts[l.account];
       a.debitCents += l.debitCents; a.creditCents += l.creditCents;
@@ -230,7 +230,7 @@
       const a = accounts[c];
       a.balanceCents = DEBIT_NATURE.has(c) ? a.debitCents - a.creditCents : a.creditCents - a.debitCents;
     });
-    return { accounts, byPerson };
+    return { accounts, byPerson: { ...byPerson } };
   }
 
   function buildLedger(input) {
