@@ -1,0 +1,56 @@
+name: Lab I034 commission receipt signatures
+on:
+  push:
+    branches: [lab/live-v941-i034-commission-signatures-1130]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Exact oracle and historical core suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=aaff88dbe74268040718118854f064909ed1ca35
+          dir="$(mktemp -d)"
+          git show "$base:docs/core/commission-history.js" > "$dir/commission-history.js"
+          test "$(git hash-object "$dir/commission-history.js")" = 1a07748f6d150e26578b040f3a5d2440e929222a
+          F123_BASE_COMMISSION="$dir/commission-history.js" node --test lab/v941-research/i034-commission-signatures.property.test.cjs
+          tests=(test/p0-c149-commission-split-order-identity.test.cjs test/p0-c151-single-payee-commission.test.cjs test/p0-c172-commissions-date-formatter-cache.test.cjs test/p0-c174-commissions-business-zone-parity.test.cjs test/p0-c175-commissions-client-id-conflict.test.cjs test/p0-c175-commissions-inverted-range-no-false-zero.test.cjs test/p0-c247-filtros-acumulativos.test.cjs test/p0-belen-commissions-all-dates.test.cjs)
+          git worktree add --detach "$dir/base" "$base"
+          trap 'git worktree remove --force "$dir/base"; rm -rf "$dir"' EXIT
+          echo "I034-HISTORICAL BASE"
+          (cd "$dir/base" && node --test "${tests[@]}")
+          echo "I034-HISTORICAL CANDIDATE"
+          node --test "${tests[@]}"
+      - name: Fresh-process memory
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          git show aaff88dbe74268040718118854f064909ed1ca35:docs/core/commission-history.js > "$dir/base.js"
+          cat > "$dir/mem.cjs" <<'JS'
+          const H=require(process.env.TARGET),crypto=require("node:crypto");
+          const sales=Array.from({length:10000},(_,i)=>({id:String(i),fecha:"2026-11-30T15:04:32Z",cantidad:1,precioUnit:10,comisionAsociado:2,netoCasa:8,productoId:"p"+i%100,ubicacionId:"u",clienteId:"c",reparto:[{promotoraId:"x",monto:1,rol:"vendedor"},{promotoraId:"y",monto:1,rol:"asistente"}]}));
+          const input={sales:process.env.REPEATS==="1"?sales.flatMap(v=>[v,{...v},{...v}]):sales,group:"comisionista",zone:"America/Guayaquil"};
+          const result=H.project(input);
+          console.log("I034-MEM",JSON.stringify({label:process.env.LABEL,repeats:process.env.REPEATS,rssKiB:process.resourceUsage().maxRSS,heapUsed:process.memoryUsage().heapUsed,digest:crypto.createHash("sha256").update(JSON.stringify(result)).digest("hex")}));
+          JS
+          for reps in 0 1; do
+            for i in 1 2 3; do
+              if (( i % 2 )); then
+                TARGET="$dir/base.js" LABEL=base REPEATS=$reps node "$dir/mem.cjs"
+                TARGET="$PWD/docs/core/commission-history.js" LABEL=candidate REPEATS=$reps node "$dir/mem.cjs"
+              else
+                TARGET="$PWD/docs/core/commission-history.js" LABEL=candidate REPEATS=$reps node "$dir/mem.cjs"
+                TARGET="$dir/base.js" LABEL=base REPEATS=$reps node "$dir/mem.cjs"
+              fi
+            done
+          done
