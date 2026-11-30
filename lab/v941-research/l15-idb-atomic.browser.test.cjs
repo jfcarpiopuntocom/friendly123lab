@@ -10,11 +10,15 @@ const alternative={manifest:[...other.manifest],digest:other.digest};
 const anchor='const w=segments.add({start:e.start,count:e.count,raw},index);';
 assert.equal(code.split(anchor).length,2);
 const mutant=code.replace(anchor,'const w=segments.get(index); /* no persistence mutant */');
+const ackAnchor="v=>{result=v;}";
+assert.equal(code.split(ackAnchor).length,2);
+const earlyAck=code.replace(ackAnchor,"v=>{result=v;resolve(v);}");
+
 for(const [engine,launcher] of Object.entries({chromium,webkit}))test(engine+" native IndexedDB segment gate", {timeout:180000},async t=>{
  let server,browser,context;try{
   server=http.createServer((req,res)=>{
-   if(req.url==="/codec.js"||req.url==="/mutant.js"){res.setHeader("Content-Type","application/javascript");res.end(req.url==="/codec.js"?code:mutant);}
-   else if(req.url==="/"||req.url==="/mutant"){res.setHeader("Content-Type","text/html; charset=utf-8");res.end('<!doctype html><meta charset=utf-8><script src="'+(req.url==="/mutant"?"/mutant.js":"/codec.js")+'"></script>');}
+   if(["/codec.js","/mutant.js","/early-ack.js"].includes(req.url)){res.setHeader("Content-Type","application/javascript");res.end(req.url==="/codec.js"?code:req.url==="/mutant.js"?mutant:earlyAck);}
+   else if(["/","/mutant","/early-ack"].includes(req.url)){res.setHeader("Content-Type","text/html; charset=utf-8");res.end('<!doctype html><meta charset=utf-8><script src="'+(req.url==="/"?"/codec.js":req.url+".js")+'"></script>');}
    else{res.statusCode=404;res.end();}
   });
   await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",resolve);});
@@ -102,6 +106,29 @@ for(const [engine,launcher] of Object.entries({chromium,webkit}))test(engine+" n
    const ack=await apply(p,0);assert.equal(ack.cursor,1);
    await assert.rejects(p.evaluate(()=>a.snapshot()),/coverage mismatch/);
    await p.evaluate(()=>a.close());await p.close();
+  });
+  await t.test("negative control: request-success ACK before abort is demonstrably false",async()=>{
+   const p=await context.newPage();await p.goto(origin+"/early-ack");await setup(p,"early-ack");
+   const ack=await apply(p,0,"after-cursor");assert.equal(ack.cursor,1);
+   await check(p,0);await p.evaluate(()=>a.close());await p.close();
+   console.log("IDB-EARLY-ACK",JSON.stringify({engine,claimed:1,actual:0}));
+  });
+  await t.test("persistent browser profile survives complete browser shutdown and restart",async()=>{
+   const os=require("node:os"),path=require("node:path");
+   const dir=fs.mkdtempSync(path.join(os.tmpdir(),"l15-browser-profile-"));
+   let pc;try{
+    pc=await launcher.launchPersistentContext(dir,{headless:true});
+    await pc.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+    let p=pc.pages()[0]||await pc.newPage();await p.goto(origin);await setup(p,"cold");
+    await apply(p,0);await assert.rejects(apply(p,1,"after-complete"),/synthetic lost ACK/);
+    await p.evaluate(()=>a.close());await pc.close();pc=null;
+    pc=await launcher.launchPersistentContext(dir,{headless:true});
+    await pc.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+    p=pc.pages()[0]||await pc.newPage();await p.goto(origin);await setup(p,"cold");
+    await check(p,2);assert.equal((await apply(p,1)).replay,true);
+    await apply(p,2);await check(p,3);await p.evaluate(()=>a.close());
+    console.log("IDB-COLD-REOPEN",JSON.stringify({engine,cursor:3,replay:true}));
+   }finally{if(pc)await pc.close();fs.rmSync(dir,{recursive:true,force:true});}
   });
  }finally{if(context)await context.close();if(browser)await browser.close();if(server)await new Promise(resolve=>server.close(resolve));}
 });
