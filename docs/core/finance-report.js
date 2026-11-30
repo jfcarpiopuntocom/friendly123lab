@@ -7,21 +7,23 @@
   'use strict';
   // Preserve every copy of an ID in every scope it touches, including deleted
   // and out-of-period copies: the core must see contradictory evidence.
-  function salesByScope(sales, events, zone) {
-    const buckets=new Map(),scopeKey=v=>events?RM.eventKey(v,zone):String(v.ubicacionId||'');
+  const ALL=Symbol('all scopes');
+  function recordsByScope(records,scopeKey) {
+    const buckets=new Map();
     const put=(key,records)=>{
       if(key==null)return;
       let bucket=buckets.get(key);if(!bucket)buckets.set(key,bucket=[]);
       for(const v of records)bucket.push(v);
     };
     let extra=0;
-    const {groups,anonymous}=RM.indexReceipts(sales);
+    const {groups,anonymous}=RM.indexReceipts(records);
     for(const v of anonymous)put(scopeKey(v),[v]);
     for(const g of groups.values()){
       if(!g.repeats){put(scopeKey(g.first),[g.first]);continue;}
       const keys=new Set(g.repeats.map(scopeKey));keys.delete(null);keys.delete(undefined);
+      if(keys.has(ALL)){put(ALL,g.repeats);continue;}
       // Cap additional references under adversarial cross-scope conflicts.
-      extra+=Math.max(0,keys.size-1)*g.repeats.length;if(extra>sales.length)return null;
+      extra+=Math.max(0,keys.size-1)*g.repeats.length;if(extra>records.length)return null;
       for(const key of keys)put(key,g.repeats);
     }
     return buckets;
@@ -49,10 +51,16 @@
     // legacy IDs can alias anonymous facts in the adjustment resolver; fall back.
     const byScope=groups.size>1&&Array.isArray(input.sales)&&
       (input.adjustments==null||Array.isArray(input.adjustments)&&(!input.adjustments.length||!input.sales.some(v=>v&&v.id!=null&&String(v.id)==='')))
-      ?salesByScope(input.sales,events,input.zone):null;
+      ?recordsByScope(input.sales,v=>events?RM.eventKey(v,input.zone):String(v.ubicacionId||'')):null;
+    const expensesByScope=groups.size>1&&Array.isArray(input.expenses)?recordsByScope(input.expenses,g=>{
+      if(!events)return !g.ubicacionId||g.ubicacionId==='todas'?ALL:String(g.ubicacionId);
+      const id=g.eventoId||g.eventOccurrenceId||g.ocurrenciaId;
+      return (id?'id:'+String(id):g.eventKey)||ALL;
+    }):null;
+    const general=expensesByScope&&expensesByScope.get(ALL)||[];
     for (const group of groups.values()) {
       const key=events?group.scope.eventKey:String(group.scope.locationId);
-      const result = RM.businessResult({ ...input, ...(byScope?{sales:byScope.get(key)||[]}:{}), scope: group.scope });
+      const result = RM.businessResult({ ...input, ...(byScope?{sales:byScope.get(key)||[]}:{}), ...(expensesByScope?{expenses:general.concat(expensesByScope.get(key)||[])}:{}), scope: group.scope });
       // Corrections can belong to a later period than the original sale. Conflicts
       // must remain visible as pending rows even when their IDs are quarantined.
       const pending = result.warnings.some(warning => ['conflicting-sale', 'conflicting-expense', 'conflicting-adjustment', 'unreconciled-commission-adjustment'].includes(warning));
