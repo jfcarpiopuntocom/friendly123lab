@@ -1,0 +1,67 @@
+name: Lab v941 L02 F27 combined Worker gate
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l02-f27-combined.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Combined regressions and native Worker over loopback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 35679c3a2268ef7d55912b7e9a029e281825a608 0494415101c9eaf6c426aa6ff910f2035b8541f9 dc32cd8d9e435fad1d7272c7797b6ec63481cc45 066a2da3ec7674b7eeb64d26ac57f3817a46b19f 31d32eaf1274e2b7b297387e8aa4a5b18597fc39 f61f4a24719ace85bf09e1044c7351966a85ee5c 7f24a556b81878b08763e886982796093460e908 9d8288e2fae9bb7431fcef370dfddee4981cc391 a13081799ff4377b94cc9947d12fd901781034ca lab/live-v941-research
+          test "$(git rev-parse origin/lab/live-v941-research)" = "35679c3a2268ef7d55912b7e9a029e281825a608"
+          git checkout -b lab/live-v941-research 35679c3a2268ef7d55912b7e9a029e281825a608
+          test "$(git hash-object docs/core/business-read-model.js)" = "$(git rev-parse dc32cd8d9e435fad1d7272c7797b6ec63481cc45:docs/core/business-read-model.js)"
+          git checkout 0494415101c9eaf6c426aa6ff910f2035b8541f9 -- docs/core/business-read-model.js docs/core/business-read-model.min.js lab/v941-research/f27-derived-exact.property.test.cjs
+          git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git d303b687f783d66cc432650239a31360de8ff41c
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('lab/v941-research/l02-scoped-worker.browser.cjs')
+          s=p.read_text()
+          anchor='const fixtures=['
+          assert s.count(anchor)==1
+          s=s.replace(anchor,anchor+"""
+           {sales:[sale('a','r1'),sale('b','r2'),sale('c','r3')],expenses:[{id:'conflict',ubicacionId:'r1',fecha:'2026-11-01',monto:2},{id:'conflict',ubicacionId:'todas',fecha:'2026-11-01',monto:3},{id:'good',ubicacionId:'r2',fecha:'2026-11-01',monto:4}],period},
+           {sales:[sale('a','r1',{precioUnit:90071992547409.9,costoUnit:0}),sale('b','r1',{fecha:'2026-10-01',precioUnit:0,costoUnit:1,devuelta:true,fechaDevolucion:'2026-11-02'}),sale('c','r2',{precioUnit:0,costoUnit:0})],expenses:[{id:'g',fecha:'2026-11-01',monto:1,ubicacionId:'r1',eventoId:'r1'}],period},
+          """)
+          anchor=' assert.deepEqual(got.rows,old.build(input,events));'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,anchor+"""
+           if(input===fixtures[0])assert.equal(got.rows[0].result.expensesCents,null);
+           if(input===fixtures[1])assert.equal(got.rows[0].result.contributionCents,Number.MAX_SAFE_INTEGER);
+          """)
+          p.write_text(s)
+          PY
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 test/finance-stability-core.test.js test/business-read-model.test.js test/house-business-result.test.js test/risk75-monthly-identity.test.cjs test/dashboard-d3-cuanto-me-dejo.test.js lab/v941-research/l02-scoped-sales.property.test.cjs lab/v941-research/l02-adjustment-sales.property.test.cjs lab/v941-research/l02-expense-scope.property.test.cjs lab/v941-research/monthly-dead-totals.property.test.cjs lab/v941-research/f27-exact-net.property.test.cjs lab/v941-research/f27-business-net.red.cjs lab/v941-research/f27-earnings-exact.property.test.cjs lab/v941-research/f27-derived-exact.property.test.cjs lab/v941-research/l28-mutation-controls.test.cjs
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node --test --test-reporter=tap lab/v941-research/l02-scoped-worker.browser.cjs
+          node - <<'NODE'
+          const fs=require('fs'),crypto=require('crypto'),assert=require('assert/strict'),m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          for(const p of ['core/business-read-model.js','core/business-read-model.min.js','core/finance-report.js'])assert.equal(m.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in docs/core/business-read-model.js|docs/core/business-read-model.min.js|docs/version-manifest.json|lab/v941-research/f27-derived-exact.property.test.cjs|lab/v941-research/l02-scoped-worker.browser.cjs) ;; *) echo "Unexpected file $p"; exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: combine exact derived totals with indexed expenses and native proofs'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-research
+          git rev-parse HEAD
