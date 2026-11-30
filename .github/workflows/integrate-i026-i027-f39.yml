@@ -1,0 +1,57 @@
+name: Lab approved I026 I027 F39 integration
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/integrate-i026-i027-f39.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify pinned integration, regenerate assets, and push only if gates pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/lab"
+          cd "$RUNNER_TEMP/lab"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-research 917ff81b111ac4e3c56a9e86bfa0b224099d0c2e cf364b9c432ae3c4b4bbd32dc649c0faab125ae3
+          test "$(git rev-parse origin/lab/v939-research)" = "4e69948f9405f1effb96e7b1411f118e20c180e7"
+          git checkout -b lab/v939-research origin/lab/v939-research
+          mkdir -p "$RUNNER_TEMP/base"
+          cp docs/core/{ledger,payout-ledger}.js "$RUNNER_TEMP/base/"
+          export F123_BASE_LEDGER="$RUNNER_TEMP/base/ledger.js"
+          git checkout 917ff81b111ac4e3c56a9e86bfa0b224099d0c2e -- docs/core/ledger.js lab/v939-research/i027-i026-combined.property.test.cjs
+          git checkout cf364b9c432ae3c4b4bbd32dc649c0faab125ae3 -- supabase-relay/transport.mjs test/supabase-relay-transport.test.js
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix supabase-relay --ignore-scripts --no-audit --no-fund
+          node - <<'NODE'
+          const fs=require('fs'),assert=require('assert/strict'),s=fs.readFileSync('docs/vendor/supabase-relay.min.js','utf8');
+          const urls=[...new Set(s.match(/https:\/\/[a-z0-9]{20}\.supabase\.co/g))],keys=[...new Set(s.match(/sb_publishable_[A-Za-z0-9_-]+/g))];
+          assert.equal(urls.length,1);assert.equal(keys.length,1);
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/relay-public.json',JSON.stringify({url:urls[0],publishableKey:keys[0]}));
+          NODE
+          node scripts/build-supabase-relay.cjs "$RUNNER_TEMP/relay-public.json"
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-timeout=60000 --test-reporter=tap lab/v939-research/i027-i026-combined.property.test.cjs test/ledger-v1.test.js test/product-sheet-direction-continuity.test.js test/payout-ledger-v448.test.js test/payout-ledger-integration-v448.test.js test/commissions-statement-ledger.test.js test/supabase-relay-transport.test.js test/supabase-relay-gateway.test.js test/supabase-legacy-bridge.test.js test/e1-browser-relay-head-parity.test.cjs
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in
+              docs/core/ledger.js|docs/core/ledger.min.js|docs/vendor/supabase-relay.min.js|docs/version-manifest.json|supabase-relay/transport.mjs|test/supabase-relay-transport.test.js|lab/v939-research/i027-i026-combined.property.test.cjs) ;;
+              *) echo "Unexpected changed file: $p"; exit 1;;
+            esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: integrate bounded ledger projection reuse and Supabase HEAD error protection'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-research
+          git rev-parse HEAD
