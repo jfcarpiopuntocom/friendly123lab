@@ -14,3 +14,15 @@ jobs:
           persist-credentials: false
       - name: Property tests and benchmark
         run: L15_BENCH=1 node --test lab/v941-research/l15-segment-codec.test.cjs
+
+      - name: Fresh process round trip memory
+        shell: bash
+        run: |
+          set -euo pipefail
+          for entropy in 0 1; do
+            for mode in json gzip 64 256 1024 4096; do
+              for i in 1 2 3; do
+                ENTROPY=$entropy MODE=$mode node lab/v941-research/l15-memory.cjs
+              done
+            done
+          done
