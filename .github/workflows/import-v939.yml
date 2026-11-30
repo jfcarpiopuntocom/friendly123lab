@@ -19,18 +19,18 @@ jobs:
           test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
           source_sha=d303b687f783d66cc432650239a31360de8ff41c
           source_tree=9d9f972fa2f1eecae5e01e55fd9b21e32d75aced
-          git init --bare "$RUNNER_TEMP/f123-import.git"
+          git init "$RUNNER_TEMP/f123-import.git"
           cd "$RUNNER_TEMP/f123-import.git"
           git -c protocol.file.allow=never fetch --no-tags --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git "$source_sha"
           test "$(git rev-parse FETCH_HEAD)" = "$source_sha"
           test "$(git rev-parse FETCH_HEAD^{tree})" = "$source_tree"
           git show FETCH_HEAD:docs/version-manifest.json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["version"]=="v0.9.39" and d["shell"]=="f123-shell-v939"'
           # Create an orphan snapshot: never activate production CI or import its history.
-          export GIT_INDEX_FILE="$RUNNER_TEMP/v939-index"
-          git read-tree "$source_sha"
-          git ls-files -z -- .github/workflows | git --work-tree="$RUNNER_TEMP" update-index --force-remove -z --stdin
+          git checkout --detach "$source_sha"
+          git rm -r --cached .github/workflows
+          test -z "$(git ls-files -- .github/workflows)"
           snapshot_tree="$(git write-tree)"
-          git diff --name-only "$source_tree" "$snapshot_tree" | python3 -c 'import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith(".github/workflows/") for x in p), p; print("Excluded upstream workflows:",len(p))'
+          git diff-tree -r --no-commit-id --name-only "$source_tree" "$snapshot_tree" | python3 -c 'import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith(".github/workflows/") for x in p), p; print("Excluded upstream workflows:",len(p))'
           git -c user.name="friendly123lab" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit-tree "$snapshot_tree" -m "Lab snapshot of v0.9.39 $source_sha; production workflows excluded" > "$RUNNER_TEMP/snapshot-sha"
           snapshot_sha="$(cat "$RUNNER_TEMP/snapshot-sha")"
           test "$(git rev-parse "$snapshot_sha^{tree}")" = "$snapshot_tree"
