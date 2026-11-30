@@ -1,0 +1,1460 @@
+{
+  "baseline": "9d45dd77b9530982e54fa27cb7ed85cabcc57cc3",
+  "definition": "Frozen provisional denominator for offline shell + src runtime. All source bytes, LF Git blobs, canonical source once per manifest alias. Includes src sources for first-party bundled components; excludes vendor bundles, reference/status HTML, test and tooling. Other runtime/worker/legacy paths must be classified separately, not assumed dead or counted as removed. No global codebase denominator claim.",
+  "shellMapping": [
+    {
+      "served": "docs/index.html",
+      "canonical": "docs/index.html",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/copiar-libre.js",
+      "canonical": "docs/copiar-libre.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/aislamiento.js",
+      "canonical": "docs/aislamiento.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/404.html",
+      "canonical": null,
+      "category": "reference/status HTML"
+    },
+    {
+      "served": "docs/manual.html",
+      "canonical": null,
+      "category": "reference/status HTML"
+    },
+    {
+      "served": "docs/barcode128.js",
+      "canonical": "docs/barcode128.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/qrcode-local.min.js",
+      "canonical": "docs/qrcode-local.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/pocketbase-client.min.js",
+      "canonical": "docs/pocketbase-client.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/estado-ab.min.js",
+      "canonical": "docs/estado-ab.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/estado-idb.min.js",
+      "canonical": "docs/estado-idb.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/mock-backend.min.js",
+      "canonical": "docs/mock-backend.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/red-segura.js",
+      "canonical": "docs/red-segura.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/device-identity.js",
+      "canonical": "docs/device-identity.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/storage-durabilidad.js",
+      "canonical": "docs/storage-durabilidad.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/sync-realtime.min.js",
+      "canonical": "docs/sync-realtime.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/sync-watchdog.min.js",
+      "canonical": "docs/sync-watchdog.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/sync-yjs.min.js",
+      "canonical": "docs/sync-yjs.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/owner-approved-inventory-repair.js",
+      "canonical": "docs/owner-approved-inventory-repair.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/sync-latencia.min.js",
+      "canonical": "docs/sync-latencia.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/invariantes.js",
+      "canonical": "docs/invariantes.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/licencia-prueba.min.js",
+      "canonical": "docs/licencia-prueba.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/vendor/yjs-bundle.min.js",
+      "canonical": null,
+      "category": "bundled/vendor"
+    },
+    {
+      "served": "docs/vendor/yparty-piloto.min.js",
+      "canonical": null,
+      "category": "bundled/vendor"
+    },
+    {
+      "served": "docs/lista-dinamica.min.js",
+      "canonical": "docs/lista-dinamica.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/vendor/ufuzzy.min.js",
+      "canonical": null,
+      "category": "bundled/vendor"
+    },
+    {
+      "served": "docs/vendor/minisearch.min.js",
+      "canonical": null,
+      "category": "bundled/vendor"
+    },
+    {
+      "served": "docs/peer-sync.min.js",
+      "canonical": "docs/peer-sync.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/vendor/supabase-relay.min.js",
+      "canonical": null,
+      "category": "bundled/vendor"
+    },
+    {
+      "served": "docs/firebase-relay.min.js",
+      "canonical": "docs/firebase-relay.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/cf-relay.min.js",
+      "canonical": "docs/cf-relay.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/relay-selector.min.js",
+      "canonical": "docs/relay-selector.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/dashboard-broadcast.js",
+      "canonical": "docs/dashboard-broadcast.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/vendor/jspdf-4.2.1.umd.min.js",
+      "canonical": null,
+      "category": "bundled/vendor"
+    },
+    {
+      "served": "docs/vendor/jspdf-autotable-5.0.9.min.js",
+      "canonical": null,
+      "category": "bundled/vendor"
+    },
+    {
+      "served": "docs/i18n.min.js",
+      "canonical": "docs/i18n.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/crypto-store.min.js",
+      "canonical": "docs/crypto-store.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/email-recovery.js",
+      "canonical": "docs/email-recovery.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/auth-ui.min.js",
+      "canonical": "docs/auth-ui.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/backup-scheduler.min.js",
+      "canonical": "docs/backup-scheduler.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/avanzado-extra.min.js",
+      "canonical": "docs/avanzado-extra.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/artista.min.js",
+      "canonical": "docs/artista.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/soporte-visual.js",
+      "canonical": "docs/soporte-visual.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/geo-ping.min.js",
+      "canonical": "docs/geo-ping.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/novedades.min.js",
+      "canonical": "docs/novedades.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/help-ui.min.js",
+      "canonical": "docs/help-ui.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/idb-fotos.min.js",
+      "canonical": "docs/idb-fotos.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/core/shelf-photo-policy.js",
+      "canonical": "docs/core/shelf-photo-policy.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/core/payout-ledger.min.js",
+      "canonical": "docs/core/payout-ledger.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/core/demo-huellas.min.js",
+      "canonical": "docs/core/demo-huellas.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/core/ledger.min.js",
+      "canonical": "docs/core/ledger.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/core/sales-audit.js",
+      "canonical": "docs/core/sales-audit.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/core/business-read-model.min.js",
+      "canonical": "docs/core/business-read-model.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/core/report-period.js",
+      "canonical": "docs/core/report-period.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/core/finance-report.js",
+      "canonical": "docs/core/finance-report.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/finance-report-worker.js",
+      "canonical": "docs/finance-report-worker.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/customer-profile.js",
+      "canonical": "docs/customer-profile.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/dashboard-finance.js",
+      "canonical": "docs/dashboard-finance.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/pdf-report-layout.js",
+      "canonical": "docs/pdf-report-layout.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/expense-receipt.js",
+      "canonical": "docs/expense-receipt.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/sales-audit-ui.js",
+      "canonical": "docs/sales-audit-ui.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/application/recover-shelf-photo.js",
+      "canonical": "docs/application/recover-shelf-photo.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/idb-archivo.js",
+      "canonical": "docs/idb-archivo.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/simon-config.min.js",
+      "canonical": "docs/simon-config.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/percha-reposicion.min.js",
+      "canonical": "docs/percha-reposicion.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/micelio-vivo.min.js",
+      "canonical": "docs/micelio-vivo.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/device-environment.js",
+      "canonical": "docs/device-environment.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/micelio-ui.min.js",
+      "canonical": "docs/micelio-ui.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/tablero.html",
+      "canonical": "docs/tablero.html",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/dashboard.html",
+      "canonical": "docs/dashboard.html",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/dashboard-updates.js",
+      "canonical": "docs/dashboard-updates.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/tablero-avanzado.js",
+      "canonical": "docs/tablero-avanzado.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/borradores.min.js",
+      "canonical": "docs/borradores.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/vista-perchas.min.js",
+      "canonical": "docs/vista-perchas.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/welcome-ui.min.js",
+      "canonical": "docs/welcome-ui.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/ganchos-demo.js",
+      "canonical": "docs/ganchos-demo.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/tutorial-ui.js",
+      "canonical": "docs/tutorial-ui.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/carga-tardia.js",
+      "canonical": "docs/carga-tardia.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/event-bus.js",
+      "canonical": "docs/event-bus.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/logger.js",
+      "canonical": "docs/logger.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/telemetry.js",
+      "canonical": "docs/telemetry.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/identity-context.js",
+      "canonical": "docs/identity-context.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/feature-gate.js",
+      "canonical": "docs/feature-gate.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/audit-store.js",
+      "canonical": "docs/audit-store.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/sync-queue.js",
+      "canonical": "docs/sync-queue.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/sync-outbox.js",
+      "canonical": "docs/sync-outbox.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/ui-actions.min.js",
+      "canonical": "docs/ui-actions.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/salud-app.js",
+      "canonical": "docs/salud-app.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/canarios.js",
+      "canonical": "docs/canarios.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/hechos.min.js",
+      "canonical": "docs/hechos.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/reconciliacion.min.js",
+      "canonical": "docs/reconciliacion.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/cartera.min.js",
+      "canonical": "docs/cartera.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/plan-pagos.min.js",
+      "canonical": "docs/plan-pagos.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/plan-pagos-ui.min.js",
+      "canonical": "docs/plan-pagos-ui.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/pago-intento-idb.mjs",
+      "canonical": "src/pago-intento-idb.mjs",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/caja-chica.js",
+      "canonical": "docs/caja-chica.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/respaldo-empleado.min.js",
+      "canonical": "docs/respaldo-empleado.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/estado-cifrado.js",
+      "canonical": "docs/estado-cifrado.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/estado.html",
+      "canonical": null,
+      "category": "reference/status HTML"
+    },
+    {
+      "served": "docs/cargador.js",
+      "canonical": "docs/cargador.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/edutips.js",
+      "canonical": "docs/edutips.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/workshop-brand.js",
+      "canonical": "docs/workshop-brand.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/inspector.js",
+      "canonical": "docs/inspector.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/inspector-ui.js",
+      "canonical": "docs/inspector-ui.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/pwa-rescue.html",
+      "canonical": "docs/pwa-rescue.html",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/app-inline-01.min.js",
+      "canonical": "src/app/app-inline-01.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/commissions-by-person.js",
+      "canonical": "docs/commissions-by-person.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/app-inline-02.min.js",
+      "canonical": "src/app/app-inline-02.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/app-inline-03.min.js",
+      "canonical": "src/app/app-inline-03.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/app-inline-04.min.js",
+      "canonical": "src/app/app-inline-04.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/app-inline-05.min.js",
+      "canonical": "src/app/app-inline-05.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/app-inline-06.min.js",
+      "canonical": "src/app/app-inline-06.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/app-inline-07.min.js",
+      "canonical": "src/app/app-inline-07.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/app-style-01.min.css",
+      "canonical": "src/app/app-style-01.css",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/app-style-02.min.css",
+      "canonical": "src/app/app-style-02.css",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/app-style-03.min.css",
+      "canonical": "src/app/app-style-03.css",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/ui2.css",
+      "canonical": "docs/ui2.css",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/dashboard-main.min.css",
+      "canonical": "src/dashboard/dashboard-main.css",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/dashboard-main.min.js",
+      "canonical": "src/dashboard/dashboard-main.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/core/hechos-chain-readonly.js",
+      "canonical": "docs/core/hechos-chain-readonly.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/core/commission-history.js",
+      "canonical": "docs/core/commission-history.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/core/business-read-model.js",
+      "canonical": "docs/core/business-read-model.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/core/demo-huellas.js",
+      "canonical": "docs/core/demo-huellas.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/core/payout-ledger.js",
+      "canonical": "docs/core/payout-ledger.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/crypto-store.js",
+      "canonical": "docs/crypto-store.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/estado-ab.js",
+      "canonical": "docs/estado-ab.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/estado-idb.js",
+      "canonical": "docs/estado-idb.js",
+      "category": "runtime-shell"
+    },
+    {
+      "served": "docs/peer-sync.js",
+      "canonical": "docs/peer-sync.js",
+      "category": "runtime-shell"
+    }
+  ],
+  "canonicalRuntime": [
+    {
+      "path": "docs/aislamiento.js",
+      "bytes": 22602,
+      "sha": "1c7d30f275541260a0a2c774a7bf1d17060976d6"
+    },
+    {
+      "path": "docs/application/recover-shelf-photo.js",
+      "bytes": 6268,
+      "sha": "7bf5954563ae41e819279cf612deddeef6162e7b"
+    },
+    {
+      "path": "docs/artista.js",
+      "bytes": 16262,
+      "sha": "9c62fbccc04f31e84b34c1741ca7bae6ffea5565"
+    },
+    {
+      "path": "docs/audit-store.js",
+      "bytes": 8545,
+      "sha": "341743fdab913695be87639264e4658e9b108d91"
+    },
+    {
+      "path": "docs/auth-ui.js",
+      "bytes": 177938,
+      "sha": "f5a245eaab5a84663ca17a387e676551d0d699a4"
+    },
+    {
+      "path": "docs/avanzado-extra.js",
+      "bytes": 264736,
+      "sha": "f2cf23a235b7d8098fe6e2bca9d61f57a6f959e4"
+    },
+    {
+      "path": "docs/backup-scheduler.js",
+      "bytes": 36634,
+      "sha": "e758a9501d3a4b18aa76588209f999aa13acc28e"
+    },
+    {
+      "path": "docs/barcode128.js",
+      "bytes": 2633,
+      "sha": "57fdfefd7be609712beab93055f89183dc462e3f"
+    },
+    {
+      "path": "docs/borradores.js",
+      "bytes": 25053,
+      "sha": "781ae60392f0fd4ce81b05e16e66bcac46b83525"
+    },
+    {
+      "path": "docs/caja-chica.js",
+      "bytes": 6026,
+      "sha": "a6526daded6a565bb1a170c937729f9f87ae13b0"
+    },
+    {
+      "path": "docs/canarios.js",
+      "bytes": 7769,
+      "sha": "18b4fc6dc0d0189302c9e0b42efebff441c96cd4"
+    },
+    {
+      "path": "docs/carga-tardia.js",
+      "bytes": 1690,
+      "sha": "9002c91ae9cc17f7f61f4b8bad1e258fffbacd38"
+    },
+    {
+      "path": "docs/cargador.js",
+      "bytes": 10755,
+      "sha": "abf7fbc5a6c0b79868d616289d5edea2265a6ff0"
+    },
+    {
+      "path": "docs/cartera.js",
+      "bytes": 46770,
+      "sha": "3ac9d3a040b594cf09915e8fc073fa3caeb94d36"
+    },
+    {
+      "path": "docs/cf-relay.js",
+      "bytes": 22373,
+      "sha": "b3f3c3bf37da3d06a068ef722213b08c329e5adc"
+    },
+    {
+      "path": "docs/commissions-by-person.js",
+      "bytes": 28730,
+      "sha": "1bc96036dfee8811ca53d6e96b0a186ab21dfd50"
+    },
+    {
+      "path": "docs/copiar-libre.js",
+      "bytes": 3200,
+      "sha": "4cf42fccc0a284264266d496a61b752918fd2587"
+    },
+    {
+      "path": "docs/core/business-read-model.js",
+      "bytes": 22077,
+      "sha": "da9ce70613868cd4605f6c728536809971274abc"
+    },
+    {
+      "path": "docs/core/commission-history.js",
+      "bytes": 22092,
+      "sha": "1a07748f6d150e26578b040f3a5d2440e929222a"
+    },
+    {
+      "path": "docs/core/demo-huellas.js",
+      "bytes": 23543,
+      "sha": "bfa66aafc04930eda07ffeb5c44e94a128682f21"
+    },
+    {
+      "path": "docs/core/finance-report.js",
+      "bytes": 5687,
+      "sha": "4246739cf20a70c9a4e8b0fb6ce075621578a702"
+    },
+    {
+      "path": "docs/core/hechos-chain-readonly.js",
+      "bytes": 3318,
+      "sha": "2f4aac0474c09cf71a207e2c9b3a6da2429a3400"
+    },
+    {
+      "path": "docs/core/ledger.js",
+      "bytes": 23928,
+      "sha": "5e2a7a2c6e93aef1bc4faccb7bad3b04a2bbec59"
+    },
+    {
+      "path": "docs/core/payout-ledger.js",
+      "bytes": 27286,
+      "sha": "6b40b555a331af750a135deddacaf85b68c403ad"
+    },
+    {
+      "path": "docs/core/report-period.js",
+      "bytes": 2071,
+      "sha": "9558211899220be4158d287fe16fd0b6cd47692a"
+    },
+    {
+      "path": "docs/core/sales-audit.js",
+      "bytes": 2688,
+      "sha": "2a4120d5f315d2083e85a800d4f50ecd93504212"
+    },
+    {
+      "path": "docs/core/shelf-photo-policy.js",
+      "bytes": 4006,
+      "sha": "f7735b57fbd2768300a5edaf5de25cd7ead91452"
+    },
+    {
+      "path": "docs/crypto-store.js",
+      "bytes": 65265,
+      "sha": "c48b04eea7f02f5e5f75c101a00fbfdcd3887878"
+    },
+    {
+      "path": "docs/customer-profile.js",
+      "bytes": 1944,
+      "sha": "cdd43dc2675694867c4d14b775d28507a8ceefa4"
+    },
+    {
+      "path": "docs/dashboard-broadcast.js",
+      "bytes": 6747,
+      "sha": "94378615454684cd7c231ee4fe9ba0b7aea78e51"
+    },
+    {
+      "path": "docs/dashboard-finance.js",
+      "bytes": 12098,
+      "sha": "5b002b8b8c5f507cb1c78dff32f196de5238d73e"
+    },
+    {
+      "path": "docs/dashboard-updates.js",
+      "bytes": 4661,
+      "sha": "9616d81746c94b680908410c70c96d7bbecf3019"
+    },
+    {
+      "path": "docs/dashboard.html",
+      "bytes": 25474,
+      "sha": "988af3e438759bd4d19e30ecb77bc83c4f18ccca"
+    },
+    {
+      "path": "docs/device-environment.js",
+      "bytes": 2189,
+      "sha": "b937edf946fdbd04368b2c86bc450a711c538a08"
+    },
+    {
+      "path": "docs/device-identity.js",
+      "bytes": 2095,
+      "sha": "5300bd029fe85038838b3ec6736fca4031500913"
+    },
+    {
+      "path": "docs/edutips.js",
+      "bytes": 19605,
+      "sha": "66a32b0d42500dae721c092683b52e007c2f45ca"
+    },
+    {
+      "path": "docs/email-recovery.js",
+      "bytes": 5725,
+      "sha": "8192c899dfedea7981c72298e95eab0c7d5e8b08"
+    },
+    {
+      "path": "docs/estado-ab.js",
+      "bytes": 12674,
+      "sha": "6585241304882e86bed697fd4dc6b64402d1b71b"
+    },
+    {
+      "path": "docs/estado-cifrado.js",
+      "bytes": 5899,
+      "sha": "298d1487a6054f7da1a6ebdf28fd8164646f76df"
+    },
+    {
+      "path": "docs/estado-idb.js",
+      "bytes": 33554,
+      "sha": "f7694a32df89c950db8e8fd3ec82d61ae1256316"
+    },
+    {
+      "path": "docs/event-bus.js",
+      "bytes": 7989,
+      "sha": "81838055d6901fe46d449888eb02c4c477f33197"
+    },
+    {
+      "path": "docs/expense-receipt.js",
+      "bytes": 6591,
+      "sha": "3b64bad74028b10a291f8ea97644fb5407270681"
+    },
+    {
+      "path": "docs/feature-gate.js",
+      "bytes": 1652,
+      "sha": "6bf5034098d31095c1a04bef1fcacdd7e1bcf071"
+    },
+    {
+      "path": "docs/finance-report-worker.js",
+      "bytes": 513,
+      "sha": "4ace0889f0639f01dede1c6abd4a7c66392e312a"
+    },
+    {
+      "path": "docs/firebase-relay.js",
+      "bytes": 21575,
+      "sha": "47bf6d83904a342a45b6ac2794bfc47de9229222"
+    },
+    {
+      "path": "docs/ganchos-demo.js",
+      "bytes": 6909,
+      "sha": "aaf2d3ced209b8cb31ed0d3737fde851f37757c6"
+    },
+    {
+      "path": "docs/geo-ping.js",
+      "bytes": 26240,
+      "sha": "8886495667b6f5360be8e895c27cc4d64a8825c7"
+    },
+    {
+      "path": "docs/hechos.js",
+      "bytes": 34697,
+      "sha": "fca6a8b4bed163d7084836faabf834fe1c29ebf7"
+    },
+    {
+      "path": "docs/help-ui.js",
+      "bytes": 32633,
+      "sha": "6a6cfcd4141b4fe876aa0319380072d13c73ee3e"
+    },
+    {
+      "path": "docs/i18n.js",
+      "bytes": 166289,
+      "sha": "d654ed1fb3aad647d40be962697d121dbb63f7cb"
+    },
+    {
+      "path": "docs/idb-archivo.js",
+      "bytes": 5443,
+      "sha": "4a97eb7808a20c4ff66611de8a6dedf111213169"
+    },
+    {
+      "path": "docs/idb-fotos.js",
+      "bytes": 33974,
+      "sha": "6ee3db8e7e32d0ef55702c4abe3b7c62b4122d52"
+    },
+    {
+      "path": "docs/identity-context.js",
+      "bytes": 4805,
+      "sha": "3e9f8416ad83e322503e4b3a09ee2049da8b1ada"
+    },
+    {
+      "path": "docs/index.html",
+      "bytes": 96268,
+      "sha": "7022011eadd8ec6b9425d89cdccd7207c10c4aa9"
+    },
+    {
+      "path": "docs/inspector-ui.js",
+      "bytes": 12211,
+      "sha": "4756db27d90d80cbc997ddc95c10f856883dc280"
+    },
+    {
+      "path": "docs/inspector.js",
+      "bytes": 4813,
+      "sha": "ba46aec29405b1ec7659986f089ff97a944f9c0c"
+    },
+    {
+      "path": "docs/invariantes.js",
+      "bytes": 4042,
+      "sha": "debe054f1746146b86ec1435daaa75d49d0520d6"
+    },
+    {
+      "path": "docs/licencia-prueba.js",
+      "bytes": 14170,
+      "sha": "69823a3f518f069dd4d07f315f49b677e8beb4fd"
+    },
+    {
+      "path": "docs/lista-dinamica.js",
+      "bytes": 16501,
+      "sha": "7114341fcd54a0239daead5dc9f050e3725fbade"
+    },
+    {
+      "path": "docs/logger.js",
+      "bytes": 7357,
+      "sha": "5baf67188cd80868b773bc886515c876e6eb56bd"
+    },
+    {
+      "path": "docs/micelio-ui.js",
+      "bytes": 24600,
+      "sha": "ab03a8f25957ddd0642a707746db776cc336003d"
+    },
+    {
+      "path": "docs/micelio-vivo.js",
+      "bytes": 20168,
+      "sha": "802446bb8eb15b1b4c6e592f6d2a64b0bc1ef224"
+    },
+    {
+      "path": "docs/mock-backend.js",
+      "bytes": 703382,
+      "sha": "8b061871d4c59e21808b6f66031875f2d1af9ff9"
+    },
+    {
+      "path": "docs/novedades.js",
+      "bytes": 17611,
+      "sha": "438a852b9cd6c3316a7628d3fb2e8e9a2c9382ac"
+    },
+    {
+      "path": "docs/owner-approved-inventory-repair.js",
+      "bytes": 501,
+      "sha": "fed6e628c38db72452501806b785c8a24df0f148"
+    },
+    {
+      "path": "docs/pdf-report-layout.js",
+      "bytes": 5853,
+      "sha": "2d1e4935dffcaef5cf3cc01b710229f3926831b3"
+    },
+    {
+      "path": "docs/peer-sync.js",
+      "bytes": 34249,
+      "sha": "06c65be5740e3dadfc9a0660158fa87b46be1049"
+    },
+    {
+      "path": "docs/percha-reposicion.js",
+      "bytes": 10365,
+      "sha": "1a4e4cb5228ab6b592a026acb78738042db04aad"
+    },
+    {
+      "path": "docs/plan-pagos-ui.js",
+      "bytes": 61811,
+      "sha": "fc5b25da689bf1206cc1c50d5489ee2ad31cfe16"
+    },
+    {
+      "path": "docs/plan-pagos.js",
+      "bytes": 16892,
+      "sha": "39a365b143591df13c8165728f3001480d4fc7e9"
+    },
+    {
+      "path": "docs/pocketbase-client.js",
+      "bytes": 33173,
+      "sha": "88bbc1a69c6ebb919b1ebb3daa544d96ab387531"
+    },
+    {
+      "path": "docs/pwa-rescue.html",
+      "bytes": 6491,
+      "sha": "16a3fcfc6f230604ff686acfb1db49c4e68b0ebe"
+    },
+    {
+      "path": "docs/qrcode-local.js",
+      "bytes": 56763,
+      "sha": "3968201a5e876bf443affc37925f50fb224b088b"
+    },
+    {
+      "path": "docs/reconciliacion.js",
+      "bytes": 27626,
+      "sha": "f0a6e294001031057f9b2b755bed317b2e9c1323"
+    },
+    {
+      "path": "docs/red-segura.js",
+      "bytes": 4669,
+      "sha": "04e700e42714c73a036cb37d51eb8a6e2a154757"
+    },
+    {
+      "path": "docs/relay-selector.js",
+      "bytes": 46746,
+      "sha": "56832e294eeef28c5b7c57f57d35d0f1b3b8268c"
+    },
+    {
+      "path": "docs/respaldo-empleado.js",
+      "bytes": 17178,
+      "sha": "ae5083362e783d5113227b986583f770d8220e99"
+    },
+    {
+      "path": "docs/sales-audit-ui.js",
+      "bytes": 5763,
+      "sha": "fbaa523cec9c788f1260c7e826feeed184c4c33c"
+    },
+    {
+      "path": "docs/salud-app.js",
+      "bytes": 33054,
+      "sha": "95bd74be20e5c00cd7058cba0a2ff3f41d6a7f6d"
+    },
+    {
+      "path": "docs/simon-config.js",
+      "bytes": 16157,
+      "sha": "f3f39c961c98e0db3722185666c59ce5e05cfbdf"
+    },
+    {
+      "path": "docs/soporte-visual.js",
+      "bytes": 2664,
+      "sha": "1ef59bbf1db7eb6ba43b429906508c067b32bdf3"
+    },
+    {
+      "path": "docs/storage-durabilidad.js",
+      "bytes": 2631,
+      "sha": "4457abbfc2a6ec3a4cc8c8b4ca985de0d7de9572"
+    },
+    {
+      "path": "docs/sw.js",
+      "bytes": 119617,
+      "sha": "f091009df2defece6def99713b737b7c31657952"
+    },
+    {
+      "path": "docs/sync-latencia.js",
+      "bytes": 10696,
+      "sha": "6ca502edd09d4e79b2de42f089e088845f9aa9de"
+    },
+    {
+      "path": "docs/sync-outbox.js",
+      "bytes": 6347,
+      "sha": "4615bd594c7e9c86a2875086df37c39ec54e8256"
+    },
+    {
+      "path": "docs/sync-queue.js",
+      "bytes": 8637,
+      "sha": "8b287316dfbef11610f05503d7ccafa20ec9b464"
+    },
+    {
+      "path": "docs/sync-realtime.js",
+      "bytes": 135972,
+      "sha": "e55c412c112bc6419bbb2543a3f57c01de0beddd"
+    },
+    {
+      "path": "docs/sync-watchdog.js",
+      "bytes": 15201,
+      "sha": "d0521526704f2855f2f1af4b771c339b9821c37a"
+    },
+    {
+      "path": "docs/sync-yjs.js",
+      "bytes": 326641,
+      "sha": "97c2673238e47f73a45aecce1653e72bfba7c270"
+    },
+    {
+      "path": "docs/tablero-avanzado.js",
+      "bytes": 16066,
+      "sha": "420c84bc0f3536984d9d4fc9a906be6f1bf230f9"
+    },
+    {
+      "path": "docs/tablero.html",
+      "bytes": 1015,
+      "sha": "036c3b2eab4fe31906dc09b69d80c3e6e5ec4f96"
+    },
+    {
+      "path": "docs/telemetry.js",
+      "bytes": 9804,
+      "sha": "f57c5ef530aaf892a0d61725db1c766f5b1ada06"
+    },
+    {
+      "path": "docs/tutorial-ui.js",
+      "bytes": 12161,
+      "sha": "8928ba84a65fd60c234555009c2f9c012a8af874"
+    },
+    {
+      "path": "docs/ui-actions.js",
+      "bytes": 11893,
+      "sha": "f1c77aef6fe54dd65debda132c8bb7b7a86e9aea"
+    },
+    {
+      "path": "docs/ui2.css",
+      "bytes": 8414,
+      "sha": "bc4da47184daea3afbb936bdd815aef8d2136ad1"
+    },
+    {
+      "path": "docs/vista-perchas.js",
+      "bytes": 89778,
+      "sha": "fdbb2cab60f3bbe8a059ab69ae614ccdaeeb2fc9"
+    },
+    {
+      "path": "docs/welcome-ui.js",
+      "bytes": 13116,
+      "sha": "8265091a6ff266c5834866f9f7deebf78527b8c0"
+    },
+    {
+      "path": "docs/workshop-brand.js",
+      "bytes": 2842,
+      "sha": "c0892e76d4c5b771201f70ffd6c87da132bb3e87"
+    },
+    {
+      "path": "src/app/app-inline-01.js",
+      "bytes": 679053,
+      "sha": "6f173798bb00e4f716510c76ace3a4f334bde60e"
+    },
+    {
+      "path": "src/app/app-inline-02.js",
+      "bytes": 3370,
+      "sha": "0430b399932d432a43d0f96286359185e5ee0b25"
+    },
+    {
+      "path": "src/app/app-inline-03.js",
+      "bytes": 40729,
+      "sha": "d0885a454ccb732160ed43f26908a249106813d6"
+    },
+    {
+      "path": "src/app/app-inline-04.js",
+      "bytes": 5900,
+      "sha": "91f8cd430b24b2556bc56bcee4b4bf6167c521be"
+    },
+    {
+      "path": "src/app/app-inline-05.js",
+      "bytes": 635,
+      "sha": "7efb440a5fe0cbfd5eb1496c9911148e9ebcf798"
+    },
+    {
+      "path": "src/app/app-inline-06.js",
+      "bytes": 6508,
+      "sha": "af544ec3b2bcba294e58b3fc737dbaa1baa04961"
+    },
+    {
+      "path": "src/app/app-inline-07.js",
+      "bytes": 1481,
+      "sha": "c3683067ef50806e90905f4bd860856499b4fd95"
+    },
+    {
+      "path": "src/app/app-style-01.css",
+      "bytes": 627,
+      "sha": "886da923c402f3772d879a8c9cda9248034acae6"
+    },
+    {
+      "path": "src/app/app-style-02.css",
+      "bytes": 67871,
+      "sha": "793153b49e63afb23e956b16640e6ba77050b0f6"
+    },
+    {
+      "path": "src/app/app-style-03.css",
+      "bytes": 2464,
+      "sha": "ab617b68ef1585f21a4ddbb3b8786b71f6e92287"
+    },
+    {
+      "path": "src/authorized-yprovider.mjs",
+      "bytes": 3829,
+      "sha": "dd1e9ad46e7946c2d06b3fe804fc2eb3456a78c0"
+    },
+    {
+      "path": "src/credit-payment-command.mjs",
+      "bytes": 2805,
+      "sha": "13df251137ab1b89d7ab33b91b31c006edaef17b"
+    },
+    {
+      "path": "src/dashboard/dashboard-main.css",
+      "bytes": 25131,
+      "sha": "6c6c908e7cd827a15a8bc073035d65f906e69513"
+    },
+    {
+      "path": "src/dashboard/dashboard-main.js",
+      "bytes": 318201,
+      "sha": "fd5ba93ee8a45859f609a803a04646f30880ab70"
+    },
+    {
+      "path": "src/pago-intento-idb.mjs",
+      "bytes": 8506,
+      "sha": "e3f3b06fc16e5a06e495766ec96a457b965041ae"
+    },
+    {
+      "path": "src/photo-sha-bridge.mjs",
+      "bytes": 3395,
+      "sha": "f59eb5bfd890e3ff779447b662db72740e043949"
+    },
+    {
+      "path": "src/port2-catalog-delta-writer.mjs",
+      "bytes": 10378,
+      "sha": "6785b36099f2186d23bde3a13d54c6fae7f8943a"
+    },
+    {
+      "path": "src/port2-cross-device-failback.mjs",
+      "bytes": 15382,
+      "sha": "5e6125228b672200ea6128501b1d7c3c9722ad70"
+    },
+    {
+      "path": "src/port2-photo-sha-client.mjs",
+      "bytes": 7718,
+      "sha": "bfc33cfe4ac6e655e8c4bc2311b3d829309a72f7"
+    },
+    {
+      "path": "src/port2-public-catalog-bridge.mjs",
+      "bytes": 4218,
+      "sha": "a104cf8bcadbf3b2173ba68612fc47114448547a"
+    },
+    {
+      "path": "src/port2-readonly-catalog-session.mjs",
+      "bytes": 7222,
+      "sha": "4cf64c8bd1456d66b14b2a0bb254253a314fb664"
+    },
+    {
+      "path": "src/port2-typed-ops-client.mjs",
+      "bytes": 12224,
+      "sha": "f122190eb670c25ebfa08247deeb96b17f5592b1"
+    },
+    {
+      "path": "src/port2-typed-ops-idb-store.mjs",
+      "bytes": 14654,
+      "sha": "5703a4cadc7c584f91a3e94bab4bfd90680cd211"
+    },
+    {
+      "path": "src/port2-typed-ops-reconciler.mjs",
+      "bytes": 23588,
+      "sha": "4fff91f713818c2983828b542886cc96b2b0ae90"
+    },
+    {
+      "path": "src/sync3-silent-cascade.mjs",
+      "bytes": 3623,
+      "sha": "f36b5ddc1cb4083f1b06c2bc0ae9c5bba116088c"
+    },
+    {
+      "path": "src/ws-owner-ticket-params.mjs",
+      "bytes": 2564,
+      "sha": "19bdb1bff494de42fe430d972f0bec0762e518a7"
+    },
+    {
+      "path": "src/ws-team-ticket-params.mjs",
+      "bytes": 3889,
+      "sha": "ca4c47f4e0e332568515cb12bdc4eddd120dbaf7"
+    },
+    {
+      "path": "src/yparty-piloto.js",
+      "bytes": 25942,
+      "sha": "8332b78a1c504c96207adc0a3dc35aea603cc9c6"
+    }
+  ],
+  "workerRuntime": [
+    {
+      "path": "cloudflare-yparty-worker/src/authoritative-business-sql.mjs",
+      "bytes": 23070,
+      "sha": "9a9265323b099faa3bb20235924b5cadaab40a7e"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/catalog-frozen-proof.mjs",
+      "bytes": 3728,
+      "sha": "9d2fd03677c0745ce963a22bc86dec7bb5dbce1b"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/catalog-safe-projection.mjs",
+      "bytes": 5815,
+      "sha": "3a9202a62acbbe789f56917e99ec8ee01a64d55a"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/certified-frozen-import.mjs",
+      "bytes": 10493,
+      "sha": "dfd5be773e357f1330c2473cfb35dfd75d76786d"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/current-state-union.mjs",
+      "bytes": 12013,
+      "sha": "6c2ccd7baee29f7c39bda05025a874fbf3e04774"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/durable-full-yjs-export.mjs",
+      "bytes": 6080,
+      "sha": "3283446b5cce009b4f4c2f5f288e567283b85021"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/frozen-ops-baseline.mjs",
+      "bytes": 6048,
+      "sha": "fb5e26762c249cf8b3118423a1b555be92dea373"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/frozen-r2-source.mjs",
+      "bytes": 8801,
+      "sha": "300f9d288ccec4aea87cbbab962d13dab3ad3611"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/frozen-vector-baseline.mjs",
+      "bytes": 3310,
+      "sha": "b2c0bc3bbccc51c2ff3c7f915a9e744443704f58"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/index.js",
+      "bytes": 39202,
+      "sha": "1e157e50ff05999a67430bf4e88546bc6ccd6c17"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/merge-frozen-into-existing.mjs",
+      "bytes": 17043,
+      "sha": "6cb3b666ddad748a07d6d9b42f2424b150ce6158"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/open-existing-store.mjs",
+      "bytes": 5175,
+      "sha": "6d34d147b5c2269b964058b4f3300973632ba1b7"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/photo-sha-storage.mjs",
+      "bytes": 4917,
+      "sha": "85b8b60a55ec39716758de93a82759954f400cd2"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/sala.js",
+      "bytes": 558,
+      "sha": "1bb4487c5ca6c1065e733c18be99a2da5e2b3bf3"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/salas-piloto.mjs",
+      "bytes": 890,
+      "sha": "a2fc91dce495bb78dc9c324689e989e1466404e2"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/sha256-sync.mjs",
+      "bytes": 3315,
+      "sha": "6bd6cfc7b9bf266542f88e61cfc26e1e5498a4a7"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/trusted-frozen-source.mjs",
+      "bytes": 12417,
+      "sha": "81313a8ed7b5a6de7931cb8a58006ac5638111fa"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/typed-commercial-ledger.mjs",
+      "bytes": 10664,
+      "sha": "d26dfc340a9aa41ed577031b92f39f3ffab99764"
+    },
+    {
+      "path": "cloudflare-yparty-worker/src/ws-authority-client.js",
+      "bytes": 4334,
+      "sha": "73e07b2a1271f4f04b07c8fc04b44c76e942c5f8"
+    }
+  ],
+  "unclassifiedDocs": [
+    {
+      "path": "docs/checklist.html",
+      "bytes": 20451,
+      "sha": "c36713b1c806c712ae327a71eff6847b92b353bc"
+    },
+    {
+      "path": "docs/informe-ejecutivo.html",
+      "bytes": 37780,
+      "sha": "dca1c63a80a756bc5293b58824b56751e821749a"
+    },
+    {
+      "path": "docs/manifiesto.html",
+      "bytes": 32616,
+      "sha": "188967b6e27e10955309e0b8a8888471aee587b1"
+    },
+    {
+      "path": "docs/manual-maestro.html",
+      "bytes": 808,
+      "sha": "1ebbc107bab996d4f77752fd335033b6b3397385"
+    },
+    {
+      "path": "docs/panel-grafo.js",
+      "bytes": 15379,
+      "sha": "d6db7e8182dd2aaf8b28ee1e67b005b4f6f86469"
+    },
+    {
+      "path": "docs/panel-licencias.js",
+      "bytes": 23920,
+      "sha": "6050b8265f5c58a7163e10346f5681162b992599"
+    },
+    {
+      "path": "docs/panel-pin.js",
+      "bytes": 6140,
+      "sha": "c1a204554aed75e199a334532b4c51b863a3906d"
+    },
+    {
+      "path": "docs/panel.html",
+      "bytes": 138162,
+      "sha": "2d7588355b909b53f0db11be1fd0b2b6db1d7097"
+    },
+    {
+      "path": "docs/reenganchar.html",
+      "bytes": 6196,
+      "sha": "ee2150e176403ab2cf2704d4afa7187c0be52755"
+    },
+    {
+      "path": "docs/reporte-usuario.html",
+      "bytes": 48574,
+      "sha": "b5e3c7dabd083d1f5deabd69fdc9b41d4a1880ed"
+    },
+    {
+      "path": "docs/roi-tienda.html",
+      "bytes": 10364,
+      "sha": "977c8edc77129f953049d7eaa2ef9b2ecb82a5de"
+    },
+    {
+      "path": "docs/save.html",
+      "bytes": 58998,
+      "sha": "1941b5dd39f03bf64c48d440f21cb8fa4bb03653"
+    },
+    {
+      "path": "docs/serve-static.js",
+      "bytes": 931,
+      "sha": "46f8690e5f9d75fa01dea92a72de8ae0066949b7"
+    },
+    {
+      "path": "docs/swbackup 25 de agosto de 2026.js",
+      "bytes": 6865,
+      "sha": "829f0cd99becea39eeff76a7b4e2ba86290005f6"
+    },
+    {
+      "path": "docs/tab-session.js",
+      "bytes": 17384,
+      "sha": "e74310222199e59546986c4dde7ba5322413a930"
+    },
+    {
+      "path": "docs/visualize.html",
+      "bytes": 23405,
+      "sha": "df2aff665c5711ff5002e681328b85fcbb6efeb7"
+    }
+  ],
+  "totals": {
+    "canonicalRuntimeFiles": 126,
+    "canonicalRuntimeBytes": 4765736,
+    "workerFiles": 19,
+    "workerBytes": 177873,
+    "unclassifiedDocsFiles": 16,
+    "unclassifiedDocsBytes": 447973
+  }
+}
