@@ -4,7 +4,7 @@ const code=fs.readFileSync(require.resolve("./l15-idb-lossless.js"),"utf8");
 const anchor='const add=blobs.add(raw,e.hash);';
 assert.equal(code.split(anchor).length,2);
 const mutant=code.replace(anchor,'const add=blobs.get(e.hash); /* missing blob mutant */');
-function fixture(records,size=2){const x=C.encode(records,size),m=JSON.parse(x.manifest);let offset=0;const frames=m.entries.map(e=>{const b=[...x.body.subarray(offset,offset+e.wire)];offset+=e.wire;return b;});return {records,manifest:[...x.manifest],digest:x.digest,frames,raw:m.entries.map(e=>e.raw),hashes:m.entries.map(e=>e.hash)};}
+function fixture(records,size=2){const x=C.encode(records,size),m=JSON.parse(x.manifest);let offset=0;const frames=m.entries.map(e=>{const b=[...x.body.subarray(offset,offset+e.wire)];offset+=e.wire;return b;});return {records,size,manifest:[...x.manifest],digest:x.digest,frames,raw:m.entries.map(e=>e.raw),hashes:m.entries.map(e=>e.hash)};}
 const rec=i=>({opId:"op-"+i,cents:i*7,note:"synthetic"});
 const A=fixture(Array.from({length:4},(_,i)=>rec(i))),B=fixture(Array.from({length:6},(_,i)=>rec(i))),D=fixture([rec(4),rec(5),rec(6),rec(7)]);
 function expectedStorage(items){const map=new Map();let referencedBytes=0,references=0;for(const [f,count] of items)for(let i=0;i<count;i++){references++;referencedBytes+=f.raw[i];map.set(f.hashes[i],f.raw[i]);}return {references,blobs:map.size,referencedBytes,uniqueBytes:[...map.values()].reduce((a,b)=>a+b,0)};}
@@ -19,7 +19,7 @@ for(const [engine,launcher] of Object.entries({chromium,webkit}))test(engine+" l
  const apply=(p,k,i,fault="")=>p.evaluate(({k,i,fault})=>cuts[k].apply(i,new Uint8Array(fixtures[k].frames[i]),fault),{k,i,fault});
  async function fill(p,k,f){await stage(p,k,f);for(let i=0;i<f.frames.length;i++)await apply(p,k,i);}
  const stats=p=>p.evaluate(()=>db.storage());
- async function audit(p,f,count=f.frames.length){const s=await p.evaluate(f=>db.audit(new Uint8Array(f.manifest),f.digest),f);assert.equal(s.cursor,count);assert.equal(s.total,f.frames.length);assert.deepEqual(s.raw.flatMap(x=>JSON.parse(Buffer.from(x).toString("utf8"))),f.records.slice(0,count*2));}
+ async function audit(p,f,count=f.frames.length){const s=await p.evaluate(f=>db.audit(new Uint8Array(f.manifest),f.digest),f);assert.equal(s.cursor,count);assert.equal(s.total,f.frames.length);assert.deepEqual(s.raw.flatMap(x=>JSON.parse(Buffer.from(x).toString("utf8"))),f.records.slice(0,count*f.size));}
  const activate=(p,k)=>p.evaluate(async k=>cuts[k].activate(await db.pointer()),k);
  await t.test("retained cuts share exact bytes; old cut audit, local intent and replay preserved",async()=>{
   await setup(p,"share");await fill(p,"a",A);await activate(p,"a");await p.evaluate(()=>db.appendLocal(JSON.stringify({opId:"local",cents:99})));
