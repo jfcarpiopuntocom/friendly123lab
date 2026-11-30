@@ -67,12 +67,12 @@
     };
     // Inspect identity evidence before period/row filtering; a conflicting
     // version may have moved the sale to another product or period.
-    const seen=new Map(),conflicts=new Set(),emitted=new Set(),affected=new Set();
+    const seen=new Map(),conflicts=new Set(),affected=new Set();
     for(const v of input.sales||[]){
       if(!v||v.id==null||v.id==='')continue;
-      const id=String(v.id),canonical=JSON.stringify(v);
-      if(seen.has(id)&&seen.get(id)!==canonical)conflicts.add(id);
-      else seen.set(id,canonical);
+      const id=String(v.id);
+      if(!seen.has(id))seen.set(id,v);
+      else if(!conflicts.has(id)&&JSON.stringify(seen.get(id))!==JSON.stringify(v))conflicts.add(id);
     }
     const unknown=row=>{
       for(const k of ['units','netCents','costCents','commissionCents','profitCents','salesWithoutCost'])row[k]=null;
@@ -84,10 +84,7 @@
       const signs=[within(d)?1:0,v.devuelta&&within(returnDay)?-1:0].filter(Boolean);
       if(!signs.length)continue;
       const id=v.id==null?'':String(v.id);
-      if(id&&!conflicts.has(id)){
-        if(emitted.has(id))continue;
-        emitted.add(id);
-      }
+      if(id&&!conflicts.has(id)&&!seen.delete(id))continue;
       let key,name;
       if(by==='weekday')key=name=d?new Date(d+'T12:00:00Z').getUTCDay():null;
       else if(by==='hour')key=name=hour(v.fecha,zone);
