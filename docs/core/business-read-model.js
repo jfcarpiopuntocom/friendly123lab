@@ -36,11 +36,12 @@
  }
  // Read-only period projection: returns belong to their recorded return day.
  // Missing reversal dates or costs make the result explicitly incomplete.
+ function receiptKey(v){return v.id==null||v.id===''?null:String(v.id);}
  function monthly(sales,expenses,month,zone){
   const out={salesCents:0,returnedCents:0,netCents:0,costCents:0,expensesCents:0,marginCents:0,marginLessExpensesCents:0,rows:[],expenses:[],undatedReturns:0,undatedExpenses:0,unassignedExpenses:[],invalid:0};
   const seen=new Set();
-  for(const v of sales||[]){if(!v||v.borrado||v.anulada)continue;if(v.id&&seen.has(String(v.id)))continue;if(v.id)seen.add(String(v.id));
-   const units=finite(v.cantidad),price=finite(v.precioUnit),cost=finite(v.costoUnit),original=day(v.fechaLocal||v.fecha,zone);
+  for(const v of sales||[]){if(!v||v.borrado||v.anulada)continue;const key=receiptKey(v);if(key!==null){if(seen.has(key))continue;seen.add(key);}
+   const units=finite(v.cantidad),price=finite(v.precioUnit),original=day(v.fechaLocal||v.fecha,zone);
    const returnDay=v.devuelta?day(v.fechaDevolucion,zone):'';
    if(original&&original.slice(0,7)!==month&&(!v.devuelta||returnDay&&returnDay.slice(0,7)!==month))continue;
    if(units===null||units<=0||price===null||!original){out.invalid++;continue;}
@@ -48,9 +49,10 @@
    if(!Number.isSafeInteger(amount)){out.invalid++;continue;}
    function add(date,sign){if(date.slice(0,7)!==month)return;out.rows.push({id:v.productoId||v.id||v.productoNombre,sourceId:v.id==null?null:String(v.id),product:v.productoNombre||v.nombre||'',units:sign*units,amountCents:sign*amount,returned:sign<0});}
    add(original,1);
-   if(v.devuelta){const returned=day(v.fechaDevolucion,zone);if(returned)add(returned,-1);else out.undatedReturns++;}
+   if(v.devuelta){if(returnDay)add(returnDay,-1);else out.undatedReturns++;}
   }
-  for(const g of expenses||[]){if(!g||g.borrado)continue;const expenseDay=day(g.fecha,zone);if(!expenseDay){out.undatedExpenses++;out.unassignedExpenses.push(g);continue;}if(expenseDay.slice(0,7)!==month)continue;out.expenses.push(g);}
+  seen.clear();
+  for(const g of expenses||[]){if(!g||g.borrado)continue;const expenseDay=day(g.fecha,zone);if(!expenseDay){out.undatedExpenses++;out.unassignedExpenses.push(g);continue;}if(expenseDay.slice(0,7)!==month)continue;const key=receiptKey(g);if(key!==null){if(seen.has(key))continue;seen.add(key);}out.expenses.push(g);}
   // Keep the legacy report's row layout; all monetary totals use the same core.
   const shared=businessResult({sales,expenses,month,zone});
   for(const field of ['salesCents','returnedCents','netCents','costCents','expensesCents'])out[field]=shared[field];
@@ -141,8 +143,8 @@
    const groups=new Map(),result=[];
    for(const v of records||[]){
     if(!v)continue;
-    if(v.id==null||v.id===''){result.push(v);continue;}
-    const k=String(v.id),g=groups.get(k);
+    const k=receiptKey(v);if(k===null){result.push(v);continue;}
+    const g=groups.get(k);
     if(!g){groups.set(k,{first:v,repeats:null});continue;}
     if(!g.repeats)g.repeats=[g.first];
     g.repeats.push(v);
@@ -186,7 +188,7 @@
   // Keep source scope evidence even when contradictory sale IDs are quarantined.
   const saleCandidates=new Map();
   if(haveAdjustments)for(const v of input.sales||[]){if(!v||v.id==null)continue;const key=String(v.id),group=saleCandidates.get(key)||[];group.push(v);saleCandidates.set(key,group);}
-  const signedCents=n=>{if((typeof n!=='number'&&!(typeof n==='string'&&n.trim()))||!Number.isFinite(Number(n))||Math.abs(Number(n))>=1e21)return null;const c=Math.round(Number(Number(n).toFixed(10)+'e2'));return Number.isSafeInteger(c)?c:null;};
+  const signedCents=n=>(typeof n==='number'||typeof n==='string'&&n.trim())?cents(Number(n)):null;
   const adjustmentRelevant=a=>{
    const candidates=saleCandidates.get(String(a.ventaId||''))||[];
    return expenseRelevant(a)&&(!scoped||candidates.some(inScope));
@@ -223,8 +225,8 @@
     if(expenseEvent){if(expenseEvent!==(scope.eventOccurrenceId?'id:'+String(scope.eventOccurrenceId):scope.eventKey))continue;direct=true;}
     else direct=false;
    }else if(scope.locationId){if(g.ubicacionId&&g.ubicacionId!=='todas'&&String(g.ubicacionId)!==String(scope.locationId))continue;direct=String(g.ubicacionId||'')===String(scope.locationId);}
-   const n=finite(g.monto),amount=n===null?null:Math.round(Number(n.toFixed(10)+'e2'));
-   const c=amount!==null&&Number.isSafeInteger(amount)&&day(g.fecha,zone)?amount:null;
+   const amount=cents(finite(g.monto));
+   const c=amount!==null&&day(g.fecha,zone)?amount:null;
    if(c===null)warnings.add('invalid-expense');
    if(g.id!=null)out.sourceIds.expenses.push(String(g.id));
    out.expensesCents=sum([out.expensesCents,c]);
