@@ -57,7 +57,7 @@
   // A canonical transport representative is not a financial winner. Every
   // different request is retained in conflict evidence and excluded from the
   // verified projection until the owner resolves it. No receipt is edited.
-  function mergePaymentEvidence(records, priorConflicts) {
+  function mergePaymentEvidence(records, priorConflicts, retainAliases) {
     const all = (records || []).concat((priorConflicts || []).flatMap(c=>c.records || []));
     // Distinct string IDs and opIds cannot share canonical JSON or a component.
     // This is the common case; no serialization or per-receipt graph is needed.
@@ -65,7 +65,7 @@
     if(valid.every(p=>{
       if(typeof p.id!=='string'||typeof p.opId!=='string'||!Object.prototype.hasOwnProperty.call(p,'id')||!Object.prototype.hasOwnProperty.call(p,'opId')||!Array.isArray(p.items)||p.items.some(it=>!it||typeof it!=='object')||ids.has(p.id)||ops.has(p.opId))return false;
       ids.add(p.id);ops.add(p.opId);return true;
-    }))return {payouts:valid.sort((a,b)=>String(a.id).localeCompare(String(b.id))),conflicts:[]};
+    }))return {payouts:valid.sort((a,b)=>String(a.id).localeCompare(String(b.id))),conflicts:[],...(retainAliases?{aliases:[]}: {})};
     // Canonical bytes are computed once. Connected components are merged via
     // two identity indexes and union-by-size; preserve legacy group order even
     // when localeCompare ties (e.g. Unicode normalization).
@@ -86,17 +86,19 @@
       g.parent=g;g.head=node;g.tail=tail;g.size=size;g.order=order++;
       byId.set(p.id,g);byOp.set(p.opId,g);groups.add(g);
     }
-    const payouts=[],conflicts=[];
+    const payouts=[],conflicts=[],aliases=[];
     for(const g of groups){
       const members=[];for(let n=g.head;n;n=n.next)members.push(n);
       members.sort((a,b)=>a.bytes.localeCompare(b.bytes));
       const records=members.map(n=>n.p);
       payouts.push(records[0]);
       if(new Set(records.map(requestSignature)).size>1)conflicts.push({key:records.map(p=>String(p.opId)).sort()[0],records});
+      else if(retainAliases)for(let i=1;i<records.length;i++)aliases.push(records[i]);
     }
     payouts.sort((a,b)=>String(a.id).localeCompare(String(b.id)));
     conflicts.sort((a,b)=>a.key.localeCompare(b.key));
-    return {payouts,conflicts};
+    if(retainAliases)aliases.sort((a,b)=>{const x=stableJSON(a),y=stableJSON(b);return x<y?-1:x>y?1:0;});
+    return {payouts,conflicts,...(retainAliases?{aliases}: {})};
   }
   function verifiedPayouts(payouts, conflicts) {
     const merged=mergePaymentEvidence(payouts,conflicts);
