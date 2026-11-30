@@ -57,6 +57,18 @@ test("causal projection count: one batch plus two existing settlement passes",()
   assert.deepEqual(next.ledger.buildLedger(x),base.ledger.buildLedger(x));
   assert.equal(base.calls(),202);
   assert.equal(next.calls(),3);
+  for (const [n, expected] of [[255,3],[256,3],[257,4],[600,5]]) {
+    const large = fixture(n,30);
+    base.reset();next.reset();
+    assert.deepEqual(next.ledger.buildLedger(large),base.ledger.buildLedger(large));
+    assert.equal(base.calls(),n+2);
+    assert.equal(next.calls(),expected);
+  }
+  const own=fixture(600,30);own.ventas.forEach(v=>delete v.split);
+  base.reset();next.reset();
+  assert.deepEqual(next.ledger.buildLedger(own),base.ledger.buildLedger(own));
+  assert.equal(base.calls(),2);
+  assert.equal(next.calls(),2);
 });
 test("paired benchmark, identical output, 7 measured pairs after 2 warmups",()=>{
   const median=a=>[...a].sort((x,y)=>x-y)[Math.floor(a.length/2)];
