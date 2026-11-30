@@ -55,7 +55,10 @@ test('PN: same-epoch Yjs merge and independent fork evidence preserve prototype-
  assert.deepEqual(em[key].pn,merged.stockPN);assert.deepEqual(ey[key].pn,merged.stockPN);
 });
 test('PN: actual Yjs witness index keeps own counters in active epoch',()=>{
- const Y=require('yjs'),doc=new Y.Doc(),map=doc.getMap('stock');
+ const vm=require('node:vm'),{webcrypto}=require('node:crypto'),{browser}=require('../../test/helpers/browser.cjs');
+ const ctx=browser();Object.assign(ctx,{crypto:webcrypto,TextEncoder,TextDecoder});
+ vm.runInContext(fs.readFileSync('docs/vendor/yjs-bundle.min.js','utf8'),ctx);
+ const Y=ctx.Y,doc=new Y.Doc(),map=doc.getMap('stock');
  try{
   map.set('w1',{p:'p',b:35,e:'e',d:'__proto__',a:0,s:1,t:10});
   let result=witness.incorporarTestigosStock([make([])],map)[0];
