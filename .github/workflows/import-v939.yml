@@ -1,0 +1,42 @@
+name: Import exact v939 baseline into lab
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/import-v939.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch, verify and create isolated refs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          source_sha=d303b687f783d66cc432650239a31360de8ff41c
+          source_tree=9d9f972fa2f1eecae5e01e55fd9b21e32d75aced
+          git init --bare "$RUNNER_TEMP/f123-import.git"
+          cd "$RUNNER_TEMP/f123-import.git"
+          git -c protocol.file.allow=never fetch --no-tags --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git "$source_sha"
+          test "$(git rev-parse FETCH_HEAD)" = "$source_sha"
+          test "$(git rev-parse FETCH_HEAD^{tree})" = "$source_tree"
+          git show FETCH_HEAD:docs/version-manifest.json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["version"]=="v0.9.39" and d["shell"]=="f123-shell-v939"'
+          dest="https://github.com/jfcarpiopuntocom/friendly123lab.git"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          # No force overwrite: if either branch exists with different SHA, fail.
+          for ref in lab/v939-baseline lab/v939-research; do
+            actual="$(git -c "http.extraheader=AUTHORIZATION: basic $auth" ls-remote "$dest" "refs/heads/$ref" | cut -f1)"
+            if [ -n "$actual" ] && [ "$actual" != "$source_sha" ]; then
+              echo "Ref already exists with different SHA: $ref"; exit 1
+            fi
+          done
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" push --atomic "$dest" "$source_sha:refs/heads/lab/v939-baseline" "$source_sha:refs/heads/lab/v939-research"
+          for ref in lab/v939-baseline lab/v939-research; do
+            test "$(git -c "http.extraheader=AUTHORIZATION: basic $auth" ls-remote "$dest" "refs/heads/$ref" | cut -f1)" = "$source_sha"
+          done
+          echo "Verified exact SHA and tree; no main changes, no app execution."
