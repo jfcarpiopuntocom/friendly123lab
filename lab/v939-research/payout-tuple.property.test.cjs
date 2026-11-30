@@ -1,0 +1,9 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+const R=require('../../docs/core/payout-ledger.js');
+const old=new Function('module','globalThis',execFileSync('git',['show','7f4e6de84087d956f84590af2bc15299b9b25969:docs/core/payout-ledger.js'],{encoding:'utf8'})+';return module.exports;')({exports:{}},{});
+function fixture(a,b,c,d){return {sales:[{id:a,ubicacionId:'r',promotoraId:b,fecha:'2026-11-01',split:{montoComisionSocio:10}},{id:c,ubicacionId:'r',promotoraId:d,fecha:'2026-11-01',split:{montoComisionSocio:10}}],locations:[{id:'r'}],payouts:[{id:'p',opId:'o',status:'paid',locationId:'r',payeeId:b,amountCents:1000,items:[{kind:'sale',sourceId:a,payeeId:b,amountCents:1000}]}],month:'2026-11'}}
+test('F12: one payout cannot settle two distinct obligation tuples',()=>{const x=R.buildObligations(fixture('a|b','c','a','b|c'));assert.equal(x.reduce((s,o)=>s+o.paidCents,0),1000);assert.equal(x.find(o=>o.sourceId==='a').dueCents,1000)});
+test('F12: unassigned payee is distinct from literal sentinel ID',()=>{assert.notEqual(R.key('sale','s',null),R.key('sale','s','__unassigned__'))});
+test('F12: 2000 delimiter collisions preserve independent obligations',()=>{for(let i=0;i<2000;i++){const a='a'+i,b='b'+i,c='c'+i;const x=R.buildObligations(fixture(a+'|'+b,c,a,b+'|'+c));assert.equal(x.reduce((s,o)=>s+o.paidCents,0),1000);assert.equal(x.reduce((s,o)=>s+o.dueCents,0),1000)}});
+test('2000 ordinary obligation histories preserve full projections',()=>{for(let i=0;i<2000;i++){const f=fixture('a'+i,'p'+i,'b'+i,'q'+i);f.payouts[0].amountCents=f.payouts[0].items[0].amountCents=i%1001;if(!f.payouts[0].amountCents)f.payouts=[];assert.deepEqual(R.buildObligations(f),old.buildObligations(f));assert.deepEqual(R.balancesByPayee(f),old.balancesByPayee(f))}});
