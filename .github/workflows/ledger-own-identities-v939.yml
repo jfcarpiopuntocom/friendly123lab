@@ -25,12 +25,13 @@ jobs:
           git checkout -b lab/v939-research origin/lab/v939-research
           git checkout origin/lab/v939-ledger-own-identities -- lab/v939-research/ledger-own-identities.property.test.cjs
           set +e
-          node --test lab/v939-research/ledger-own-identities.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          node --test --test-reporter=tap lab/v939-research/ledger-own-identities.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
           rc=$?
           set -e
           cat "$RUNNER_TEMP/red"
           test "$rc" = 1
           grep -F 'not ok 1 - all beneficiary identifiers' "$RUNNER_TEMP/red"
+          grep -F 'NaN !== 200' "$RUNNER_TEMP/red"
           git checkout origin/lab/v939-ledger-own-identities -- docs/core/ledger.js
           npm ci --ignore-scripts --no-audit --no-fund
           node scripts/build-min-scripts.cjs
