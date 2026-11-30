@@ -68,7 +68,7 @@
     "./core/sales-audit.js": "sha256-450a2c18accad13ae0949aa14fa05b724ee0b77f84915980799a35933ff4f007",
     "./core/business-read-model.min.js": "sha256-6267a81ce86396a8708d6bc8df2d9ab319c319f5b01d7033af7725b487614a3a",
     "./core/report-period.js": "sha256-68bf10f05af10d50e3ac7f9be00db69826a71e7a6f64ddcb4d048fe415769a2c",
-    "./core/finance-report.js": "sha256-8121673a64506c926669b5e94eb02c946629b87e5c1257f84816d05d02af9425",
+    "./core/finance-report.js": "sha256-f43634a780f56dfb892986af4c8dd9f562b3113b4b283ee1f6ab6ac354139c74",
     "./finance-report-worker.js": "sha256-9efaa3ebaa580dd917794dbb79957bed321ba1b9897e79996a2afc2757b97f7b",
     "./customer-profile.js": "sha256-e83fbc73cb2966ff7ddbc3bf616e1c5afbfa5fa1808a1c2dc701d87ec86b4ab8",
     "./dashboard-finance.js": "sha256-657c67d316cbd5c1cd4b18bd479866bee48687da50d3fe0e21179efeb6b79577",
