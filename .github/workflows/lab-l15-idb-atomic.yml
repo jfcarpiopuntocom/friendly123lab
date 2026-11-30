@@ -1,0 +1,25 @@
+name: Lab L15.4 IndexedDB atomic segments
+on:
+  push:
+    branches: [lab/live-v941-l15-idb-atomic-1130]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependency in runner only
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium webkit
+      - name: Native browser gate
+        run: node --test lab/v941-research/l15-idb-atomic.browser.test.cjs
+      - name: Previous codec and native SQLite regression
+        run: node --test lab/v941-research/l15-segment-codec.test.cjs lab/v941-research/l15-stream.test.cjs lab/v941-research/l15-atomic-segments.test.cjs
