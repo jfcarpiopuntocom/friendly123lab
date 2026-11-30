@@ -1,0 +1,39 @@
+name: Lab v939 historical regression census
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/history-census-v939.yml']
+permissions:
+  contents: write
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Enumerate pinned production ancestry read-only and persist in lab
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123-census"
+          cd "$RUNNER_TEMP/f123-census"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin lab/v939-history-census
+          test "$(git rev-parse origin/lab/v939-history-census)" = "3b39c1fd4c447858ac4da9d47ddd76d6007e4920"
+          git checkout -b lab/v939-history-census origin/lab/v939-history-census
+          git init "$RUNNER_TEMP/f123-history"
+          git -C "$RUNNER_TEMP/f123-history" remote add upstream https://github.com/jfcarpiopuntocom/friendly-123.git
+          git -C "$RUNNER_TEMP/f123-history" fetch --filter=blob:none --no-tags upstream d303b687f783d66cc432650239a31360de8ff41c
+          test "$(git -C "$RUNNER_TEMP/f123-history" rev-parse --is-shallow-repository)" = false
+          python3 lab/v939-research/history-census.py "$RUNNER_TEMP/f123-history" lab/v939-research
+          git add lab/v939-research/history-census.json lab/v939-research/history-census-summary.json
+          git diff --cached --check
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: inventory full pinned non-merge history for regression triage'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/v939-history-census
+          git rev-parse HEAD
