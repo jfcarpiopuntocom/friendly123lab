@@ -85,7 +85,7 @@
         var fallback=rol==="asistente"?v.asistenteNombre:
           rol==="vendedor"?v.asociadoNombre:
           (i===1?v.asistenteNombre:v.asociadoNombre);
-        return String(r&&(r.promotoraId||r.payeeId||r.nombre)||fallback||"");
+        return JSON.stringify([String(r&&(r.promotoraId||r.payeeId||r.nombre)||fallback||""),finite(r&&r.monto)]);
       }).sort());
     }
     return String(v.promotoraId||v.asociadoNombre||"");
@@ -227,7 +227,8 @@
         if(shares!==commission)splitMismatch=true;
       }
       if(splitMismatch){tot.splitConflicts++;commission=null;}
-      if(assocSel&&!splitMismatch&&hasShares&&!(receiptId&&conflictingAssociateIds.has(receiptId))){
+      if(assocSel&&receiptId&&conflictingAssociateIds.has(receiptId))commission=null;
+      else if(assocSel&&!splitMismatch&&hasShares){
         var matchedShare=0,shareBad=false;
         _saleAssociates(v,lang).forEach(function(a){
           if(assocSel.indexOf(a.id)<0)return;
