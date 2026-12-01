@@ -623,6 +623,14 @@
     return await (nombre === STORE ? guardarFoto(key, bytes) : guardarPorHash(key, bytes)) ? "inserted" : "failed";
   }
 
+  async function blindarParaRescate(bytes) {
+    if (!SOPORTADO) return guardarFotoContenido(bytes);
+    const hash = await hashDeDataUrl(bytes);
+    const estado = await insertarAusente(STORE_BLOBS, hash, bytes);
+    if (estado !== "inserted" && estado !== "exists") throw new Error("Photo evidence pending");
+    return hash;
+  }
+
   async function rescatarDbPreAislamiento() {
     try {
       const a = window.AMG && window.AMG.Aislamiento;
@@ -641,7 +649,7 @@
         try {
           // Toda foto vieja se preserva por hash, incluso si el mismo id ya tiene
           // una foto mas nueva en la DB actual.
-          try { await guardarFotoContenido(bytes); } catch (_) { blobsPendientes++; }
+          try { await blindarParaRescate(bytes); } catch (_) { blobsPendientes++; }
           if (await rescatarSlot(STORE, id, bytes) === "inserted") perchas++;
         } catch (_) {}
       }
@@ -697,7 +705,7 @@
         try {
           // Conserva SIEMPRE la evidencia por su hash real; nunca confia en un
           // nombre de clave para decidir el contenido.
-          try { await guardarFotoContenido(bytes); } catch (_) { blobsPendientes++; }
+          try { await blindarParaRescate(bytes); } catch (_) { blobsPendientes++; }
           if (await rescatarSlot(STORE, id, bytes) === "inserted") perchas++;
         } catch (_) {}
       }
@@ -800,7 +808,7 @@
           /* COPY-ONLY de verdad: no pisar una foto IDB mas nueva con la sombra
              legacy que conservamos por seguridad. Primero blindamos esos bytes
              por hash; despues llenamos el slot por-id solo si esta vacio. */
-          try { await guardarFotoContenido(dataUrl); } catch (_) { todoOk = false; }
+          try { await blindarParaRescate(dataUrl); } catch (_) { todoOk = false; }
           if (await insertarAusente(STORE, id, dataUrl) === "failed") todoOk = false;
         }
       }
