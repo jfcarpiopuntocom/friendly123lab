@@ -372,20 +372,20 @@
   async function _pagoIDB() {
     _pagoAutorizarCobro(); // authorize BEFORE falling back to localStorage
     if (!global.indexedDB || !global.crypto || !global.crypto.subtle) return null;
-    var activo = _pagoIdentidad();
+    var activo = _pagoIdentidad(), generacion = generacionSesionPlanes;
     if (!activo) return null; // historical/local-only installs retain their old path
     var bytes = new TextEncoder().encode("f123-credit-intent-v1:" + activo.identidad);
     var hash = new Uint8Array(await global.crypto.subtle.digest("SHA-256", bytes));
     var namespace = Array.from(hash, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
     var modulo = await import("./pago-intento-idb.mjs");
-    return { tienda: activo.identidad, rol: activo.rol,
+    return { tienda: activo.identidad, rol: activo.rol, generacion: generacion,
       legacyAmbiguo: activo.legacyAmbiguo,
       store: modulo.createPaymentIntentStore({indexedDB: global.indexedDB, namespace: namespace}) };
   }
   function _pagoMismaSesion(ctx) {
     if (!ctx) return;
     var ahora = _pagoIdentidad();
-    if (!ahora || ahora.identidad !== ctx.tienda || ahora.rol !== ctx.rol)
+    if (!ahora || ahora.identidad !== ctx.tienda || ahora.rol !== ctx.rol || generacionSesionPlanes !== ctx.generacion)
       throw new Error("La sesión de esta tienda cambió; no reintentes el cobro con otra identidad.");
   }
   function _pagoSinRecibo(dato) {
@@ -421,6 +421,7 @@
     try {
       if (observacion && observacion.ctx) _pagoMismaSesion(observacion.ctx);
       ctx = await _pagoIDB();
+      if (observacion && observacion.ctx) _pagoMismaSesion(observacion.ctx);
       if (observacion && observacion.ctx && (!ctx || ctx.tienda !== observacion.ctx.tienda || ctx.rol !== observacion.ctx.rol))
         throw new Error("Payment intent conflict: notebook changed before durable write.");
       if (!ctx) { guardarReferenciaPago(clave, dato, cobroConfirmado); return null; }
@@ -431,6 +432,7 @@
       if (legacy && !_pagoCompatibles(legacy, dato))
         throw new Error("Payment intent conflict: referencia local diferente.");
       var existente = await ctx.store.get({clientId: clienteId, kind: tipo});
+      _pagoMismaSesion(ctx);
       if (!existente) await ctx.store.putIfAbsent({clientId: clienteId, kind: tipo, value: dato,
         expectedGeneration: observacion && observacion.generation});
       else if (existente.opId !== dato.opId || !_pagoCompatibles(existente, dato))
@@ -471,6 +473,7 @@
       }
     } catch (_) { /* a confirmed receipt is still confirmed; preserve pending IDB */ }
     try {
+      _pagoMismaSesion(ctx);
       var raw = localStorage.getItem(clave);
       if (raw && JSON.parse(raw).opId === opId) localStorage.removeItem(clave);
     } catch (_) { /* legacy cleanup best effort, never revoke receipt */ }
@@ -489,8 +492,10 @@
     var es = global.OCI18n && String(global.OCI18n.locale()).startsWith('es');
     var payload = { monto: Number(Number(monto).toFixed(2)), motivo: String(motivo || '').slice(0,300) };
     if (!Number.isSafeInteger(Math.round(payload.monto * 100)) || !(payload.monto > 0)) throw new Error(es ? 'Ingresa un importe válido de al menos un centavo.' : 'Enter a valid amount of at least one cent.');
-    var observacion = {};
+    var observacion = {}, alcance = opciones && opciones.contextoPago;
+    _pagoMismaSesion(alcance);
     var key = claveAbono(clienteId), previo = await leerReferenciaDurable(clienteId, "payment", observacion);
+    _pagoMismaSesion(alcance);
     // A different allocation is still awaiting confirmation for this customer.
     // Direct/unassigned payments must not silently overtake that receipt.
     if (!(opciones && opciones.opId) && await leerReferenciaDurable(clienteId, "allocation"))
@@ -540,23 +545,26 @@
     if (!res.ok || respuesta.error || !respuesta.aplicacionId || respuesta.opId !== dato.opId) {
       var e = new Error(respuesta.error || "Payment saved; allocation pending confirmation."); e.status = res.status; throw e;
     }
+    _pagoMismaSesion(contextoPago);
     // Only a verified business allocation receipt can retire the intent.
     await _pagoLiberarReferencia(claveAsignacion(clienteId), clienteId, "allocation", dato.opId, contextoPago);
     if (dato.paymentOpId)
       await _pagoLiberarReferencia(claveAbono(clienteId), clienteId, "payment", dato.paymentOpId, contextoPago);
     return respuesta;
   }
-  async function reanudarAsignacion(clienteId, dato) {
+  async function reanudarAsignacion(clienteId, dato, observacion) {
     var contextoPago = await guardarReferenciaPagoDurable(
-      claveAsignacion(clienteId), dato, !!dato.abonoId, clienteId, "allocation");
+      claveAsignacion(clienteId), dato, !!dato.abonoId, clienteId, "allocation", observacion);
+    _pagoMismaSesion(contextoPago);
     if (!dato.abonoId) {
       if (!dato.paymentOpId) throw new Error("Missing original payment reference. Review history; do not pay again.");
       var r = await global.ocEnviarAbono(clienteId, dato.monto, dato.motivo || "Abono",
-        { opId: dato.paymentOpId, conservarIntencion: true });
+        { opId: dato.paymentOpId, conservarIntencion: true, contextoPago: contextoPago });
       if (!r || !r.movimientoId) throw new Error("Payment receipt not confirmed. Retry with the same reference.");
       dato.abonoId = String(r.movimientoId);
-      contextoPago = await guardarReferenciaPagoDurable(
-        claveAsignacion(clienteId), dato, true, clienteId, "allocation");
+      // The asynchronous receipt belongs to the notebook that started this allocation.
+      await guardarReferenciaPagoDurable(
+        claveAsignacion(clienteId), dato, true, clienteId, "allocation", { ctx: contextoPago });
     }
     return confirmarAsignacion(clienteId, dato, contextoPago);
   }
@@ -830,7 +838,7 @@
         refrescarHoy();
       }
       if (pendienteAsignacion) {
-        reanudarAsignacion(clienteId, pendienteAsignacion).then(finalizar).catch(function (e) {
+        reanudarAsignacion(clienteId, pendienteAsignacion, observacionAsignacion).then(finalizar).catch(function (e) {
           if (e && e.codigo === "F123_REFERENCIA_PAGO_NO_GUARDADA") bloqueoAlmacenamiento = true;
           errorAsignacion(e);
         }).finally(function () { btn.disabled = bloqueoAlmacenamiento; });
@@ -862,7 +870,7 @@
         };
         tarea = guardarReferenciaPagoDurable(
           claveAsignacion(clienteId), pendienteAsignacion, false, clienteId, "allocation", observacionAsignacion)
-          .then(function () { return reanudarAsignacion(clienteId, pendienteAsignacion); })
+          .then(function (ctx) { return reanudarAsignacion(clienteId, pendienteAsignacion, { ctx: ctx }); })
           .catch(function (errorGuardar) {
             // Keep the exact pending reference if storage succeeded and the
             // network failed. Never create a new opId on an uncertain payment.
