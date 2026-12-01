@@ -27,3 +27,12 @@ test('photo DOM index: explicit first duplicate is selected and stale renders ma
  assert.deepEqual(probe(after,{...input,generation:2}),{writes:[],reads:0});
 });
 module.exports={extract,probe};
+
+test('photo DOM index: sparse prefix never scans unused nodes',()=>{
+ const ids=Array.from({length:1000},(_,i)=>String(i));
+ const input={nodes:ids.map(x=>[x,'IMG']),photos:[],perchas:ids,active:true,generation:1};
+ assert.equal(probe(after,input).reads,0);
+ assert.equal(probe(after,{...input,photos:[['0','photo']]}).reads,1);
+ assert.equal(probe(after,{...input,photos:[['5','photo']]}).reads,6);
+ assert.equal(probe(after,{...input,photos:[['5','photo'],['0','photo']],perchas:['5','0']}).reads,6);
+});
