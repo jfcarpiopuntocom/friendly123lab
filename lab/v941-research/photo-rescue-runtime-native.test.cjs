@@ -5,7 +5,7 @@ const { execFileSync }=require('node:child_process');
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const baseline=execFileSync('git',['show','b7f595c0fbfca358fbefd1ecc619b27b0cbe35a4:docs/idb-fotos.js'],{encoding:'utf8'});
-const candidate=fs.readFileSync('docs/idb-fotos.js','utf8');
+const candidate=fs.readFileSync(process.env.LAB_PHOTO_CANDIDATE||'docs/idb-fotos.js','utf8');
 const html='<!doctype html><title>LAB photo rescue</title>';
 async function main(){
  const server=createServer((_,res)=>{res.writeHead(200,{'Content-Type':'text/html'});res.end(html);});
