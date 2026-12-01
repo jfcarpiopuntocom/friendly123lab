@@ -468,7 +468,7 @@
     for (var v of ventas) {
       if (!v || v.anulada) continue;
       var porId = !!v.clienteId, key = porId ? String(v.clienteId) : nombreClienteNormalizado(v.clienteNombre);
-      if (!key || !porId && nombres.get(key) !== 1) continue;
+      if (!porId && (!key || nombres.get(key) !== 1)) continue;
       var mapa = porId ? ids : legados, fecha = Date.parse(v.fecha);
       var anterior = mapa.get(key) ?? -1;
       mapa.set(key, Number.isFinite(fecha) && fecha <= ahora + 300000 ? Math.max(anterior, fecha, 0) : anterior);
