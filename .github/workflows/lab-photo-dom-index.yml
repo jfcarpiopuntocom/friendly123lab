@@ -17,8 +17,8 @@ jobs:
           git init "$RUNNER_TEMP/f123"
           cd "$RUNNER_TEMP/f123"
           git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
-          git fetch --depth=1 origin 9c2adbdefe89806a38dff5107b51a6debb17b73f 075d3ac90c0aad4a746f51bf072a1b3f49d73f8b
-          git checkout --detach 075d3ac90c0aad4a746f51bf072a1b3f49d73f8b
+          git fetch --depth=1 origin 9c2adbdefe89806a38dff5107b51a6debb17b73f eeec4c9bd4bcbd7c60eb50c7444d8774fc34d423
+          git checkout --detach eeec4c9bd4bcbd7c60eb50c7444d8774fc34d423
           cp docs/vista-perchas.js "$RUNNER_TEMP/candidate.js"
           git show 9c2adbdefe89806a38dff5107b51a6debb17b73f:docs/vista-perchas.js > docs/vista-perchas.js
           set +e
