@@ -33,9 +33,8 @@ jobs:
           grep -F '101 !== 1' "$RUNNER_TEMP/red"
           cp "$RUNNER_TEMP/new.js" src/dashboard/dashboard-main.js
           npm ci --ignore-scripts --no-audit --no-fund
-          cat package.json
-          ls scripts/build* 
-          node scripts/build-min-scripts.cjs
+          node scripts/build-dashboard-entry.cjs
+          node scripts/build-dashboard-entry.cjs --check
           node scripts/build-min-scripts.cjs --check
           node scripts/gen-manifest.js
           L02_BENCH=1 node --expose-gc --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 lab/v941-research/l02-local-liquidation.property.test.cjs test/p0-c197-opera-dashboard-hotpath.test.cjs test/p0-dashboard-safari-owner-fallback.test.cjs test/p0-dashboard-safari-central-owner-parity.test.cjs test/dashboard-d3-cuanto-me-dejo.test.js
