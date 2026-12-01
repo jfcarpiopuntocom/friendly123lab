@@ -1,0 +1,24 @@
+name: Lab v941 native local liquidation
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-local-liquidation-native.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 0352dc1858ad321c088a50bd2c22e347b0d49a83 82371f02e878d1fe4f7d0ab3b42ae1ff41c3980e
+          git checkout --detach 82371f02e878d1fe4f7d0ab3b42ae1ff41c3980e
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node --test --test-reporter=tap lab/v941-research/l02-local-liquidation.browser.cjs
+          git diff --exit-code
