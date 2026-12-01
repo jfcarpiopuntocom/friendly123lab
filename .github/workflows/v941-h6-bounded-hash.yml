@@ -1,0 +1,60 @@
+name: Lab v941 H6 bounded hash validation
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-h6-bounded-hash.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify bounded digest concurrency, historical parity and memory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 0841d258348609fbd4a934dfb4bb67ad4966bc19 a8b2b2ca91d1fb6d191ad0e443c919ec53a5e8af
+          git checkout -b lab/live-v941-h6-bounded-hash-1130 a8b2b2ca91d1fb6d191ad0e443c919ec53a5e8af
+          cp docs/core/hechos-chain-readonly.js "$RUNNER_TEMP/new.js"
+          git show 0841d258348609fbd4a934dfb4bb67ad4966bc19:docs/core/hechos-chain-readonly.js > docs/core/hechos-chain-readonly.js
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='bounded outstanding digests' lab/v941-research/h6-bounded-hash.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$code" = 1
+          grep -F 'hash concurrency must be bounded' "$RUNNER_TEMP/red"
+          cp "$RUNNER_TEMP/new.js" docs/core/hechos-chain-readonly.js
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 test/p0-belen-hechos-chain-parity.test.cjs test/p0-belen-dashboard-hechos-chain.test.cjs test/p0-belen-dashboard-hechos-readonly.test.cjs test/risk75-hechos-read-terminal.test.cjs lab/v941-research/h6-bounded-hash.property.test.cjs
+          cat > "$RUNNER_TEMP/h6-bench.cjs" <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),vm=require('vm'),{createHash,webcrypto}=require('crypto'),assert=require('assert/strict');
+          const source=process.argv[2]==='base'?cp.execFileSync('git',['show','0841d258348609fbd4a934dfb4bb67ad4966bc19:docs/core/hechos-chain-readonly.js'],{encoding:'utf8'}):fs.readFileSync('docs/core/hechos-chain-readonly.js','utf8');
+          const n=10000,rows=[];let prev='';
+          for(let i=1;i<=n;i++){const h={id:'synthetic-'+i,instanceId:'synthetic',autor:'dueno',reloj:{synthetic:i},ts:i,tipo:'cartera_abono',datos:{monto:i,marker:'x'.repeat(2048)},hashPrevio:prev};h.hash=createHash('sha256').update(JSON.stringify(h)).digest('hex');prev=h.hash;rows.push(h);}
+          let active=0,peak=0,calls=0;
+          const w={TextEncoder,crypto:{subtle:{digest(...args){calls++;active++;peak=Math.max(peak,active);return webcrypto.subtle.digest(...args).finally(()=>active--);}}}};w.window=w;vm.runInNewContext(source,w);
+          (async()=>{global.gc();const t=performance.now(),res=await w.F123HechosChain.verificarCadenas(rows);assert.equal(res.ok,true);assert.equal(res.hechos,n);assert.equal(calls,n);assert.equal(active,0);console.log('H6_BENCH',JSON.stringify({variant:process.argv[2],n,ms:performance.now()-t,peak,peakRSSKiB:process.resourceUsage().maxRSS}));})().catch(e=>{console.error(e);process.exitCode=1;});
+          NODE
+          for v in base candidate candidate base base candidate; do node --expose-gc "$RUNNER_TEMP/h6-bench.cjs" "$v"; done
+          node - <<'NODE'
+          const fs=require('fs'),crypto=require('crypto'),assert=require('assert/strict'),m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          const p='core/hechos-chain-readonly.js';assert.equal(m.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          test "$(git diff --cached --name-only)" = docs/version-manifest.json
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab H6: seal bounded verifier manifest'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-h6-bounded-hash-1130
+          git rev-parse HEAD
