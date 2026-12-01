@@ -134,7 +134,7 @@
     "./app-style-03.min.css": "sha256-4ee3dbdb9665d43b9619cca3c15c4e832977994ab491432b55af40c8e0339ce2",
     "./ui2.css": "sha256-419c0250fb18a2a55ab948cd5052998a548de1a3e5f417eac13c4d4f8d0171b0",
     "./dashboard-main.min.css": "sha256-144daf5812ec1af75b05ba165912b10365146a6e953c6c3725774310376e195f",
-    "./dashboard-main.min.js": "sha256-d33942a912c28cbb8625d7b860c3ca1386a112e5c33f1cf67845ad2000099a25",
+    "./dashboard-main.min.js": "sha256-3c769e08cec8263bcaeda45448865a56a0ae4b563edd1cb39c3066be7f486636",
     "./core/hechos-chain-readonly.js": "sha256-68fdb49377c3829d1f76afb14efd77ea41db4588f8de7d5f7c871490cc482b8b",
     "./core/commission-history.js": "sha256-8617d7b2a124e6d1df3abf9a420544065722e9b03b0ac245026bb1657bcb4298",
     "./core/business-read-model.js": "sha256-7281e16250e3c2688ef0cac3c499ac6f29a8cc3a3fe46b2dac36f808e08232af",
