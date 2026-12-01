@@ -19,8 +19,9 @@ jobs:
           git init "$RUNNER_TEMP/f123"
           cd "$RUNNER_TEMP/f123"
           git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
-          git fetch --depth=1 origin 0841d258348609fbd4a934dfb4bb67ad4966bc19 a8b2b2ca91d1fb6d191ad0e443c919ec53a5e8af
-          git checkout -b lab/live-v941-h6-bounded-hash-1130 a8b2b2ca91d1fb6d191ad0e443c919ec53a5e8af
+          git fetch --depth=1 origin 0841d258348609fbd4a934dfb4bb67ad4966bc19 105df4a1d7b223980b061b28cac422149be0ec41
+          git checkout -b lab/live-v941-h6-bounded-hash-1130 105df4a1d7b223980b061b28cac422149be0ec41
+          git fetch --depth=1 https://github.com/jfcarpiopuntocom/friendly-123.git d303b687f783d66cc432650239a31360de8ff41c
           cp docs/core/hechos-chain-readonly.js "$RUNNER_TEMP/new.js"
           git show 0841d258348609fbd4a934dfb4bb67ad4966bc19:docs/core/hechos-chain-readonly.js > docs/core/hechos-chain-readonly.js
           set +e
