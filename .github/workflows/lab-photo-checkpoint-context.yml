@@ -1,0 +1,57 @@
+name: Lab photo checkpoint context
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/lab-photo-checkpoint-context.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Causal work count, adapter parity, recovery and CAS regressions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin ba17d77fc30b2bc88f2207ecb309c0cdc37429c0 9c2adbdefe89806a38dff5107b51a6debb17b73f 6b3f689b24d41e0e3e71f2e21bca4f8e4ddf130d
+          git checkout -b lab/photo-checkpoint-context-1201 6b3f689b24d41e0e3e71f2e21bca4f8e4ddf130d
+          cp docs/vista-perchas.js "$RUNNER_TEMP/candidate.js"
+          git show 9c2adbdefe89806a38dff5107b51a6debb17b73f:docs/vista-perchas.js > docs/vista-perchas.js
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='must not return old notebook evidence' lab/v941-research/photo-checkpoint-context.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$rc" = 1
+          grep -F 'cache scope must follow notebook' "$RUNNER_TEMP/red"
+          cp "$RUNNER_TEMP/candidate.js" docs/vista-perchas.js
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 test/recover-shelf-photo-ports.test.js test/shelf-photo-policy-hex.test.js test/shelf-photo-checkpoint-g08.test.js test/shelf-photo-durability-v449.test.js test/shelf-photo-integrity-v446.test.js test/shelf-photo-legacy-g03.test.js test/shelf-photo-preisolation-g10.test.js test/shelf-photo-raw-localstorage-g10b.test.js test/p0-belen-shelf-photo-pointer-cas.test.cjs test/p0-belen-vista-perchas-cas-e2e.test.cjs lab/v941-research/photo-history-set.property.test.cjs lab/v941-research/photo-history-identity.property.test.cjs lab/v941-research/photo-checkpoint-context.property.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          for(const p of ['vista-perchas.min.js'])assert.equal(m.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'));
+
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in docs/vista-perchas.min.js|docs/version-manifest.json) ;; *) echo "Unexpected $p"; exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: regenerate verified notebook-bound checkpoint cache bundle'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/photo-checkpoint-context-1201
+          git rev-parse HEAD
