@@ -605,6 +605,69 @@
     return hash;
   }
 
+  // LAB: bound transaction size; no successful proof is reused across batches.
+  async function rescatarLotePerchas(rows) {
+    let db = null;
+    try {
+      const hashes = new Map();
+      for (const [, bytes] of rows) {
+        if (!hashes.has(bytes)) hashes.set(bytes, await hashDeDataUrl(bytes));
+      }
+      db = await abrirDB();
+      const result = await new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE, STORE_BLOBS], "readwrite");
+        const shelves = tx.objectStore(STORE), blobs = tx.objectStore(STORE_BLOBS);
+        const proofs = [];
+        let perchas = 0, blobsPendientes = 0, i = 0;
+        tx.oncomplete = () => resolve({ perchas, blobsPendientes, proofs });
+        tx.onabort = () => reject(tx.error || new Error("abortada"));
+        const guard = fn => () => {
+          try { fn(); } catch (err) {
+            try { tx.abort(); } catch (_) { reject(err); }
+          }
+        };
+        function next() {
+          if (i === rows.length) return;
+          const [id, bytes] = rows[i++], hash = hashes.get(bytes);
+          const shelf = () => {
+            const req = shelves.getKey(id);
+            req.onsuccess = guard(() => {
+              if (req.result === undefined) { shelves.add(bytes, id); perchas++; }
+              next();
+            });
+          };
+          const req = blobs.get(hash);
+          req.onsuccess = guard(() => {
+            const value = req.result;
+            if (value !== undefined) {
+              if (value !== bytes) blobsPendientes++;
+              proofs.push([hash, value]);
+              shelf();
+            } else {
+              const key = blobs.getKey(hash);
+              key.onsuccess = guard(() => {
+                if (key.result === undefined) { blobs.add(bytes, hash); proofs.push([hash, bytes]); }
+                else { blobsPendientes++; proofs.push([hash, undefined]); }
+                shelf();
+              });
+            }
+          });
+        }
+        guard(next)();
+      });
+      if (db === dbActual) {
+        for (const [hash, value] of result.proofs) {
+          if (typeof value === "string" && value) _recordarFotoIdbConfirmada(hash, value);
+          else _fotoBytesIdbConfirmados.delete(String(hash));
+        }
+      }
+      return result;
+    } catch (err) {
+      invalidarSiConexionRota(db, err);
+      return null; // no batch ACK; retry through the existing individual path
+    }
+  }
+
   async function rescatarDbPreAislamiento() {
     try {
       const a = window.AMG && window.AMG.Aislamiento;
@@ -617,15 +680,22 @@
       const encontradasPerchas = Object.keys(porId).length;
       const encontradosBlobs = Object.keys(porHash).length;
 
-      for (const id of Object.keys(porId)) {
-        const bytes = porId[id];
-        if (!bytes) continue;
-        try {
-          // Toda foto vieja se preserva por hash, incluso si el mismo id ya tiene
-          // una foto mas nueva en la DB actual.
-          try { await blindarParaRescate(bytes); } catch (_) { blobsPendientes++; }
-          if (await rescatarSlot(STORE, id, bytes) === "inserted") perchas++;
-        } catch (_) {}
+      const ids = Object.keys(porId);
+      for (let i = 0; i < ids.length; i += 16) {
+        const rows = ids.slice(i, i + 16).map(id => [id, porId[id]]).filter(([, bytes]) => bytes);
+        if (!rows.length) continue;
+        const batch = SOPORTADO && await rescatarLotePerchas(rows);
+        if (batch) {
+          perchas += batch.perchas;
+          blobsPendientes += batch.blobsPendientes;
+          continue;
+        }
+        for (const [id, bytes] of rows) {
+          try {
+            try { await blindarParaRescate(bytes); } catch (_) { blobsPendientes++; }
+            if (await rescatarSlot(STORE, id, bytes) === "inserted") perchas++;
+          } catch (_) {}
+        }
       }
 
       for (const hash of Object.keys(porHash)) {
