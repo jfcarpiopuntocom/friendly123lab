@@ -407,7 +407,7 @@
   async function historialFotosCheckpointsExacto() {
     if (!_historialFotosCheckpointsPromise) {
       _historialFotosCheckpointsPromise = (async () => {
-        const out = {};
+        const out = Object.create(null);
         let lista = [];
         let origen, legado = [];
         try {
@@ -606,7 +606,7 @@
             const k = String(id), out = new Set();
             /* Prioridad: Yjs actual/historico; despues checkpoints locales
                validos, todos ligados al MISMO shelf id. Nunca escanear productos. */
-            (hist[k] || []).slice().reverse().concat(histCheckpoints[k] || []).forEach((h) => {
+            ((Object.prototype.hasOwnProperty.call(hist,k) && hist[k]) || []).slice().reverse().concat((Object.prototype.hasOwnProperty.call(histCheckpoints,k) && histCheckpoints[k]) || []).forEach((h) => {
               h = String(h || ''); if (h) out.add(h);
             });
             return [...out];
