@@ -545,9 +545,9 @@
      antigua y devuelve solo {perchas, blobs}. Esta capa copia evidencia a la
      DB namespaced actual sin borrar la fuente ni pisar una foto actual. */
   // Copy-only: schedule requests inside the caller's transaction; ACK on commit.
-  function insertarSlotTx(tx, nombre, key, bytes, done) {
+  function insertarSlotTx(tx, nombre, key, bytes, fail, done) {
     const store = tx.objectStore(nombre), blob = nombre === STORE_BLOBS;
-    const guard = fn => () => { try { fn(); } catch (_) { tx.abort(); } };
+    const guard = fn => () => { try { fn(); } catch (err) { fail(err); } };
     const check = () => {
       const req = store.getKey(key);
       req.onsuccess = guard(() => {
@@ -578,10 +578,14 @@
         const tx = db.transaction(nombre, "readwrite");
         let result;
         tx.oncomplete = () => resolve(result);
-        tx.onabort = () => reject(tx.error || new Error("abortada"));
-        insertarSlotTx(tx, nombre, key, bytes, (estado, value) => {
-          result = estado; observed = value;
-        });
+        let cause;
+        const fail = err => { cause = err; try { tx.abort(); } catch (_) { reject(err); } };
+        tx.onabort = () => reject(cause || tx.error || new Error("abortada"));
+        try {
+          insertarSlotTx(tx, nombre, key, bytes, fail, (estado, value) => {
+            result = estado; observed = value;
+          });
+        } catch (err) { fail(err); }
       });
       if (nombre === STORE_BLOBS) actualizarProofRescate(db, key, observed);
       return status;
@@ -622,20 +626,22 @@
         const proofs = [];
         let perchas = 0, blobsPendientes = 0, i = 0;
         tx.oncomplete = () => resolve({ perchas, blobsPendientes, proofs });
-        tx.onabort = () => reject(tx.error || new Error("abortada"));
+        let cause;
+        const fail = err => { cause = err; try { tx.abort(); } catch (_) { reject(err); } };
+        tx.onabort = () => reject(cause || tx.error || new Error("abortada"));
         function next() {
           if (i === rows.length) return;
           const [id, bytes] = rows[i++], hash = hashes.get(bytes);
-          insertarSlotTx(tx, STORE_BLOBS, hash, bytes, (estado, value) => {
+          insertarSlotTx(tx, STORE_BLOBS, hash, bytes, fail, (estado, value) => {
             if (estado === "conflict") blobsPendientes++;
             proofs.push([hash, value]);
-            insertarSlotTx(tx, STORE, id, bytes, status => {
+            insertarSlotTx(tx, STORE, id, bytes, fail, status => {
               if (status === "inserted") perchas++;
               next();
             });
           });
         }
-        next();
+        try { next(); } catch (err) { fail(err); }
       });
       for (const [hash, value] of result.proofs) actualizarProofRescate(db, hash, value);
       return result;
