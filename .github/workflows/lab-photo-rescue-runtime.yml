@@ -1,14 +1,14 @@
-name: Lab photo rescue G10 bounded batches
+name: Lab photo rescue shared slot
 on:
   push:
-    branches: [lab/photo-rescue-batch-g10-1201]
+    branches: [lab/photo-rescue-batch-shared-slot-1201]
   pull_request:
-    branches: [lab/photo-rescue-export-budget-1201]
+    branches: [lab/photo-rescue-batch-g10-1201]
 permissions:
   contents: read
 jobs:
   native:
-    if: github.event_name == 'push' || github.head_ref == 'lab/photo-rescue-batch-g10-1201'
+    if: github.event_name == 'push' || github.head_ref == 'lab/photo-rescue-batch-shared-slot-1201'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -19,6 +19,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check docs/idb-fotos.js
+      - run: node lab/v941-research/photo-rescue-batch-differential.experiment.cjs
       - name: Install isolated browser test dependencies
         run: |
           npm install --prefix "$RUNNER_TEMP/f123-lab-browser" --no-audit --no-fund playwright@1.56.1 esbuild@0.28.2
