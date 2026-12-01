@@ -1,0 +1,68 @@
+name: Lab v941 sales audit formatter
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-sales-audit-formatter.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Verify full audit output and native Sold/Dashboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin d300f0fdc57f74461c0f02fbb0a29868754001a5 997c6f9032d763a3f13818b52b3c7bd358033086
+          git checkout -b lab/live-v941-sales-audit-formatter-1201 997c6f9032d763a3f13818b52b3c7bd358033086
+          cp docs/sales-audit-ui.js "$RUNNER_TEMP/new.js"
+          git show d300f0fdc57f74461c0f02fbb0a29868754001a5:docs/sales-audit-ui.js > docs/sales-audit-ui.js
+          set +e
+          node --test --test-name-pattern='causal construction count' lab/v941-research/sales-audit-formatter.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$code" = 1
+          grep -F 'must reuse currency formatter across paints' "$RUNNER_TEMP/red"
+          cp "$RUNNER_TEMP/new.js" docs/sales-audit-ui.js
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/sales-audit.test.js lab/v941-research/sales-audit-formatter.property.test.cjs
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 test/sales-audit-browser.test.js test/dashboard-admin-sales-audit.test.js
+          node --expose-gc - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const p='docs/sales-audit-ui.js',old=cp.execFileSync('git',['show','d300f0fdc57f74461c0f02fbb0a29868754001a5:'+p],{encoding:'utf8'}),fresh=fs.readFileSync(p,'utf8');
+          const root={};new Function('window',fs.readFileSync('docs/core/sales-audit.js','utf8').replace('})(globalThis);','})(window);'))(root);
+          function run(source,sales,lang){
+            let count=0;const intl={NumberFormat:function(...a){count++;return new Intl.NumberFormat(...a);}};
+            const elements=new Map(),host={querySelector(k){if(!elements.has(k))elements.set(k,{innerHTML:'',addEventListener(){}});return elements.get(k);}};
+            new Function('window','Intl',source)(root,intl);root.OCSalesAuditUI.mount(host,sales,{lang});
+            return {html:host.querySelector('[data-audit-results]').innerHTML,count,report:host._salesAuditReport};
+          }
+          const med=a=>a.slice().sort((a,b)=>a-b)[2];
+          for(const n of [1000,10000]){
+            const sales=Array.from({length:n},(_,i)=>({id:'s'+i,fecha:'2026-11-30T12:00:00Z',cantidad:1,precioUnit:17,productoNombre:'Tea',ubicacionId:'r1',formaPago:'cash'}));
+            const a=run(old,sales,'es'),b=run(fresh,sales,'es');assert.equal(a.html,b.html);assert.deepEqual(a.report,b.report);assert.equal(b.report.netCents,n*1700);assert.equal(a.count,2*n+6);assert.equal(b.count,1);
+            const x=[],y=[];function time(s){global.gc();const t=performance.now();run(s,sales,'es');return performance.now()-t;}
+            for(let i=0;i<5;i++){if(i%2){y.push(time(fresh));x.push(time(old))}else{x.push(time(old));y.push(time(fresh))}}
+            console.log('AUDIT_FMT',JSON.stringify({n,before:med(x),after:med(y),constructsBefore:a.count,constructsAfter:b.count,x,y}));
+          }
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));assert.equal(m.files['./sales-audit-ui.js'],'sha256-'+crypto.createHash('sha256').update(fresh).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          test "$(git diff --cached --name-only)" = docs/version-manifest.json
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: seal verified sales audit formatter manifest'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-sales-audit-formatter-1201
+          git rev-parse HEAD
