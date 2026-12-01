@@ -6,7 +6,7 @@ function extract(s){const a=s.indexOf(s.includes('  function nombreClienteNormal
 function run(s,datos,DateClass=class extends Date{static now(){return now}}){return new Function('datos','Date',extract(s)+';return clientesConCompras()')(datos,DateClass);}
 test('L02 customer recency: 6000 diverse histories preserve full rows, including legacy attribution and invalid dates',()=>{
  let seed=941;const rnd=n=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)%n};
- const values=['a','b',' A ','B','é','e\u0301','',0,null,undefined,'__proto__',2,'2'],dates=[null,'invalid','1960-01-01','1970-01-01','2026-11-30','2026-12-01','2026-11-30T00:05:00Z','2026-11-30T00:05:01Z'];
+ const values=['a','b',' A ','B','é','e\u0301','',0,null,undefined,'__proto__',2,'2',[]],dates=[null,'invalid','1960-01-01','1970-01-01','2026-11-30','2026-12-01','2026-11-30T00:05:00Z','2026-11-30T00:05:01Z'];
  for(let i=0;i<6000;i++){
  const clientes=Array.from({length:rnd(18)},()=>({id:values[rnd(values.length)],nombre:values[rnd(values.length)],recencia:[null,undefined,0,2,'pending'][rnd(5)]}));
  const ventas=Array.from({length:rnd(40)},()=>({clienteId:values[rnd(values.length)],clienteNombre:values[rnd(values.length)],anulada:rnd(5)===0,fecha:dates[rnd(dates.length)]}));
@@ -27,3 +27,5 @@ test('L02 customer recency: causal upper bound on sale ID reads',()=>{
 test('L02 customer recency: no work when all recencies are supplied',()=>{
  const clientes=[{id:'x',nombre:'X',recencia:0}],ventas=[{get clienteId(){throw Error('unnecessary scan')}}];const r=run(after,{clientes,ventas});assert.deepEqual(r,clientes);assert.notEqual(r,clientes);assert.equal(r[0],clientes[0]);
 });
+
+test('L02 customer recency: truthy historical IDs that stringify to empty remain distinct from name fallback',()=>{const datos={clientes:[{id:[],nombre:'x'},{id:'other',nombre:'y'}],ventas:[{clienteId:[],clienteNombre:'y',fecha:'2026-11-29'}]};assert.deepEqual(run(after,datos),run(before,datos));assert.equal(run(after,datos)[0].recencia,1);assert.equal(run(after,datos)[1].recencia,undefined);});
