@@ -1,14 +1,14 @@
-name: Lab photo rescue content guard
+name: Lab photo rescue export budget
 on:
   push:
-    branches: [lab/photo-rescue-content-guard-1201]
+    branches: [lab/photo-rescue-export-budget-1201]
   pull_request:
-    branches: [lab/photo-rescue-runtime-gate-1201]
+    branches: [lab/photo-rescue-content-guard-1201]
 permissions:
   contents: read
 jobs:
   native:
-    if: github.event_name == 'push' || github.head_ref == 'lab/photo-rescue-content-guard-1201'
+    if: github.event_name == 'push' || github.head_ref == 'lab/photo-rescue-export-budget-1201'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -21,7 +21,13 @@ jobs:
       - run: node --check docs/idb-fotos.js
       - name: Install isolated browser test dependencies
         run: |
-          npm install --prefix "$RUNNER_TEMP/f123-lab-browser" --no-audit --no-fund playwright@1.56.1
+          npm install --prefix "$RUNNER_TEMP/f123-lab-browser" --no-audit --no-fund playwright@1.56.1 esbuild@0.28.2
           "$RUNNER_TEMP/f123-lab-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Full module native RED and GREEN
         run: NODE_PATH="$RUNNER_TEMP/f123-lab-browser/node_modules" node lab/v941-research/photo-rescue-runtime-native.test.cjs
+      - name: Compile isolated candidate
+        run: '"$RUNNER_TEMP/f123-lab-browser/node_modules/.bin/esbuild" docs/idb-fotos.js --minify --target=es2020 --outfile="$RUNNER_TEMP/idb-fotos.lab.min.js"'
+      - name: Compiled candidate native gate
+        run: LAB_PHOTO_CANDIDATE="$RUNNER_TEMP/idb-fotos.lab.min.js" NODE_PATH="$RUNNER_TEMP/f123-lab-browser/node_modules" node lab/v941-research/photo-rescue-runtime-native.test.cjs
+      - name: Native work and latency budget
+        run: LAB_PHOTO_CANDIDATE="$RUNNER_TEMP/idb-fotos.lab.min.js" NODE_PATH="$RUNNER_TEMP/f123-lab-browser/node_modules" node lab/v941-research/photo-rescue-budget-native.test.cjs
