@@ -13,7 +13,7 @@
     return "w:" + h1.toString(16) + h2.toString(16);
   }
   function rechazar(razon) { return { ok: false, razon: razon }; }
-  function verificarCadenas(lista) {
+  async function verificarCadenas(lista) {
     // The adapter caller is authorized first. This validator only checks that
     // local fact bytes are internally consistent; hash chain != license proof.
     if (!Array.isArray(lista)) return Promise.resolve(rechazar("sin lectura de hechos"));
@@ -38,7 +38,9 @@
         previo = f.h.hash; esperado++;
       }
     }
-    return Promise.all(lista.map(function (h) {
+    try {
+      for (var start=0; start<lista.length; start+=64) {
+        var checks=await Promise.all(lista.slice(start,start+64).map(function (h) {
       var base;
       try {
         base = JSON.stringify({id:h.id,instanceId:h.instanceId,autor:h.autor,
@@ -54,13 +56,14 @@
           }).join("");
         }).catch(function () { return null; });
       } catch (_) { return null; }
-    })).then(function (checks) {
+        }));
       for (var n=0; n<checks.length; n++) {
         if (checks[n]===null) return rechazar("hash no verificable en este navegador");
-        if (checks[n]!==lista[n].hash) return rechazar("hash alterado");
+        if (checks[n]!==lista[start+n].hash) return rechazar("hash alterado");
+      }
       }
       return {ok:true,origenes:autores.length,hechos:lista.length};
-    }).catch(function () { return rechazar("hash no verificable en este navegador"); });
+    } catch (_) { return rechazar("hash no verificable en este navegador"); }
   }
   global.F123HechosChain = Object.freeze({ verificarCadenas: verificarCadenas });
 })(typeof window !== "undefined" ? window : this);
