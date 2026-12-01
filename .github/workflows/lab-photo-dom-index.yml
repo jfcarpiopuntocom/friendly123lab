@@ -1,0 +1,36 @@
+name: Lab photo DOM index
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/lab-photo-dom-index.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Causal RED, mutation trace, native DOM parity and measured scaling
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 9c2adbdefe89806a38dff5107b51a6debb17b73f 075d3ac90c0aad4a746f51bf072a1b3f49d73f8b
+          git checkout --detach 075d3ac90c0aad4a746f51bf072a1b3f49d73f8b
+          cp docs/vista-perchas.js "$RUNNER_TEMP/candidate.js"
+          git show 9c2adbdefe89806a38dff5107b51a6debb17b73f:docs/vista-perchas.js > docs/vista-perchas.js
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='one dataset read per node' lab/v941-research/photo-dom-index.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$rc" = 1
+          grep -F 'photo DOM dataset reads must be linear' "$RUNNER_TEMP/red"
+          grep -F '500500 !== 1000' "$RUNNER_TEMP/red"
+          cp "$RUNNER_TEMP/candidate.js" docs/vista-perchas.js
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 lab/v941-research/photo-dom-index.property.test.cjs lab/v941-research/photo-dom-index.browser.cjs
+          git diff --exit-code
