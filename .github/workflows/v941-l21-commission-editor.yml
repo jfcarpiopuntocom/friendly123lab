@@ -1,0 +1,49 @@
+name: Lab v941 L21 commission editor parity
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l21-commission-editor.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Build and verify both actual editors with exact output and interaction traces
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 7d712417906fe58f906615df6d9eedeefa82c05a 41feaea4bbe9d7a2ca96703d83c29e773bf95e4c 0841d258348609fbd4a934dfb4bb67ad4966bc19 lab/live-v941-research
+          test "$(git rev-parse origin/lab/live-v941-research)" = "7d712417906fe58f906615df6d9eedeefa82c05a"
+          git checkout -b lab/live-v941-research 7d712417906fe58f906615df6d9eedeefa82c05a
+          test "$(git hash-object src/app/app-inline-01.js)" = "$(git rev-parse 0841d258348609fbd4a934dfb4bb67ad4966bc19:src/app/app-inline-01.js)"
+          git checkout 41feaea4bbe9d7a2ca96703d83c29e773bf95e4c -- src/app/app-inline-01.js lab/v941-research/l21-commission-editor.property.test.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-app-entry.cjs
+          node scripts/build-app-entry.cjs --check
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 test/comision-percha-propia.test.js test/comisiones-ui-fijacion-2026-10-08.test.js test/commissions-layout.test.js test/commissions-money-ux-v448.test.js test/p0-commissions-management-disclosure.test.cjs lab/v941-research/l21-commission-editor.property.test.cjs lab/v941-research/h6-bounded-hash.property.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          for(const p of ['src/app/app-inline-01.js','docs/app-inline-01.min.js'])console.log('L21_EDITOR_BYTES',JSON.stringify({path:p,before:cp.execFileSync('git',['show','0841d258348609fbd4a934dfb4bb67ad4966bc19:'+p]).length,after:fs.readFileSync(p).length}));
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));for(const p of ['app-inline-01.min.js','core/hechos-chain-readonly.js'])assert.equal(m.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in src/app/app-inline-01.js|docs/app-inline-01.min.js|docs/version-manifest.json|lab/v941-research/l21-commission-editor.property.test.cjs) ;; *) echo "Unexpected file $p"; exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab L21: consolidate commission editor tiers after parity gate'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-research
+          git rev-parse HEAD
