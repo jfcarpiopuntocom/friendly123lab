@@ -391,17 +391,29 @@
   });
 
   async function historialFotosExacto() {
-    if (!_historialFotosExactoPromise) {
-      _historialFotosExactoPromise = (async () => {
-        try {
-          if (window.OCYjs && window.OCYjs.historialFotosPorPercha) {
-            return (await window.OCYjs.historialFotosPorPercha()) || {};
-          }
-        } catch (_) {}
-        return {};
-      })();
+    const contexto = () => {
+      try {
+        const y = window.OCYjs, t = window.OCTienda;
+        if (!y || typeof y.historialFotosPorPercha !== 'function' || (y.doc && y.doc.isDestroyed)) return null;
+        const licencia = t && typeof t.licenciaActual === 'function' ? String(t.licenciaActual() || '').trim().toUpperCase() : null;
+        if (y.codigoCuaderno && licencia !== null && licencia !== String(y.codigoCuaderno).trim().toUpperCase()) return null;
+        return [y, y.historialFotosPorPercha, y.doc, y.idb, y.roomId, y.codigoCuaderno, licencia,
+          t && typeof t.cuadernoId === 'function' ? String(t.cuadernoId() || '').trim() : null,
+          typeof localStorage !== 'undefined' ? localStorage.getItem('f123_tienda_activa') || '' : null];
+      } catch (_) { return null; }
+    };
+    const same = (a,b) => !!a && !!b && a.every((v,i) => v === b[i]);
+    const key = contexto();
+    if (!key) { _historialFotosExactoPromise = null; return {}; }
+    if (!_historialFotosExactoPromise || !same(key,_historialFotosExactoPromise.key)) {
+      const entry = { key, promise: Promise.resolve().then(() => same(key,contexto()) ? key[1].call(key[0]) : {}) };
+      _historialFotosExactoPromise = entry;
     }
-    try { return await _historialFotosExactoPromise; } catch (_) { return {}; }
+    const entry = _historialFotosExactoPromise;
+    try {
+      const result = await entry.promise;
+      return entry === _historialFotosExactoPromise && same(key,contexto()) ? result || {} : {};
+    } catch (_) { return {}; }
   }
 
   async function historialFotosCheckpointsExacto() {
