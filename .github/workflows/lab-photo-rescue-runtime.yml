@@ -1,14 +1,14 @@
-name: Lab photo rescue runtime
+name: Lab photo rescue content guard
 on:
   push:
-    branches: [lab/photo-rescue-runtime-gate-1201]
+    branches: [lab/photo-rescue-content-guard-1201]
   pull_request:
-    branches: [lab/photo-rescue-proof-wiring-1201]
+    branches: [lab/photo-rescue-runtime-gate-1201]
 permissions:
   contents: read
 jobs:
   native:
-    if: github.event_name == 'push' || github.head_ref == 'lab/photo-rescue-runtime-gate-1201'
+    if: github.event_name == 'push' || github.head_ref == 'lab/photo-rescue-content-guard-1201'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
