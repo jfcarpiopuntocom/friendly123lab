@@ -67,8 +67,7 @@
         if (settled) return;
         settled = true;
         clearTimeout(watchdog);
-        if (dbPromise === promise) dbPromise = null;
-        _fotoBytesIdbConfirmados.clear();
+        if (dbPromise === promise) { dbPromise = null; _fotoBytesIdbConfirmados.clear(); }
         reject(err);
       };
       // Safari may never fire success/error/blocked. Reject and release the
@@ -82,6 +81,7 @@
       req.onsuccess = () => {
         const db = req.result;
         if (settled) { db.close(); return; }
+        if (dbPromise !== promise) { db.close(); fail(new Error("Obsolete photo DB open")); return; }
         settled = true;
         clearTimeout(watchdog);
         dbActual = db;
@@ -108,7 +108,7 @@
   }
   if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
     window.addEventListener("pageshow", function (ev) {
-      if (ev && ev.persisted) { dbPromise = null; dbActual = null; }
+      if (ev && ev.persisted) { dbPromise = null; dbActual = null; _fotoBytesIdbConfirmados.clear(); }
     });
   }
 
@@ -189,7 +189,7 @@
         tx.objectStore(STORE_BLOBS).put(dataUrl, hash); // put idempotente = dedup
         tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error || new Error("abortada"));
       });
-      _recordarFotoIdbConfirmada(hash, dataUrl); // tx.oncomplete ACK
+      if (db === dbActual) _recordarFotoIdbConfirmada(hash, dataUrl); // tx.oncomplete ACK
       return true;
     } catch (err) {
       invalidarSiConexionRota(db, err);
@@ -230,8 +230,10 @@
       tx.onabort = () => reject(tx.error || new Error("lectura IDB abortada"));
       tx.oncomplete = () => resolve(result);
     });
-    if (dataUrl) _recordarFotoIdbConfirmada(hash, dataUrl);
-    else _fotoBytesIdbConfirmados.delete(String(hash));
+    if (db === dbActual) {
+      if (dataUrl) _recordarFotoIdbConfirmada(hash, dataUrl);
+      else _fotoBytesIdbConfirmados.delete(String(hash));
+    }
     return dataUrl;
   }
   // App reads retain historical fallback; only rescue checks require strict IDB.
@@ -568,6 +570,59 @@
      aislamiento.js conserva la unica capacidad autorizada para leer esa DB
      antigua y devuelve solo {perchas, blobs}. Esta capa copia evidencia a la
      DB namespaced actual sin borrar la fuente ni pisar una foto actual. */
+  // Copy-only recovery: the read and add share one serialized transaction.
+  // Existing keys (even empty/undefined) are never overwritten by rescue.
+  async function insertarAusente(nombre, key, bytes) {
+    let db = null, observed;
+    try {
+      db = await abrirDB();
+      const status = await new Promise((resolve, reject) => {
+        const tx = db.transaction(nombre, "readwrite");
+        const store = tx.objectStore(nombre);
+        let result = "exists";
+        tx.oncomplete = () => resolve(result);
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error("abortada"));
+        const add = () => {
+          try { store.add(bytes, key); observed = bytes; result = "inserted"; }
+          catch (err) { try { tx.abort(); } catch (_) {} reject(err); }
+        };
+        const checkKey = () => {
+          const req = store.getKey(key);
+          req.onsuccess = () => {
+            if (req.result === undefined) add();
+            else if (nombre === STORE_BLOBS) result = "conflict";
+          };
+        };
+        if (nombre === STORE_BLOBS) {
+          const req = store.get(key);
+          req.onsuccess = () => {
+            observed = req.result;
+            if (observed === undefined) checkKey();
+            else if (observed !== bytes) result = "conflict";
+          };
+        } else checkKey();
+      });
+      if (nombre === STORE_BLOBS && db === dbActual) {
+        if (typeof observed === "string" && observed) _recordarFotoIdbConfirmada(key, observed);
+        else _fotoBytesIdbConfirmados.delete(String(key));
+      }
+      return status;
+    } catch (err) {
+      if (nombre === STORE_BLOBS && db === dbActual) _fotoBytesIdbConfirmados.delete(String(key));
+      invalidarSiConexionRota(db, err);
+      return "failed";
+    }
+  }
+
+  // Keep the legacy fallback on unsupported browsers unchanged in this experiment.
+  async function rescatarSlot(nombre, key, bytes) {
+    if (SOPORTADO) return insertarAusente(nombre, key, bytes);
+    const actual = nombre === STORE ? await leerFotoSoloIdb(key) : await leerHashSoloIdb(key);
+    if (actual) return "exists";
+    return await (nombre === STORE ? guardarFoto(key, bytes) : guardarPorHash(key, bytes)) ? "inserted" : "failed";
+  }
+
   async function rescatarDbPreAislamiento() {
     try {
       const a = window.AMG && window.AMG.Aislamiento;
@@ -587,8 +642,7 @@
           // Toda foto vieja se preserva por hash, incluso si el mismo id ya tiene
           // una foto mas nueva en la DB actual.
           try { await guardarFotoContenido(bytes); } catch (_) { blobsPendientes++; }
-          const actual = await leerFotoSoloIdb(id);
-          if (!actual && await guardarFoto(id, bytes)) perchas++;
+          if (await rescatarSlot(STORE, id, bytes) === "inserted") perchas++;
         } catch (_) {}
       }
 
@@ -596,9 +650,9 @@
         const bytes = porHash[hash];
         if (!hash || !bytes) continue;
         try {
-          const actual = await leerHashSoloIdb(hash);
-          if (!actual && !await guardarPorHash(hash, bytes)) blobsPendientes++;
-          else if (!actual) blobs++;
+          const estado = await rescatarSlot(STORE_BLOBS, hash, bytes);
+          if (estado === "inserted") blobs++;
+          else if (estado !== "exists") blobsPendientes++;
         } catch (_) { blobsPendientes++; }
       }
 
@@ -644,8 +698,7 @@
           // Conserva SIEMPRE la evidencia por su hash real; nunca confia en un
           // nombre de clave para decidir el contenido.
           try { await guardarFotoContenido(bytes); } catch (_) { blobsPendientes++; }
-          const actual = await leerFotoSoloIdb(id);
-          if (!actual && await guardarFoto(id, bytes)) perchas++;
+          if (await rescatarSlot(STORE, id, bytes) === "inserted") perchas++;
         } catch (_) {}
       }
 
@@ -657,9 +710,9 @@
           // Si la clave legacy estaba corrupta/mal rotulada, preserva bajo el
           // hash REAL y no perpetua una asociacion falsa.
           const objetivo = real || hash;
-          const actual = await leerHashSoloIdb(objetivo);
-          if (!actual && !await guardarPorHash(objetivo, bytes)) blobsPendientes++;
-          else if (!actual) blobs++;
+          const estado = await rescatarSlot(STORE_BLOBS, objetivo, bytes);
+          if (estado === "inserted") blobs++;
+          else if (estado !== "exists") blobsPendientes++;
         } catch (_) { blobsPendientes++; }
       }
 
@@ -748,11 +801,7 @@
              legacy que conservamos por seguridad. Primero blindamos esos bytes
              por hash; despues llenamos el slot por-id solo si esta vacio. */
           try { await guardarFotoContenido(dataUrl); } catch (_) { todoOk = false; }
-          const yaIdb = await leerFotoSoloIdb(id);
-          if (!yaIdb) {
-            const ok = await guardarFoto(id, dataUrl);
-            if (!ok) todoOk = false;
-          }
+          if (await insertarAusente(STORE, id, dataUrl) === "failed") todoOk = false;
         }
       }
       if (todoOk) localStorage.setItem(FLAG, "copy-only");

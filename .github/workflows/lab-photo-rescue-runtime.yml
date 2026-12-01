@@ -1,0 +1,27 @@
+name: Lab photo rescue runtime
+on:
+  push:
+    branches: [lab/photo-rescue-runtime-gate-1201]
+  pull_request:
+    branches: [lab/photo-rescue-proof-wiring-1201]
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.event_name == 'push' || github.head_ref == 'lab/photo-rescue-runtime-gate-1201'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check docs/idb-fotos.js
+      - name: Install isolated browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/f123-lab-browser" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/f123-lab-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Full module native RED and GREEN
+        run: NODE_PATH="$RUNNER_TEMP/f123-lab-browser/node_modules" node lab/v941-research/photo-rescue-runtime-native.test.cjs
