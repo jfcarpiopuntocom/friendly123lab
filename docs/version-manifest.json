@@ -121,7 +121,7 @@
     "./manifest.json": "sha256-743a5bb38267f5bfc683b81232d64227e5d6c6bec0dd3dd35856029da1db8923",
     "./dashboard-manifest.json": "sha256-c1847d560f60b8639d590ae6bf7dad29c6b1e88604cb3d4949d54e556a83f870",
     "./pwa-rescue.html": "sha256-51917debbf27e6c529869a2fa88764f1d04405b55823b265d547890c714a1967",
-    "./app-inline-01.min.js": "sha256-56b84e3fbd0b97d9faf95cd58f37044248ab8fe6c3ad43f59b0d6699cd758081",
+    "./app-inline-01.min.js": "sha256-103b6b8dbef5025c88597bfeedc75f726f699048eebd90d95f3afcb83d3f9ba6",
     "./commissions-by-person.js": "sha256-7d21c4a2f2a69d879dcddaa6712d1e8ea159aaad554670dbaf563b2d5bbc3a61",
     "./app-inline-02.min.js": "sha256-b47c0440ecc7c35d54332f9be3bf992b033114708bce3283cc523aebf8932588",
     "./app-inline-03.min.js": "sha256-8beb02b59eb92a2c483ffe2bef5a5dfc4aa9e73e3eabf749b34053884519c460",
