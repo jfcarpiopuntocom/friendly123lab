@@ -1,0 +1,66 @@
+name: Lab v941 L02 customer recency index
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l02-customer-recency.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Causal RED and indexed customer recency parity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 24b5dcd28f6dc18523801c9c56778d3da551474b 0920c4608de7d8937d0e6338178646b2f64c17f7
+          git checkout -b lab/live-v941-l02-customer-recency-1130 0920c4608de7d8937d0e6338178646b2f64c17f7
+          cp src/dashboard/dashboard-main.js "$RUNNER_TEMP/new.js"
+          git show 24b5dcd28f6dc18523801c9c56778d3da551474b:src/dashboard/dashboard-main.js > src/dashboard/dashboard-main.js
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='causal upper bound' lab/v941-research/l02-customer-recency.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$code" = 1
+          grep -F 'must avoid repeated sale identity reads' "$RUNNER_TEMP/red"
+          cp "$RUNNER_TEMP/new.js" src/dashboard/dashboard-main.js
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-dashboard-entry.cjs
+          node scripts/build-dashboard-entry.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 test/dashboard-values-v525.test.js test/dashboard-snapshot-guard-v524.test.js test/dashboard-v479-seven-microbugs.test.js test/dashboard-customer-editor-and-pdf-v518.test.js lab/v941-research/l02-customer-recency.property.test.cjs
+          node --expose-gc - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const p='src/dashboard/dashboard-main.js',before=cp.execFileSync('git',['show','24b5dcd28f6dc18523801c9c56778d3da551474b:'+p],{encoding:'utf8'}),after=fs.readFileSync(p,'utf8');
+          const now=Date.UTC(2026,10,30),clock=class extends Date{static now(){return now}};
+          function load(s){const a=s.indexOf(s.includes('  function nombreClienteNormalizado(')?'  function nombreClienteNormalizado(':'  function ventaEsDeCliente('),b=s.indexOf('  /* ---------------------------------------------------------------- VISTAS',a);return new Function('datos','Date',s.slice(a,b)+';return clientesConCompras()');}
+          const old=load(before),fresh=load(after),med=x=>x.slice().sort((a,b)=>a-b)[2];
+          for(const [customers,n,legacy] of [[100,10000,false],[1000,10000,false],[100,1000,true],[300,3000,true]]){
+            const clientes=Array.from({length:customers},(_,i)=>({id:'c'+i,nombre:'Customer '+i}));
+            const ventas=Array.from({length:n},(_,i)=>({clienteId:legacy?null:'c'+i%customers,clienteNombre:'Customer '+i%customers,fecha:'2026-11-29'}));
+            const input={clientes,ventas};assert.deepEqual(fresh(input,clock),old(input,clock));assert.ok(fresh(input,clock).every(c=>c.recencia===1));
+            const a=[],b=[];const time=f=>{global.gc();const t=performance.now();f(input,clock);return performance.now()-t};
+            for(let i=0;i<5;i++){if(i%2){b.push(time(fresh));a.push(time(old))}else{a.push(time(old));b.push(time(fresh))}}
+            console.log('RECENCY_BENCH',JSON.stringify({customers,n,legacy,before:med(a),after:med(b),a,b}));
+          }
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));const p2='dashboard-main.min.js';assert.equal(m.files['./'+p2],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p2)).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in docs/dashboard-main.min.js|docs/version-manifest.json) ;; *) echo "Unexpected file $p"; exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab L02: seal indexed customer recency manifest'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-l02-customer-recency-1130
+          git rev-parse HEAD
