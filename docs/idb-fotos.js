@@ -544,46 +544,49 @@
      aislamiento.js conserva la unica capacidad autorizada para leer esa DB
      antigua y devuelve solo {perchas, blobs}. Esta capa copia evidencia a la
      DB namespaced actual sin borrar la fuente ni pisar una foto actual. */
-  // Copy-only recovery: the read and add share one serialized transaction.
-  // Existing keys (even empty/undefined) are never overwritten by rescue.
+  // Copy-only: schedule requests inside the caller's transaction; ACK on commit.
+  function insertarSlotTx(tx, nombre, key, bytes, done) {
+    const store = tx.objectStore(nombre), blob = nombre === STORE_BLOBS;
+    const guard = fn => () => { try { fn(); } catch (_) { tx.abort(); } };
+    const check = () => {
+      const req = store.getKey(key);
+      req.onsuccess = guard(() => {
+        if (req.result === undefined) { store.add(bytes, key); done("inserted", bytes); }
+        else done(blob ? "conflict" : "exists");
+      });
+    };
+    if (!blob) return check();
+    const req = store.get(key);
+    req.onsuccess = guard(() => {
+      const observed = req.result;
+      if (observed === undefined) check();
+      else done(observed === bytes ? "exists" : "conflict", observed);
+    });
+  }
+
+  function actualizarProofRescate(db, hash, value) {
+    if (db !== dbActual) return;
+    if (typeof value === "string" && value) _recordarFotoIdbConfirmada(hash, value);
+    else _fotoBytesIdbConfirmados.delete(String(hash));
+  }
+
   async function insertarAusente(nombre, key, bytes) {
     let db = null, observed;
     try {
       db = await abrirDB();
       const status = await new Promise((resolve, reject) => {
         const tx = db.transaction(nombre, "readwrite");
-        const store = tx.objectStore(nombre);
-        let result = "exists";
+        let result;
         tx.oncomplete = () => resolve(result);
-        tx.onerror = () => reject(tx.error);
         tx.onabort = () => reject(tx.error || new Error("abortada"));
-        const add = () => {
-          try { store.add(bytes, key); observed = bytes; result = "inserted"; }
-          catch (err) { try { tx.abort(); } catch (_) {} reject(err); }
-        };
-        const checkKey = () => {
-          const req = store.getKey(key);
-          req.onsuccess = () => {
-            if (req.result === undefined) add();
-            else if (nombre === STORE_BLOBS) result = "conflict";
-          };
-        };
-        if (nombre === STORE_BLOBS) {
-          const req = store.get(key);
-          req.onsuccess = () => {
-            observed = req.result;
-            if (observed === undefined) checkKey();
-            else if (observed !== bytes) result = "conflict";
-          };
-        } else checkKey();
+        insertarSlotTx(tx, nombre, key, bytes, (estado, value) => {
+          result = estado; observed = value;
+        });
       });
-      if (nombre === STORE_BLOBS && db === dbActual) {
-        if (typeof observed === "string" && observed) _recordarFotoIdbConfirmada(key, observed);
-        else _fotoBytesIdbConfirmados.delete(String(key));
-      }
+      if (nombre === STORE_BLOBS) actualizarProofRescate(db, key, observed);
       return status;
     } catch (err) {
-      if (nombre === STORE_BLOBS && db === dbActual) _fotoBytesIdbConfirmados.delete(String(key));
+      if (nombre === STORE_BLOBS) actualizarProofRescate(db, key);
       invalidarSiConexionRota(db, err);
       return "failed";
     }
@@ -616,51 +619,25 @@
       db = await abrirDB();
       const result = await new Promise((resolve, reject) => {
         const tx = db.transaction([STORE, STORE_BLOBS], "readwrite");
-        const shelves = tx.objectStore(STORE), blobs = tx.objectStore(STORE_BLOBS);
         const proofs = [];
         let perchas = 0, blobsPendientes = 0, i = 0;
         tx.oncomplete = () => resolve({ perchas, blobsPendientes, proofs });
         tx.onabort = () => reject(tx.error || new Error("abortada"));
-        const guard = fn => () => {
-          try { fn(); } catch (err) {
-            try { tx.abort(); } catch (_) { reject(err); }
-          }
-        };
         function next() {
           if (i === rows.length) return;
           const [id, bytes] = rows[i++], hash = hashes.get(bytes);
-          const shelf = () => {
-            const req = shelves.getKey(id);
-            req.onsuccess = guard(() => {
-              if (req.result === undefined) { shelves.add(bytes, id); perchas++; }
+          insertarSlotTx(tx, STORE_BLOBS, hash, bytes, (estado, value) => {
+            if (estado === "conflict") blobsPendientes++;
+            proofs.push([hash, value]);
+            insertarSlotTx(tx, STORE, id, bytes, status => {
+              if (status === "inserted") perchas++;
               next();
             });
-          };
-          const req = blobs.get(hash);
-          req.onsuccess = guard(() => {
-            const value = req.result;
-            if (value !== undefined) {
-              if (value !== bytes) blobsPendientes++;
-              proofs.push([hash, value]);
-              shelf();
-            } else {
-              const key = blobs.getKey(hash);
-              key.onsuccess = guard(() => {
-                if (key.result === undefined) { blobs.add(bytes, hash); proofs.push([hash, bytes]); }
-                else { blobsPendientes++; proofs.push([hash, undefined]); }
-                shelf();
-              });
-            }
           });
         }
-        guard(next)();
+        next();
       });
-      if (db === dbActual) {
-        for (const [hash, value] of result.proofs) {
-          if (typeof value === "string" && value) _recordarFotoIdbConfirmada(hash, value);
-          else _fotoBytesIdbConfirmados.delete(String(hash));
-        }
-      }
+      for (const [hash, value] of result.proofs) actualizarProofRescate(db, hash, value);
       return result;
     } catch (err) {
       invalidarSiConexionRota(db, err);
