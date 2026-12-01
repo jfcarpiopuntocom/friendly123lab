@@ -2323,19 +2323,8 @@
     return [...map.values()].sort((a, b) => (a.mes < b.mes ? 1 : -1))
       .map((d) => ({ ...d, comision: +d.comision.toFixed(2), pendiente: +d.pendiente.toFixed(2) }));
   }
-  // Conteo global de ventas del mes actual, TODAS las ubicaciones (free-tier
-  // gating, 2026-07-15) — distinto de ventasMesAcumuladas (suma montos por
-  // una sola ubicacion, para comisiones). Usado para el tope de 100/mes.
-  function ventasCountMesGlobal() { return ventasActivas().filter((v) => esDelMesActual(v.fecha, v.relojDesfaseMs)).length; }
   function ventasMesAcumuladas(ubicacionId) {
     return ventasActivas().filter((v) => v.ubicacionId === ubicacionId && esDelMesActual(v.fecha, v.relojDesfaseMs)).reduce((a, v) => a + v.precioUnit * v.cantidad, 0);
-  }
-  /* BUG FIX (JFC/Belén 2026-09-03): al EDITAR una venta, el split se recalculaba
-     con ventasMesAcumuladas(), que ya incluye a la propia venta editada (vive en
-     el array) → el umbral de escala se contaba a sí mismo y la comisión salía mal.
-     Este acumulado EXCLUYE la venta en curso, que es lo correcto para el "previo". */
-  function ventasMesAcumuladasExcl(ubicacionId, ventaId) {
-    return ventasActivas().filter((v) => v.id !== ventaId && v.ubicacionId === ubicacionId && esDelMesActual(v.fecha, v.relojDesfaseMs)).reduce((a, v) => a + v.precioUnit * v.cantidad, 0);
   }
     /* ==========================================================================
      MOTOR DE TRATOS — una sola cuenta para todas las formas de repartir

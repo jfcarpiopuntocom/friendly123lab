@@ -1147,6 +1147,19 @@
   inputFoto.accept = 'image/*';
   inputFoto.setAttribute('capture', 'environment');
   inputFoto.style.display = 'none';
+  function preimagenFotoDe(id) {
+    try {
+      const cat = window.OCSync && window.OCSync.catalogoPropio ? window.OCSync.catalogoPropio() : null;
+      const actual = cat && Array.isArray(cat.ubicaciones)
+        ? cat.ubicaciones.find((x) => x && String(x.id) === String(id)) : null;
+      if (actual) return { expectedFotoHash: actual.fotoHash || null, expectedFotoRev: actual.fotoRev || null };
+    } catch (_) {}
+    if (typeof fotoPreimagenPorId !== 'undefined' && fotoPreimagenPorId &&
+        Object.prototype.hasOwnProperty.call(fotoPreimagenPorId, String(id))) {
+      return fotoPreimagenPorId[String(id)];
+    }
+    return null;
+  }
   inputFoto.addEventListener('change', () => {
     const file = inputFoto.files && inputFoto.files[0];
     const id = perchaFotoPendiente;
@@ -1163,19 +1176,7 @@
       try { return window.OCTienda && window.OCTienda.licenciaActual &&
         String(window.OCTienda.licenciaActual() || '') === cuadernoFoto; } catch (_) { return false; }
     };
-    const preimagenFoto = (() => {
-      try {
-        const cat = window.OCSync && window.OCSync.catalogoPropio ? window.OCSync.catalogoPropio() : null;
-        const actual = cat && Array.isArray(cat.ubicaciones)
-          ? cat.ubicaciones.find((x) => x && String(x.id) === String(id)) : null;
-        if (actual) return { expectedFotoHash: actual.fotoHash || null, expectedFotoRev: actual.fotoRev || null };
-      } catch (_) {}
-      if (typeof fotoPreimagenPorId !== 'undefined' && fotoPreimagenPorId &&
-          Object.prototype.hasOwnProperty.call(fotoPreimagenPorId, String(id))) {
-        return fotoPreimagenPorId[String(id)];
-      }
-      return null;
-    })();
+    const preimagenFoto = preimagenFotoDe(id);
     redimensionar(file, async (dataUrl) => {
       const ok = window.OCFotos ? await window.OCFotos.guardarFoto(id, dataUrl) : false;
       if (!ok) {
@@ -1249,19 +1250,7 @@
         try { return !!(window.OCTienda && window.OCTienda.licenciaActual &&
           String(window.OCTienda.licenciaActual() || '') === cuadernoRestore); } catch (_) { return false; }
       };
-      const preimagenRestore = (() => {
-        try {
-          const cat = window.OCSync && window.OCSync.catalogoPropio ? window.OCSync.catalogoPropio() : null;
-          const actual = cat && Array.isArray(cat.ubicaciones)
-            ? cat.ubicaciones.find((x) => x && String(x.id) === String(id)) : null;
-          if (actual) return { expectedFotoHash: actual.fotoHash || null, expectedFotoRev: actual.fotoRev || null };
-        } catch (_) {}
-        if (typeof fotoPreimagenPorId !== 'undefined' && fotoPreimagenPorId &&
-            Object.prototype.hasOwnProperty.call(fotoPreimagenPorId, String(id))) {
-          return fotoPreimagenPorId[String(id)];
-        }
-        return null;
-      })();
+      const preimagenRestore = preimagenFotoDe(id);
       try {
         const bytes = await window.OCFotos.leerPorHash(hash);
         if (!bytes || !mismoCuadernoRestore()) return;

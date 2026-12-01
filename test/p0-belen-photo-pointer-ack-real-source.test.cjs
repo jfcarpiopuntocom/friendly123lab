@@ -4,7 +4,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'../docs/vista-perchas.js'),'utf8');
-const start=source.indexOf("  inputFoto.addEventListener('change', () => {");
+const start=source.indexOf('  function preimagenFotoDe(id) {');
 const end=source.indexOf('  // ── un solo listener delegado',start);
 assert.ok(start>0&&end>start,'execute actual shelf photo capture handler');
 const block=source.slice(start,end);

@@ -11,8 +11,28 @@ const vm = require('node:vm');
 const {browser} = require('./helpers/browser.cjs');
 
 const source = fs.readFileSync(path.join(__dirname, '../docs/vista-perchas.js'), 'utf8').replace(/\r\n/g, '\n');
+const preimageStart = source.indexOf('  function preimagenFotoDe(id) {');
+const cameraStart = source.indexOf("  inputFoto.addEventListener('change', () => {", preimageStart);
+assert.ok(preimageStart > 0 && cameraStart > preimageStart, 'load the real shared preimage reader');
+const readPreimage = source.slice(preimageStart, cameraStart);
 const A = 'a'.repeat(64), B = 'b'.repeat(64), C = 'c'.repeat(64);
 const PHOTO = 'data:image/png;base64,' + Buffer.from('synthetic-belen-cas-e2e').toString('base64');
+
+test('photo preimage pairs come from one observed shelf or its own fallback entry', () => {
+  const read = new Function('window', 'fotoPreimagenPorId', 'id', readPreimage + '\nreturn preimagenFotoDe(id);');
+  for (const id of ['sample', 'toString', 'constructor', 0]) {
+    const cached = { expectedFotoHash: A, expectedFotoRev: 'older' };
+    const map = Object.create({ [String(id)]: cached });
+    const current = { id: String(id), fotoHash: B, fotoRev: 'latest' };
+    const from = ubicaciones => ({ OCSync: { catalogoPropio: () => ({ ubicaciones }) } });
+    assert.deepEqual(read(from([current, { ...current, fotoHash: C }]), map, id),
+      { expectedFotoHash: B, expectedFotoRev: 'latest' });
+    assert.equal(read(from([{ id: 'another-shelf', fotoHash: C }]), map, id), null);
+    Object.defineProperty(map, String(id), { value: cached });
+    assert.equal(read(from([]), map, id), cached);
+    assert.equal(read({ OCSync: { catalogoPropio() { throw Error('catalog unavailable'); } } }, map, id), cached);
+  }
+});
 
 async function backendFixture() {
   const w = browser();
@@ -79,7 +99,7 @@ test('Belén CAS #2 (inputFoto): concurrent A->C during photo resize/hash gets 4
   const {w, shelf, current} = await backendFixture();
   const observedA = current();
 
-  const start = source.indexOf("  inputFoto.addEventListener('change', () => {");
+  const start = preimageStart;
   const end = source.indexOf('  // ── un solo listener delegado', start);
   assert.ok(start > 0 && end > start);
 
@@ -137,7 +157,7 @@ test('Belén CAS #3 (vault-restore): sends CAS preimage, rejects null/non-ok ACK
   const start = source.indexOf("  document.addEventListener('click', async (e) => {");
   const end = source.indexOf("    // Cerrar carpeta", start);
   assert.ok(start > 0 && end > start);
-  const restoreBlock = source.slice(start, end) + '\n  });';
+  const restoreBlock = readPreimage + source.slice(start, end) + '\n  });';
 
   async function runRestore({responseOverride = null, switchShop = false, advanceToC = false} = {}) {
     let clickHandler = null, shop = 'F123-SYNT-BELEN', reloads = 0;
@@ -230,7 +250,7 @@ test('Belén CAS P0: missing observed photo preimage must never send an unguarde
 
   // (2) Camera takes a photo before catalog has a shelf preimage.
   // Keep bytes locally and warn, but never overwrite remote pointer blindly.
-  const cs=source.indexOf("  inputFoto.addEventListener('change', () => {");
+  const cs=preimageStart;
   const ce=source.indexOf('  // ── un solo listener delegado',cs);
   let cameraHandler,cameraDone;
   const cameraCalls=[],cameraAlerts=[];
@@ -270,7 +290,7 @@ test('Belén CAS P0: missing observed photo preimage must never send an unguarde
     fetch:async (...args)=>{vaultCalls.push(args);return{ok:true}},
     alert:s=>vaultAlerts.push(s),cargar:()=>{},console
   };
-  vm.runInNewContext(source.slice(vs,ve)+'\n  });',vm.createContext(vaultCtx));
+  vm.runInNewContext(readPreimage+source.slice(vs,ve)+'\n  });',vm.createContext(vaultCtx));
   await clickHandler({target:{closest:()=>({dataset:{vaultRestore:B}})},stopPropagation:()=>{}});
   assert.equal(vaultCalls.length,0,'vault must not PUT photoHash without a verified preimage');
   assert.equal(vaultAlerts.length,1);
