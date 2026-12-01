@@ -1,0 +1,27 @@
+name: Lab v941 customer recency native view
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-l02-customer-recency-native.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin d300f0fdc57f74461c0f02fbb0a29868754001a5
+          git checkout --detach d300f0fdc57f74461c0f02fbb0a29868754001a5
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p node_modules/tabulator-tables
+          npm pack tabulator-tables@6.3.1 --pack-destination "$RUNNER_TEMP" --silent
+          tar -xzf "$RUNNER_TEMP/tabulator-tables-6.3.1.tgz" -C node_modules/tabulator-tables --strip-components=1
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node --test --test-reporter=tap lab/v941-research/l02-customer-recency.browser.cjs
+          git diff --exit-code
