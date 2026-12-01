@@ -94,15 +94,25 @@ async function main(){
      peer.close();
      return {report,slots,stored,old,fresh};
     });
-    // guardarFotoContenido is still a put: preserving per-ID evidence can overwrite
-    // the same hash before the raw blob loop. Record this remaining counterexample,
-    // not a claim that the whole module is now immutable.
     eq(r.slots,['','undef',r.old],'presence incl empty and undefined');
     eq(r.report.perchas,1,'only absent slot filled');
-    eq(r.stored,r.old,'remaining content writer overwrites conflicting bytes');
-    eq(r.report.blobsPendientes,0,'remaining conflict hidden by earlier put');
+    eq(r.stored,r.fresh,'conflicting content retained');
+    eq(r.report.blobsPendientes,4,'three blocked blindages plus raw blob conflict');
    }finally{await context.close();}
-   console.log(JSON.stringify({engine,checks,nativeRaceFamilies:5,remainingContentPutCounterexample:true}));
+   // Public guardarPorHash still permits a mutable key across tabs. The
+   // rescue-only candidate deliberately does not rewrite the public contract.
+   const shared=await browser.newContext();
+   try{
+    const p=await shared.newPage(),q=await shared.newPage();
+    await Promise.all([p.goto(url),q.goto(url)]);
+    await Promise.all([p.addScriptTag({content:candidate}),q.addScriptTag({content:candidate})]);
+    const pair=await p.evaluate(async()=>{const a='data:image/jpeg;base64,b2xk',h=await OCFotos.hashDeDataUrl(a);return {a,h,ok:await OCFotos.guardarPorHash(h,a)};});
+    eq(pair.ok,true,'initial commit');
+    eq(await q.evaluate(async h=>OCFotos.guardarPorHash(h,'data:image/jpeg;base64,bmV3'),pair.h),true,'second public put');
+    const observation=await p.evaluate(async({h,a})=>{const stale=OCFotos.tieneFotoHashConfirmadoEnIdb(h,a),bytes=await OCFotos.leerPorHash(h);return {stale,changed:bytes!==a,revoked:!OCFotos.tieneFotoHashConfirmadoEnIdb(h,a)};},pair);
+    eq(observation,{stale:true,changed:true,revoked:true},'remaining cross-tab stale proof counterexample');
+   }finally{await shared.close();}
+   console.log(JSON.stringify({engine,checks,nativeRaceFamilies:5,rescueContentConflictPreserved:true,publicPutWitness:true}));
   }finally{await browser.close();}
  }
  }finally{await new Promise(r=>server.close(r));}
