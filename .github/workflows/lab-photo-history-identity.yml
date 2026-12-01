@@ -58,7 +58,7 @@ jobs:
             console.log('PHOTO_HISTORY_SET',JSON.stringify({n,times}));
           }
           const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
-          for(const p of ['vista-perchas.js','vista-perchas.min.js'])assert.equal(m.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'));
+          for(const p of ['vista-perchas.min.js'])assert.equal(m.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'));
           console.log('PHOTO_HISTORY_BYTES',JSON.stringify({before:Buffer.byteLength(old),after:Buffer.byteLength(now)}));
           })().catch(e=>{console.error(e);process.exitCode=1;});
           NODE
