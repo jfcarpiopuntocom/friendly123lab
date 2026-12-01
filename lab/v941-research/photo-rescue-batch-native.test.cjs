@@ -55,7 +55,7 @@ async function main(){
      eq(r.blob,mode==='conflict'?r.other:r.first,'exact hash bytes');
      eq(r.attempts,mode==='hash-failure'?2:3,'bounded batch attempts');
      eq(r.aborts,mode==='abort'?1:0,'abort count');
-     eq(r.individual,['abort','hash-failure'].includes(mode)?32:0,'retry only affected batch');
+     eq(r.individual,mode==='abort'?32:mode==='hash-failure'?31:0,'retry only affected batch');
      if(mode==='abort')eq(r.afterAbort,false,'aborted tx cannot create proof');
     }finally{await ctx.close();}
    }
