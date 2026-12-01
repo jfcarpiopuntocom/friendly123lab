@@ -21,7 +21,7 @@
         <button data-audit-reset type="button" style="${style}font-weight:700;">${text.reset}</button>
       </div><p style="font-size:14px;margin:10px 0;">${text.note}</p>
       <div data-audit-results aria-live="polite"></div></div>`;
-    const money=n=>new Intl.NumberFormat(es?'es-EC':'en-US',{style:'currency',currency:'USD'}).format(n/100);
+    const currency=new Intl.NumberFormat(es?'es-EC':'en-US',{style:'currency',currency:'USD'}),money=n=>currency.format(n/100);
     function paint(){
       const r=root.OCSalesAudit.report(host._salesAuditRows,{...prior,timeZone:options.timeZone});host._salesAuditReport=r;
       const pairs=[[text.net,r.netCents],[text.cash,r.cashCents],[text.credit,r.creditCents],[text.nonCash,r.nonCashCents],[text.unspecified,r.unspecifiedCents],[text.returns,r.returnedCents]];
