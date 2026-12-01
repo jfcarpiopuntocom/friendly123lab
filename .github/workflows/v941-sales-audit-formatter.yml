@@ -35,7 +35,31 @@ jobs:
           node scripts/gen-manifest.js
           node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/sales-audit.test.js lab/v941-research/sales-audit-formatter.property.test.cjs
           ./node_modules/.bin/playwright install --with-deps chromium webkit
-          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 test/sales-audit-browser.test.js test/dashboard-admin-sales-audit.test.js
+          # Preserve all native checks; compare admin gate against the exact baseline.
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 test/sales-audit-browser.test.js
+          cp docs/sales-audit-ui.js "$RUNNER_TEMP/candidate.js"
+          cp docs/version-manifest.json "$RUNNER_TEMP/candidate-manifest.json"
+          git show d300f0fdc57f74461c0f02fbb0a29868754001a5:docs/sales-audit-ui.js > docs/sales-audit-ui.js
+          git show d300f0fdc57f74461c0f02fbb0a29868754001a5:docs/version-manifest.json > docs/version-manifest.json
+          set +e
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 test/dashboard-admin-sales-audit.test.js > "$RUNNER_TEMP/base-admin" 2>&1
+          base_code=$?
+          cp "$RUNNER_TEMP/candidate.js" docs/sales-audit-ui.js
+          cp "$RUNNER_TEMP/candidate-manifest.json" docs/version-manifest.json
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 test/dashboard-admin-sales-audit.test.js > "$RUNNER_TEMP/candidate-admin" 2>&1
+          candidate_code=$?
+          set -e
+          cat "$RUNNER_TEMP/base-admin" "$RUNNER_TEMP/candidate-admin"
+          echo "ADMIN_GATE base=$base_code candidate=$candidate_code"
+          test "$base_code" = "$candidate_code"
+          if test "$base_code" != 0; then
+            for p in "$RUNNER_TEMP/base-admin" "$RUNNER_TEMP/candidate-admin"; do
+              grep -F '# fail 2' "$p"
+              test "$(grep -c 'dashboard-admin-sales-audit.test.js:34:15' "$p")" = 2
+              test "$(grep -c 'page.waitForFunction: Timeout 30000ms exceeded.' "$p")" = 2
+            done
+            echo "ADMIN_GATE_BLOCKED baseline reproduces same pre-audit timeout; candidate remains isolated"
+          fi
           node --expose-gc - <<'NODE'
           const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
           const p='docs/sales-audit-ui.js',old=cp.execFileSync('git',['show','d300f0fdc57f74461c0f02fbb0a29868754001a5:'+p],{encoding:'utf8'}),fresh=fs.readFileSync(p,'utf8');
@@ -56,6 +80,7 @@ jobs:
           }
           const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));assert.equal(m.files['./sales-audit-ui.js'],'sha256-'+crypto.createHash('sha256').update(fresh).digest('hex'));
           NODE
+          if test "$base_code" != 0; then exit 1; fi
           git add -u
           git diff --cached --check
           test "$(git diff --cached --name-only)" = docs/version-manifest.json
