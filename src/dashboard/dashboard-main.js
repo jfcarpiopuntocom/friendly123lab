@@ -1123,7 +1123,7 @@
       var obs = v._obligations || [];
       if (!obs.length) obs = [{ payeeId: v.promotoraId || v.asociadoNombre || "", dueCents: Math.round(cmPendienteVenta(v) * 100) }];
       obs.forEach(function (o) {
-        var key = [v.mes || "", v.ubicacionId || v.ubicacionNombre || "", o.payeeId || ""].join("|");
+        var key = JSON.stringify([v.mes || "", v.ubicacionId || v.ubicacionNombre || "", o.payeeId || ""].map(String));
         var row = groups[key] || (groups[key] = { payeeId: o.payeeId || null, ubicacionId: v.ubicacionId || "", dueCents: 0, paidCents: 0, heldCents: 0 });
         row.dueCents += Number(o.dueCents) || 0;
         row.paidCents += (Number(o.paidCents) || 0) * (o.signedAmountCents < 0 ? -1 : 1);
