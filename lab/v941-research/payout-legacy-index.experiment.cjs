@@ -15,7 +15,7 @@ function buildCandidate(source) {
     '        for (const p of evidence) {',
     '          if (!p || p.status !== "paid" || !Array.isArray(p.items)) continue;',
     '          for (const it of p.items) {',
-    '            if (!it || typeof it !== "object") { evidenceKeys = null; break; }',
+    '            if (!it || typeof it !== "object" || [it.kind,it.sourceId,it.payeeId].some(x => x != null && !["string","number","boolean"].includes(typeof x))) { evidenceKeys = null; break; }',
     '            evidenceKeys.add(key(it.kind, it.sourceId, it.payeeId));',
     '          }',
     '          if (evidenceKeys === null) break;',
@@ -50,12 +50,33 @@ function run(source, assert) {
   const conflict={sales:[{id:"s",fecha:"2026-11-01",ubicacionId:"r",promotoraId:"p",liquidada:true,split:{montoComisionSocio:10}}],payouts:[{id:"a",opId:"x",status:"paid",amountCents:100,items:[{kind:"sale",sourceId:"other",payeeId:"p",amountCents:100}]}],payoutConflicts:[{key:"x",records:[{id:"b",opId:"x",status:"paid",amountCents:100,items:[{kind:"sale",sourceId:"s",payeeId:"p",amountCents:100}]}]}],month:"2026-11"};
   assert(a.buildObligations(conflict)[0].paidCents===0,"conflict legacy must not be counted");
   assert(JSON.stringify(a.buildObligations(conflict))===JSON.stringify(b.buildObligations(conflict)),"conflict differential");
+  const variants=[
+    {...conflict,payoutConflicts:[],payouts:[]},
+    {...conflict,payoutConflicts:[],payouts:[{...conflict.payouts[0],status:"voided",items:[null]}]},
+    {...conflict,payoutConflicts:[],payouts:[{...conflict.payouts[0],items:[{kind:"sale",sourceId:"s",payeeId:"different",amountCents:100}]}]},
+    {...conflict,payoutConflicts:[],sales:[{...conflict.sales[0],id:"s|x",promotoraId:"p|q"}]},
+    {...conflict,payoutConflicts:[],sales:[{...conflict.sales[0],anulada:true,anuladaEn:"2026-11-03"}],payouts:[{...conflict.payouts[0],items:[{kind:"adjustment",sourceId:"void-recovery:s",voidSourceId:"s",payeeId:"p",amountCents:100}]}]},
+    {...conflict,payoutConflicts:[],sales:[{...conflict.sales[0],liquidada:false}]},
+    {...conflict,payoutConflicts:[],payouts:[{...conflict.payouts[0],items:[{kind:"sale",sourceId:"s",payeeId:"p",amountCents:100},{kind:"sale",sourceId:{bad:1},payeeId:"p",amountCents:100}]}]}
+  ];
+  function outcome(m,v) { try {return {ok:m.buildObligations(v)}} catch(e){return {error:e.name,message:e.message}} }
+  for(const [i,v] of variants.entries()) assert(JSON.stringify(outcome(a,v))===JSON.stringify(outcome(b,v)),"fixed witness "+i);
+  assert(outcome(a,variants[1]).error==="TypeError","historical malformed record witness");
+  function measured(s,f) {
+    const counter={count:0},m={exports:{}},marker="function key(kind, id, payeeId) {";
+    if(s.split(marker).length!==2) throw Error("key source drift");
+    new Function("module","globalThis","counter",s.replace(marker,marker+" counter.count++;"))(m,{},counter);
+    return {output:m.exports.buildObligations(f),count:counter.count};
+  }
+  const countFixture=fixture(1000,42),oldCount=measured(source,countFixture),newCount=measured(buildCandidate(source),countFixture);
+  assert(JSON.stringify(oldCount.output)===JSON.stringify(newCount.output),"count parity");
+  assert(oldCount.count>20*newCount.count,"causal reduction");
   const samples={baseline:[],candidate:[]};
   const expected=JSON.stringify(a.buildObligations(f));
   for(let i=0;i<3;i++) for(const [name,m] of (i%2?[["candidate",b],["baseline",a]]:[["baseline",a],["candidate",b]])) {
     const t=Date.now(), result=m.buildObligations(f); samples[name].push(Date.now()-t);
     assert(JSON.stringify(result)===expected,"benchmark parity");
   }
-  return {histories:1200,sales:f.sales.length,adjustments:f.adjustments.length,items:f.payouts[0]?.items.length,samples};
+  return {histories:1200,fixedWitnesses:variants.length,keyCalls:[oldCount.count,newCount.count],sales:f.sales.length,adjustments:f.adjustments.length,items:f.payouts[0]?.items.length,samples};
 }
 console.log(JSON.stringify(run(source,(ok,m)=>assert.ok(ok,m)),null,2));
