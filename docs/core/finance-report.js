@@ -33,8 +33,14 @@
       for(const key of keys)put(key,copies);
       return true;
     }
-    for(const v of anonymous)if(!place([v]))return null;
-    for(const g of groups.values())if(!place(g.repeats||[g.first]))return null;
+    try{
+      for(const v of anonymous)if(!place([v]))return null;
+      for(const g of groups.values())if(!place(g.repeats||[g.first]))return null;
+    }catch(error){
+      // A skipped legacy record can reject eager scope coercion. Keep the original traversal.
+      if(!(error instanceof TypeError))throw error;
+      return null;
+    }
     return buckets;
   }
   function build(input, events) {
