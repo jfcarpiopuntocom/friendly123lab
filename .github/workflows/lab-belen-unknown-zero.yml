@@ -1,0 +1,38 @@
+name: Belén confirmed zero visibility gate
+on:
+  push:
+    branches: [lab/belen-v946-unknown-commission-1201]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: f24c61076f4618142b2cf208b490521c44c40599
+          path: product-fixture
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly123workshop
+          ref: 46af07e9b78fe8233d991820523a15738d4fc829
+          path: workshop-fixture
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct exact frozen sources and run RED/GREEN
+        shell: bash
+        run: |
+          set -euo pipefail
+          P="$PWD/product-fixture"
+          W="$PWD/workshop-fixture/projects/belen-v946-combined-20261201"
+          git -C "$P" apply --unidiff-zero "$W/candidate.patch"
+          node "$W/relevo-commissions-injerto.cjs" "$P"
+          CANDIDATE_DIR="$P" node --test lab/v941-research/belen-unknown-zero.test.cjs
