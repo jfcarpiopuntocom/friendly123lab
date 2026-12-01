@@ -195,11 +195,17 @@
   function pintarFotosPerchas(perchas, estaCarga) {
     const seccion = $('vista-perchas'), grid = $('vp-grid');
     if (estaCarga !== cargaEnCurso || !seccion || !seccion.classList.contains('activa') || !grid) return;
-    const visuales = grid.querySelectorAll('[data-vp-foto-visual]');
+    const nodos = grid.querySelectorAll('[data-vp-foto-visual]'), visuales = new Map();
+    let cursor = 0;
     perchas.forEach((u) => {
       const foto = getFoto(u.id);
       if (!foto) return;
-      const visual = Array.from(visuales).find((el) => el.dataset.vpFotoVisual === String(u.id));
+      const id = String(u.id);
+      while (!visuales.has(id) && cursor < nodos.length) {
+        const el = nodos[cursor++], key = el.dataset.vpFotoVisual;
+        if (!visuales.has(key)) visuales.set(key, el);
+      }
+      const visual = visuales.get(id);
       if (!visual) return;
       if (visual.tagName === 'IMG') { visual.src = foto; return; }
       const img = document.createElement('img');
