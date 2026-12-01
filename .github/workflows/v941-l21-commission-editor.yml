@@ -29,6 +29,7 @@ jobs:
           node scripts/build-app-entry.cjs --check
           node scripts/build-min-scripts.cjs --check
           node scripts/gen-manifest.js
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
           node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 test/comision-percha-propia.test.js test/comisiones-ui-fijacion-2026-10-08.test.js test/commissions-layout.test.js test/commissions-money-ux-v448.test.js test/p0-commissions-management-disclosure.test.cjs lab/v941-research/l21-commission-editor.property.test.cjs lab/v941-research/h6-bounded-hash.property.test.cjs
           node - <<'NODE'
           const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
