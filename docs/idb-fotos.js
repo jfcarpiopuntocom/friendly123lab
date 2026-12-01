@@ -275,21 +275,20 @@
   // v449: export forense read-only del almacen content-addressed completo.
   // Conserva hash -> bytes aunque el puntero de una percha ya se haya perdido.
   // NO intenta asociar hashes huerfanos a ninguna percha.
+  function completarBlobsLegacy(out, conservar) {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith("f123_fotoblob_")) continue;
+        const hash = k.slice("f123_fotoblob_".length);
+        const dataUrl = localStorage.getItem(k);
+        if (dataUrl && (!conservar || !out[hash])) out[hash] = dataUrl;
+      }
+    } catch (_) {}
+    return out;
+  }
   async function leerTodosPorHash() {
-    if (!SOPORTADO) {
-      const out = {};
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.indexOf("f123_fotoblob_") === 0) {
-            const hash = k.slice("f123_fotoblob_".length);
-            const dataUrl = localStorage.getItem(k);
-            if (dataUrl) out[hash] = dataUrl;
-          }
-        }
-      } catch (_) {}
-      return out;
-    }
+    if (!SOPORTADO) return completarBlobsLegacy({}, false);
     try {
       const db = await abrirDB();
       return await new Promise((resolve, reject) => {
@@ -300,41 +299,16 @@
         req.onsuccess = (e) => {
           const cursor = e.target.result;
           if (cursor) { out[String(cursor.key)] = cursor.value; cursor.continue(); }
-          else {
-            /* Port adapter, fail-safe: IndexedDB disponible NO implica que sea
-               el unico lugar donde haya evidencia. Una sesion antigua pudo dejar
-               blobs content-addressed en localStorage; se fusionan sin borrar ni
-               pisar lo que IDB ya conoce. */
-            try {
-              for (let i = 0; i < localStorage.length; i++) {
-                const k = localStorage.key(i);
-                if (!k || k.indexOf("f123_fotoblob_") !== 0) continue;
-                const hash = k.slice("f123_fotoblob_".length);
-                const dataUrl = localStorage.getItem(k);
-                if (dataUrl && !out[hash]) out[hash] = dataUrl;
-              }
-            } catch (_) {}
-            resolve(out);
-          }
+          else resolve(completarBlobsLegacy(out, true));
         };
         req.onerror = () => reject(req.error);
       });
     } catch (err) {
       console.error("[idb-fotos] leerTodosPorHash:", err);
-      const out = {};
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.indexOf("f123_fotoblob_") === 0) {
-            const hash = k.slice("f123_fotoblob_".length);
-            const dataUrl = localStorage.getItem(k);
-            if (dataUrl) out[hash] = dataUrl;
-          }
-        }
-      } catch (_) {}
-      return out;
+      return completarBlobsLegacy({}, false);
     }
   }
+
   // Guarda una foto por su hash y DEVUELVE el hash — atajo para quien captura.
   async function guardarFotoContenido(dataUrl) {
     const hash = await hashDeDataUrl(dataUrl);
