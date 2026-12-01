@@ -1,0 +1,55 @@
+name: Lab v941 local liquidation reuse
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-local-liquidation-reuse.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Causal RED and real projection parity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin 0352dc1858ad321c088a50bd2c22e347b0d49a83 9fac529bf62a7715146dd3707008a4422f76ae94
+          git checkout -b lab/live-v941-local-liquidation-reuse-1201 9fac529bf62a7715146dd3707008a4422f76ae94
+          cp src/dashboard/dashboard-main.js "$RUNNER_TEMP/new.js"
+          git show 0352dc1858ad321c088a50bd2c22e347b0d49a83:src/dashboard/dashboard-main.js > src/dashboard/dashboard-main.js
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='computed exactly once' lab/v941-research/l02-local-liquidation.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$code" = 1
+          grep -F 'must compute local commission projection once' "$RUNNER_TEMP/red"
+          grep -F '101 !== 1' "$RUNNER_TEMP/red"
+          cp "$RUNNER_TEMP/new.js" src/dashboard/dashboard-main.js
+          npm ci --ignore-scripts --no-audit --no-fund
+          cat package.json
+          ls scripts/build* 
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          L02_BENCH=1 node --expose-gc --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 lab/v941-research/l02-local-liquidation.property.test.cjs test/p0-c197-opera-dashboard-hotpath.test.cjs test/p0-dashboard-safari-owner-fallback.test.cjs test/p0-dashboard-safari-central-owner-parity.test.cjs test/dashboard-d3-cuanto-me-dejo.test.js
+          node - <<'NODE'
+          const fs=require('fs'),crypto=require('crypto'),assert=require('assert/strict'),m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          const p='dashboard-main.min.js';assert.equal(m.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do case "$p" in docs/dashboard-main.min.js|docs/version-manifest.json) ;; *) echo "Unexpected file $p"; exit 1;; esac; done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: regenerate verified local liquidation bundle'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-local-liquidation-reuse-1201
+          git rev-parse HEAD
