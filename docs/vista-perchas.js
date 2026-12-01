@@ -603,13 +603,13 @@
             return r && r.fotoHash ? String(r.fotoHash) : null;
           },
           historyHashes: async (id) => {
-            const k = String(id), out = [];
+            const k = String(id), out = new Set();
             /* Prioridad: Yjs actual/historico; despues checkpoints locales
                validos, todos ligados al MISMO shelf id. Nunca escanear productos. */
             (hist[k] || []).slice().reverse().concat(histCheckpoints[k] || []).forEach((h) => {
-              h = String(h || ''); if (h && out.indexOf(h) < 0) out.push(h);
+              h = String(h || ''); if (h) out.add(h);
             });
-            return out;
+            return [...out];
           },
           readPerId: async (id) => {
             const k = String(id);
