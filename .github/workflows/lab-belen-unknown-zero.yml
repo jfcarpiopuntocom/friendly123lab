@@ -36,3 +36,8 @@ jobs:
           git -C "$P" apply --unidiff-zero "$W/candidate.patch"
           node "$W/relevo-commissions-injerto.cjs" "$P"
           CANDIDATE_DIR="$P" node --test lab/v941-research/belen-unknown-zero.test.cjs
+      - name: Install browser dependencies from pinned LAB lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Native DOM gate
+        run: CANDIDATE_DIR="$PWD/product-fixture" node --test lab/v941-research/belen-unknown-zero.browser.test.cjs
