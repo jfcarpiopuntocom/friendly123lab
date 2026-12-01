@@ -42,6 +42,8 @@ function classify(core, receipts, input) {
   // This intentionally does not infer causality from current state.
   if(input.complete!==true)return pending("missing-context");
   if((input.payoutConflicts||[]).length||(input.payoutQuarantine||[]).length)return block("unresolved-evidence");
+  const pre=input.payouts||[];
+  if(!Array.isArray(pre)||pre.some(p=>!p||byId.has(p.id)||byOp.has(p.opId)))return block("context-overlap");
   const base=core.buildObligations(input);
   const capacity=new Map();
   for(const o of base){
@@ -62,11 +64,14 @@ function classify(core, receipts, input) {
     if(BigInt(it.amountCents)>capacity.get(k))return block("credit-exceeds-obligation");
     if(!reversed.has(p.id))used.set(k,BigInt(it.amountCents));
   }
-  const rows=base.map(o=>{
+  const expected=base.map(o=>{
     const k=JSON.stringify([o.locationId,o.kind,o.sourceId,o.payeeId]);
-    const amount=used.get(k)||0n;
-    return {...o,dueCents:o.dueCents+Number(amount)};
+    return o.dueCents+Number(used.get(k)||0n);
   });
+  // The actual projector remains the source of every field, not a hybrid row.
+  const rows=core.buildObligations({...input,payouts:pre.concat([...byId.values()])});
+  if(rows.length!==base.length||rows.some((o,i)=>o.kind!==base[i].kind||o.sourceId!==base[i].sourceId||
+     o.payeeId!==base[i].payeeId||o.locationId!==base[i].locationId||o.dueCents!==expected[i]))return block("projection-mismatch");
   return {state:"ready",reason:null,rows};
 }
 function run(core,check) {
@@ -80,7 +85,7 @@ function run(core,check) {
    for(const [records,expected] of [[[], -n*100],[[x],0],[[x,x],0],[[x,r],-n*100],[[r,x],-n*100],[[r,x,r,x],-n*100]]){
      const actual=classify(core,records,f);
      check(actual.state==="ready"&&actual.rows[0].dueCents===expected,"credit/reversal oracle");
-     check(core.buildObligations({...f,payouts:records})[0].dueCents===expected,"parity with real projection");
+     check(JSON.stringify(core.buildObligations({...f,payouts:records}))===JSON.stringify(actual.rows),"all-field parity with real projection");
      histories++;
    }
    check(classify(core,[r],f).state==="pending","reverse before original");
@@ -100,6 +105,8 @@ function run(core,check) {
  const f=fixture(10),x=p(10);
  check(classify(core,[x],{...f,adjustments:[]}).state==="pending","missing source");
  check(classify(core,[x],{...f,payoutQuarantine:[{record:x}]}).state==="blocked","quarantine");
+ check(classify(core,[x],{...f,payouts:[x]}).state==="blocked","overlapping causal baseline");
+ check(classify(core,[x],{...f,adjustments:[{...f.adjustments[0],liquidada:true}]}).state==="pending","already settled legacy flag is not causal evidence");
  return {histories,invalid,amountCases:300,redReversal:true,scope:"single known negative obligation; no runtime change"};
 }
 console.log(JSON.stringify(run(core,(v,m)=>assert.ok(v,m)),null,2));
