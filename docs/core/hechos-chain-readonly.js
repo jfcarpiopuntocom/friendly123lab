@@ -16,15 +16,15 @@
   async function verificarCadenas(lista) {
     // The adapter caller is authorized first. This validator only checks that
     // local fact bytes are internally consistent; hash chain != license proof.
-    if (!Array.isArray(lista)) return Promise.resolve(rechazar("sin lectura de hechos"));
+    if (!Array.isArray(lista)) return rechazar("sin lectura de hechos");
     var grupos = Object.create(null);
     for (var i = 0; i < lista.length; i++) {
       var h = lista[i], origen = h && h.instanceId;
       if (!origen || typeof h.id !== "string" || h.id.indexOf(origen + "-") !== 0)
-        return Promise.resolve(rechazar("identidad invalida"));
+        return rechazar("identidad invalida");
       var sec = Number(h.id.slice(origen.length + 1));
       if (!Number.isSafeInteger(sec) || sec < 1)
-        return Promise.resolve(rechazar("secuencia invalida"));
+        return rechazar("secuencia invalida");
       (grupos[origen] || (grupos[origen] = [])).push({ h: h, sec: sec });
     }
     var autores = Object.keys(grupos);
@@ -33,8 +33,8 @@
       var previo = "", esperado = 1;
       for (var k = 0; k < filas.length; k++) {
         var f = filas[k];
-        if (f.sec !== esperado) return Promise.resolve(rechazar("hueco de secuencia"));
-        if (f.h.hashPrevio !== previo) return Promise.resolve(rechazar("enlace de hash roto"));
+        if (f.sec !== esperado) return rechazar("hueco de secuencia");
+        if (f.h.hashPrevio !== previo) return rechazar("enlace de hash roto");
         previo = f.h.hash; esperado++;
       }
     }
