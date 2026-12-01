@@ -1,0 +1,17 @@
+name: Lab photo rescue atomic all
+on:
+  push:
+    branches: [lab/photo-rescue-atomic-all-1201]
+permissions:
+  contents: read
+jobs:
+  experiments:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node lab/v941-research/photo-rescue-atomic-all.experiment.cjs
+      - run: node lab/v941-research/photo-rescue-proof-tristate.experiment.cjs
