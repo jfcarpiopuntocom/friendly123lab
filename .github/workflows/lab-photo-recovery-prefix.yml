@@ -1,0 +1,48 @@
+name: Lab photo recovery prefix
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/lab-photo-recovery-prefix.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Causal read-count RED and stable-port equivalence
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin ba17d77fc30b2bc88f2207ecb309c0cdc37429c0 5ea1ce6d680396500bcd684ddb532bb9c6eac259
+          git checkout --detach 5ea1ce6d680396500bcd684ddb532bb9c6eac259
+          cp docs/application/recover-shelf-photo.js "$RUNNER_TEMP/candidate.js"
+          git show ba17d77fc30b2bc88f2207ecb309c0cdc37429c0:docs/application/recover-shelf-photo.js > docs/application/recover-shelf-photo.js
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='stop reading at' lab/v941-research/photo-recovery-prefix.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$rc" = 1
+          grep -F 'do not read superseded history blobs' "$RUNNER_TEMP/red"
+          grep -F '2001 !== 1' "$RUNNER_TEMP/red"
+          cp "$RUNNER_TEMP/candidate.js" docs/application/recover-shelf-photo.js
+          node --test --test-reporter=tap test/recover-shelf-photo-ports.test.js test/shelf-photo-policy-hex.test.js lab/v941-research/photo-recovery-prefix.property.test.cjs
+          node - <<'NODE'
+          const cp=require('node:child_process'),assert=require('node:assert/strict'),policy=require('./docs/core/shelf-photo-policy.js');
+          const before=new Function('module','require',cp.execFileSync('git',['show','ba17d77fc30b2bc88f2207ecb309c0cdc37429c0:docs/application/recover-shelf-photo.js'],{encoding:'utf8'})+';return module.exports')({exports:{}},()=>policy).recoverShelfPhoto;
+          const after=require('./docs/application/recover-shelf-photo.js').recoverShelfPhoto;
+          (async()=>{for(const n of [100,1000,10000])for(const first of [0,Math.floor(n/2),n]){
+            const ids=Array.from({length:n+1},(_,i)=>'h'+i),samples={before:[],after:[]};
+            for(let i=0;i<5;i++)for(const [label,fn] of i%2?[['after',after],['before',before]]:[['before',before],['after',after]]){
+              let reads=0;const ports={currentMappedHash:async()=>ids[0],historyHashes:async()=>ids.slice(1),readByHash:async h=>{reads++;return h===ids[first]?'BYTES':null;},readSyncByHash:async()=>{reads++;return null;},setPointer:async()=>true};
+              const t=performance.now(),r=await fn({id:'s'},ports),ms=performance.now()-t;
+              assert.equal(r.pointerHash,ids[first]);assert.equal(r.displayBytes,'BYTES');samples[label].push({ms,reads});
+            }
+            console.log('PHOTO_PREFIX',JSON.stringify({n,first,samples}));
+          }})().catch(e=>{console.error(e);process.exitCode=1;});
+          NODE
+          git diff --exit-code
