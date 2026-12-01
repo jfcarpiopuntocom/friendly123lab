@@ -2783,8 +2783,13 @@
        no se reaplica un porcentaje: si alguien corrigio una comision en
        retrospectiva, este total ya la trae corregida. */
     var mesActual = mesLocalDe(ahora);
-    var liqPorPercha = {};
+    var liqPorPercha = {}, filasPorPercha = new Map();
     cmFilasDesde({ ventas: ventas, ajustesComision: e.ajustesComision || [], perchas: e.ubicaciones || [], payoutObligations: _ledgerObs }, mesActual).forEach(function (v) {
+      if (_ledgerCore) {
+        var key = String(v.ubicacionId || "");
+        if (!filasPorPercha.has(key)) filasPorPercha.set(key, []);
+        filasPorPercha.get(key).push(v);
+      }
       if (v.comisionPct == null) return;              /* percha propia: no reparte */
       var id = v.ubicacionId || "";
       if (!liqPorPercha[id]) liqPorPercha[id] = {
@@ -2811,7 +2816,7 @@
       if (_ledgerCore) {
         var _dueC = _ledgerDueRackMes[mesActual + "|" + String(g.ubicacionId || "")] || 0;
         g.stillDue = +_ledgerCore.money(_dueC).toFixed(2);
-        g.payoutBalances = cmSaldos(cmFilasDesde({ ventas: ventas, ajustesComision: e.ajustesComision || [], perchas: e.ubicaciones || [], payoutObligations: _ledgerObs }, mesActual).filter(function (v) { return String(v.ubicacionId || "") === String(g.ubicacionId || ""); }));
+        g.payoutBalances = cmSaldos(filasPorPercha.get(String(g.ubicacionId || "")) || []);
         g.ajustes = (e.ajustesComision || []).filter(function (a) { return String(a.ubicacionId || "") === String(g.ubicacionId || "") && mesLocalDe(a.fecha) === mesActual; });
         g.held = _ledgerCore.money(_ledgerHeldRackMes[mesActual + "|" + String(g.ubicacionId || "")] || 0);
         g.paymentConflicts = (e.payoutConflicts || []).filter(function(c){return c.records.some(function(p){return String(p.locationId)===String(g.ubicacionId) && p.period===mesActual;});});
