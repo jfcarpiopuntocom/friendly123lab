@@ -56,14 +56,17 @@ test("500 histories, six views, two languages: projection unchanged and positive
 });
 test("same app renderer preserves tiles and hides only verified zero detail",()=>{
  const s=fs.readFileSync(path.join(root,"src/app/app-inline-01.js"),"utf8"),a=s.indexOf("function resumenComisionesGlobalHtml(sales){"),b=s.indexOf("function filtrarComisionesGlobal(valor){",a);assert(a>=0&&b>a);
- function render(core,lang,group){
+ function render(core,lang,group,input=sales){
   const ctx={window:{OCCommissionHistory:core,_ocComHistoryGroup:group,_ocComOmitirFiltros:true},document:{documentElement:{lang},getElementById:()=>null},fmtMoney:v=>"$"+Number(v).toFixed(2),escHtml:v=>String(v??""),flechaComisionHtml:()=>"<i>arrow</i>"};
   vm.runInNewContext(s.slice(a,b)+";this.render=resumenComisionesGlobalHtml;",ctx);
-  return ctx.render(sales);
+  return ctx.render(input);
  }
  const tiles=html=>Array.from(html.matchAll(/class="tag-card ventana-estado"[^>]*>\s*<div class="rotulo">[^<]*<\/div><div class="cifra">([^<]*)<\/div>/g),m=>m[1]);
  for(const group of ["total","producto"])for(const lang of ["en","es"]){
-  const a=render(old,lang,group),b=render(fixed,lang,group);assert.equal(tiles(a).length,4);assert.deepEqual(tiles(a),tiles(b));
+  const a=render(old,lang,group),b=render(fixed,lang,group);assert.equal(tiles(a).length,3);assert.deepEqual(tiles(a),tiles(b));
+  const clean=[mk("known0"),mk("positive",{comisionPct:5,comisionAsociado:5})];
+  const before=render(old,lang,group,clean),after=render(fixed,lang,group,clean);
+  assert.equal(tiles(before).length,4);assert.deepEqual(tiles(before),tiles(after));
   assert.match(b,/missing-price/);assert.doesNotMatch(b,/>known0</);
  }
 });
