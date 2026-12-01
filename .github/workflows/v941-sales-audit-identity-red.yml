@@ -1,0 +1,31 @@
+name: Lab v941 F12 audit identity witnesses
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-sales-audit-identity-red.yml']
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin a7db8c16b6920757a190873507e940b9247a632b
+          git checkout --detach a7db8c16b6920757a190873507e940b9247a632b
+          set +e
+          node --test --test-reporter=tap lab/v941-research/sales-audit-identity.red.cjs > "$RUNNER_TEMP/red" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$code" = 1
+          grep -F '# pass 1' "$RUNNER_TEMP/red"
+          grep -F '# fail 2' "$RUNNER_TEMP/red"
+          grep -F 'audit replay must preserve net cents' "$RUNNER_TEMP/red"
+          grep -F 'audit conflict must not become definitive revenue' "$RUNNER_TEMP/red"
+          git diff --exit-code
