@@ -1,0 +1,68 @@
+name: Lab photo history Set
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/lab-photo-history-set.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Causal work count, adapter parity, recovery and CAS regressions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin ba17d77fc30b2bc88f2207ecb309c0cdc37429c0 020d44ecda5a4053219587e275eb7374700ffc60
+          git checkout -b lab/photo-history-set-1201 020d44ecda5a4053219587e275eb7374700ffc60
+          cp docs/vista-perchas.js "$RUNNER_TEMP/candidate.js"
+          git show ba17d77fc30b2bc88f2207ecb309c0cdc37429c0:docs/vista-perchas.js > docs/vista-perchas.js
+          set +e
+          node --test --test-reporter=tap --test-name-pattern='no repeated linear membership' lab/v941-research/photo-history-set.property.test.cjs > "$RUNNER_TEMP/red" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/red"
+          test "$rc" = 1
+          grep -F 'history membership must not scan the growing array' "$RUNNER_TEMP/red"
+          grep -F '499500 !== 0' "$RUNNER_TEMP/red"
+          cp "$RUNNER_TEMP/candidate.js" docs/vista-perchas.js
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 test/recover-shelf-photo-ports.test.js test/shelf-photo-policy-hex.test.js test/shelf-photo-checkpoint-g08.test.js test/shelf-photo-durability-v449.test.js test/shelf-photo-integrity-v446.test.js test/shelf-photo-legacy-g03.test.js test/shelf-photo-preisolation-g10.test.js test/shelf-photo-raw-localstorage-g10b.test.js test/p0-belen-shelf-photo-pointer-cas.test.cjs test/p0-belen-vista-perchas-cas-e2e.test.cjs lab/v941-research/photo-history-set.property.test.cjs
+          node - <<'NODE'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),crypto=require('crypto');
+          const get=s=>{const a=s.indexOf('historyHashes: async (id) => {'),b=s.indexOf('readPerId: async (id) => {',a);assert.ok(a>=0&&b>a);return s.slice(a,b).trim().replace(/,$/,'');};
+          const old=cp.execFileSync('git',['show','ba17d77fc30b2bc88f2207ecb309c0cdc37429c0:docs/vista-perchas.js'],{encoding:'utf8'}),now=fs.readFileSync('docs/vista-perchas.js','utf8');
+          (async()=>{for(const n of [100,1000,10000,50000]){
+            const hist={s:Array.from({length:n},(_,i)=>i.toString(16).padStart(64,'0'))},checks={s:hist.s.filter((_,i)=>i%5===0)};
+            const make=s=>new Function('hist','histCheckpoints','return ({'+get(s)+'}).historyHashes')(hist,checks);
+            const a=make(old),b=make(now),expected=hist.s.slice().reverse();assert.deepEqual(await a('s'),expected);assert.deepEqual(await b('s'),expected);
+            const times={before:[],after:[]};
+            for(let i=0;i<5;i++)for(const [k,f] of i%2?[['after',b],['before',a]]:[['before',a],['after',b]]){const t=performance.now();await f('s');times[k].push(performance.now()-t);}
+            console.log('PHOTO_HISTORY_SET',JSON.stringify({n,times}));
+          }
+          const m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          for(const p of ['vista-perchas.js','vista-perchas.min.js'])assert.equal(m.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'));
+          console.log('PHOTO_HISTORY_BYTES',JSON.stringify({before:Buffer.byteLength(old),after:Buffer.byteLength(now)}));
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do
+            case "$p" in docs/vista-perchas.min.js|docs/version-manifest.json) ;; *) echo "Unexpected $p"; exit 1;; esac
+          done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: regenerate verified ordered photo history bundle'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/photo-history-set-1201
+          git rev-parse HEAD
