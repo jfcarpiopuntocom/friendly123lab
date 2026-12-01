@@ -406,7 +406,7 @@
     const key = contexto();
     if (!key) { _historialFotosExactoPromise = null; return {}; }
     if (!_historialFotosExactoPromise || !same(key,_historialFotosExactoPromise.key)) {
-      const entry = { key, promise: Promise.resolve().then(() => same(key,contexto()) ? key[1].call(key[0]) : {}) };
+      const entry = { key, promise: Promise.resolve().then(() => entry === _historialFotosExactoPromise && same(key,contexto()) ? key[1].call(key[0]) : {}) };
       _historialFotosExactoPromise = entry;
     }
     const entry = _historialFotosExactoPromise;
