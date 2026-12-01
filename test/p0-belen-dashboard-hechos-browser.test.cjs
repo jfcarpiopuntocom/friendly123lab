@@ -85,6 +85,28 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
    assert.equal(diag.reason,'cadena-invalida');
   }finally{await browser.close();await new Promise(r=>server.close(r));}
  });
+ test('H6 '+name+': bounded native hashes, later corruption fails closed',async()=>{
+  const url=await serve(),browser=await engine.launch({headless:true});
+  try{
+   const page=await browser.newPage();await page.goto(url);
+   const rows=Array.from({length:257},(_,i)=>fact('synthetic-'+i,'cartera_abono',i+1));
+   await page.addScriptTag({content:verifier});
+   const out=await page.evaluate(async(rows)=>{
+    const subtle=crypto.subtle,orig=subtle.digest.bind(subtle);let active=0,peak=0,calls=0;
+    subtle.digest=(...a)=>{calls++;active++;peak=Math.max(peak,active);return orig(...a).finally(()=>active--);};
+    const good=await F123HechosChain.verificarCadenas(rows),goodStats={active,peak,calls};
+    calls=0;peak=0;rows[130].datos.monto=-1;
+    const bad=await F123HechosChain.verificarCadenas(rows);
+    return {good,goodStats,bad,badStats:{active,peak,calls}};
+   },rows);
+   assert.deepEqual(out.good,{ok:true,origenes:257,hechos:257});
+   assert.deepEqual(out.goodStats,{active:0,peak:64,calls:257});
+   assert.equal(out.bad.ok,false);assert.equal(out.bad.razon,'hash alterado');
+   assert.deepEqual(out.badStats,{active:0,peak:64,calls:192});
+   await seed(page,'f123_hechos_db',rows);
+   const diag=await run(page);assert.deepEqual(diag,{status:true,reason:null,count:257});
+  }finally{await browser.close();await new Promise(r=>server.close(r));}
+ });
  test('Hermes H1 '+name+': missing modern journal stays unknown; no accidental DB create',async()=>{
   const url=await serve(),browser=await engine.launch({headless:true});
   try{
