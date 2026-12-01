@@ -119,23 +119,13 @@
     }
 
     // Pointer perdido: solo evidencia exacta de la MISMA shelf puede repararlo.
-    var disponibles = [];
-    var bytesPorHash = Object.create(null);
+    var elegido = null, elegidosBytes = null;
     for (var i = 0; i < plan.candidatosReatachar.length; i++) {
       var cand = plan.candidatosReatachar[i];
-      var bytes = null;
-      if (cand.fuente === "bytes-por-id" && perIdHash === cand.hash && perIdBytes) {
-        bytes = perIdBytes;
-      } else {
-        bytes = await readHash(cand.hash);
-      }
-      if (bytes) {
-        disponibles.push(cand.hash);
-        bytesPorHash[cand.hash] = bytes;
-      }
+      var bytes = cand.fuente === "bytes-por-id" && perIdHash === cand.hash && perIdBytes
+        ? perIdBytes : await readHash(cand.hash);
+      if (bytes) { elegido = cand; elegidosBytes = bytes; break; }
     }
-
-    var elegido = policy.primerCandidatoDisponible(plan, disponibles);
     if (!elegido) {
       return {
         estado: "sin-evidencia-exacta",
@@ -145,11 +135,6 @@
         pointerHash: null,
         fuente: perIdBytes ? "bytes-por-id-sin-hash" : null
       };
-    }
-
-    var elegidosBytes = bytesPorHash[elegido.hash] || (elegido.hash === perIdHash ? perIdBytes : null);
-    if (!elegidosBytes) {
-      return { estado: "evidencia-inconsistente", displayBytes: null, pointerChanged: false };
     }
 
     await preserve(id, elegido.hash, elegidosBytes);
