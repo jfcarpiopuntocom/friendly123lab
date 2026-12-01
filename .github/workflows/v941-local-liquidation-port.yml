@@ -1,0 +1,47 @@
+name: Lab v941 combined local liquidation and dead work
+on:
+  push:
+    branches: [lab/bootstrap-v939]
+    paths: ['.github/workflows/v941-local-liquidation-port.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Combined native and historical regressions on current head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "jfcarpiopuntocom/friendly123lab"
+          git init "$RUNNER_TEMP/f123"
+          cd "$RUNNER_TEMP/f123"
+          git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
+          git fetch --depth=1 origin e001f97e999a40ea07b91c1649d88a20ebe5014f 0352dc1858ad321c088a50bd2c22e347b0d49a83 552689e8e04f6cb09c60381c7b7a11b125684437 e0414ec970ef271a530afb3d6e5bc09929aa99c2 lab/live-v941-research
+          test "$(git rev-parse origin/lab/live-v941-research)" = "e001f97e999a40ea07b91c1649d88a20ebe5014f"
+          git checkout -b lab/live-v941-local-liquidation-port-1201 e0414ec970ef271a530afb3d6e5bc09929aa99c2
+          test "$(git hash-object docs/mock-backend.js)" = "$(git rev-parse e001f97e999a40ea07b91c1649d88a20ebe5014f:docs/mock-backend.js)"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-dashboard-entry.cjs
+          node scripts/build-dashboard-entry.cjs --check
+          node scripts/build-min-scripts.cjs --check
+          node scripts/gen-manifest.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-timeout=120000 lab/v941-research/l02-local-liquidation.property.test.cjs test/p0-c197-opera-dashboard-hotpath.test.cjs test/p0-dashboard-safari-owner-fallback.test.cjs test/p0-dashboard-safari-central-owner-parity.test.cjs test/dashboard-d3-cuanto-me-dejo.test.js lab/v941-research/inventory-dormant-sale.test.cjs
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          node --test --test-reporter=tap lab/v941-research/l02-local-liquidation.browser.cjs
+          node - <<'NODE'
+          const fs=require('fs'),crypto=require('crypto'),assert=require('assert/strict'),m=JSON.parse(fs.readFileSync('docs/version-manifest.json','utf8'));
+          for(const p of ['dashboard-main.min.js','mock-backend.min.js'])assert.equal(m.files['./'+p],'sha256-'+crypto.createHash('sha256').update(fs.readFileSync('docs/'+p)).digest('hex'));
+          NODE
+          git add -u
+          git diff --cached --check
+          git diff --cached --name-only | while read -r p; do case "$p" in docs/dashboard-main.min.js|docs/version-manifest.json) ;; *) echo "Unexpected file $p"; exit 1;; esac; done
+          git config user.name 'friendly123lab QA'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'lab: seal combined local dashboard reconstruction'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/lab/live-v941-local-liquidation-port-1201
+          git rev-parse HEAD
