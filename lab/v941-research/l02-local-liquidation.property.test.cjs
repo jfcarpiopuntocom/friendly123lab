@@ -38,4 +38,13 @@ test('L28 local commission: dropping non-commission rows loses an obligation',()
  const anchor='if (_ledgerCore) {\n        var key = String(v.ubicacionId || "");';assert.equal(after.split(anchor).length,2);
  assert.throws(()=>property(load(after.replace(anchor,'if (_ledgerCore && v.comisionPct != null) {\n        var key = String(v.ubicacionId || "");'))),/preserve pending non-commission rows/);
 });
-module.exports={old,now,run,sale,obs};
+if(process.env.L02_BENCH==='1')test('L02 benchmark paired complete local liquidation',()=>{
+ const med=a=>a.slice().sort((a,b)=>a-b)[1];
+ for(const groups of [10,100,250]){
+ const ventas=Array.from({length:1000},(_,i)=>sale('s'+i,'r'+i%groups)),obligations=ventas.map(v=>obs(v.id,v.ubicacionId)),input={ventas,obligations,e:{}};
+ const a=run(old,input),b=run(now,input);assert.deepEqual(b.liquidaciones,a.liquidaciones);assert.equal(b.calls,1);
+ const samples=[[],[]];
+ for(let i=0;i<3;i++)for(const j of i%2?[1,0]:[0,1]){global.gc?.();const t=performance.now();run(j?now:old,input);samples[j].push(performance.now()-t);}
+ console.log('L02_LOCAL_BENCH',JSON.stringify({groups,n:ventas.length,before:med(samples[0]),after:med(samples[1]),callsBefore:a.calls,callsAfter:b.calls,samples}));
+ }
+});
