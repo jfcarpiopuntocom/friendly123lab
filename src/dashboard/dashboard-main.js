@@ -448,7 +448,6 @@
      same customer is shown as having bought items. Stable ID is authoritative;
      name-only legacy records are attributed only when the name is unique.
      Keep unknown coverage and invalid dates unknown, never turn them into 0. */
-  function nombreClienteNormalizado(nombre) { return String(nombre || "").trim().toLocaleLowerCase(); }
   function ventaEsDeCliente(v, c) {
     if (!v || v.anulada || !c || !c.id) return false;
     if (v.clienteId) return String(v.clienteId) === String(c.id);
@@ -457,6 +456,7 @@
       return nombreClienteNormalizado(x.nombre) === nombre;
     }).length === 1 && nombreClienteNormalizado(v.clienteNombre) === nombre;
   }
+  function nombreClienteNormalizado(nombre) { return String(nombre || "").trim().toLocaleLowerCase(); }
   function clientesConCompras() {
     var clientes = datos.clientes || [], ventas = Array.isArray(datos.ventas) ? datos.ventas : [];
     var ahora = Date.now(), nombres = new Map(), ids = new Map(), legados = new Map();
