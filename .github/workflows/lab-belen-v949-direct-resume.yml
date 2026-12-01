@@ -1,0 +1,26 @@
+name: Lab Belen v949 direct payment modal
+on:
+  push:
+    branches: [lab/belen-v949-direct-resume-1201]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: 0c8e94377cc2bf8e4d2c14138046d0c511805f9b
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium webkit
+      - run: PRODUCT_DIR="$PWD/product" node --test lab/v941-research/belen-v949-direct-resume.browser.test.cjs
