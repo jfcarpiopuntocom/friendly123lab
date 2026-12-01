@@ -36,7 +36,7 @@ async function main(){
        let interposed=0,pending=null;
        proto.transaction=function(name,mode,...args){
         const tx=native.call(this,name,mode,...args);
-        if(this!==peer&&name===store&&!interposed){
+        if(this!==peer&&(name===store||(Array.isArray(name)&&name.includes(store)))&&!interposed){
          interposed++;
          const other=native.call(peer,store,'readwrite');
          other.objectStore(store).put(fresh,key);
