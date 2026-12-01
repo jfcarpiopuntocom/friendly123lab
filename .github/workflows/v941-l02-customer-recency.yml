@@ -19,8 +19,8 @@ jobs:
           git init "$RUNNER_TEMP/f123"
           cd "$RUNNER_TEMP/f123"
           git remote add origin https://github.com/jfcarpiopuntocom/friendly123lab.git
-          git fetch --depth=1 origin 24b5dcd28f6dc18523801c9c56778d3da551474b 0920c4608de7d8937d0e6338178646b2f64c17f7
-          git checkout -b lab/live-v941-l02-customer-recency-1130 0920c4608de7d8937d0e6338178646b2f64c17f7
+          git fetch --depth=1 origin 24b5dcd28f6dc18523801c9c56778d3da551474b b06b945cb0b02a7184a781ecfc73c8dd0bb408c9
+          git checkout -b lab/live-v941-l02-customer-recency-1130 b06b945cb0b02a7184a781ecfc73c8dd0bb408c9
           cp src/dashboard/dashboard-main.js "$RUNNER_TEMP/new.js"
           git show 24b5dcd28f6dc18523801c9c56778d3da551474b:src/dashboard/dashboard-main.js > src/dashboard/dashboard-main.js
           set +e
