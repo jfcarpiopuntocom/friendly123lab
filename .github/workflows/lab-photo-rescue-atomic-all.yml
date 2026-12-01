@@ -2,12 +2,15 @@ name: Lab photo rescue atomic all
 on:
   push:
     branches: [lab/photo-rescue-atomic-all-1201]
+  pull_request:
+    branches: [lab/photo-export-reduction-1201]
 permissions:
   contents: read
 jobs:
   experiments:
+    if: github.event_name == 'push' || github.head_ref == 'lab/photo-rescue-atomic-all-1201'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,3 +18,9 @@ jobs:
           node-version: '22'
       - run: node lab/v941-research/photo-rescue-atomic-all.experiment.cjs
       - run: node lab/v941-research/photo-rescue-proof-tristate.experiment.cjs
+      - name: Install isolated browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/f123-lab-browser" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/f123-lab-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Native IndexedDB cross-tab gate
+        run: NODE_PATH="$RUNNER_TEMP/f123-lab-browser/node_modules" node lab/v941-research/photo-rescue-native-idb.test.cjs
