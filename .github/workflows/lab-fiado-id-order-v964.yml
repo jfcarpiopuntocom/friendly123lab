@@ -1,0 +1,29 @@
+name: Lab v964 payment identity permutation experiment
+on:
+  push:
+    branches: [lab/fiado-id-order-v964-1204]
+    paths:
+      - 'projects/fiado-id-order-v964-20261204/**'
+      - '.github/workflows/lab-fiado-id-order-v964.yml'
+permissions:
+  contents: read
+jobs:
+  exact-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: bb11ca8f84d0064fa8ecea957c9430f37bc45d98
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: product
+      - run: PRODUCT_DIR="$PWD/product" node --test projects/fiado-id-order-v964-20261204/order.test.cjs
