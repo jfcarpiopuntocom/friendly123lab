@@ -1,0 +1,30 @@
+name: Lab fiado plan projection parity
+on:
+  push:
+    branches: [lab/fiado-plan-projection-parity-v964]
+    paths:
+      - 'projects/fiado-plan-projection-parity-20261205/**'
+      - '.github/workflows/lab-fiado-plan-projection-parity.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [bb11ca8f84d0064fa8ecea957c9430f37bc45d98, 988e444bfad1b6875b79d930fee63653bea36c8b]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: ${{ matrix.ref }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: PRODUCT_DIR="$PWD/product" node --test projects/fiado-plan-projection-parity-20261205/projection.test.cjs
