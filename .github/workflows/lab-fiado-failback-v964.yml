@@ -1,0 +1,27 @@
+name: Lab fiado failback custody v964
+on:
+  push:
+    branches: [lab/fiado-failback-custody-v964]
+    paths:
+      - 'projects/fiado-failback-v964-20261205/**'
+      - '.github/workflows/lab-fiado-failback-v964.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: bb11ca8f84d0064fa8ecea957c9430f37bc45d98
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: product
+      - run: PRODUCT_DIR="$PWD/product" node --test projects/fiado-failback-v964-20261205/failback.test.cjs
