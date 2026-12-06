@@ -1,0 +1,107 @@
+name: Lab reversal plan parity exact PASO 3A
+on:
+  push:
+    branches: [lab/fiado-reversal-plan-parity-1206]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly123workshop
+          ref: aa58619fdca93d33725c9a8d2c9ea4fd76aa052e
+          path: paso3a
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: 29ada2ab755befea16191ae529b339860eb6803c
+          path: product
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly123lab
+          ref: 25caed5d374d222778eee923e9f867f20b568730
+          path: lab
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly123lab
+          ref: 2fb4eae993f8f5d8419760fd171229dd36515352
+          path: lab-speed
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly123workshop
+          ref: d1d3e33a1a9e55d700f5c2f6df52e2bd61e24c12
+          path: order
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly123workshop
+          ref: 2ec3cb99f08f0c2ca8576a03a8bd00aa975cce5c
+          path: custody
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: 988e444bfad1b6875b79d930fee63653bea36c8b
+          path: plan-product
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly123lab
+          ref: 9ed34c75d6f5ad7ee174f30b4ec15e369bc4069f
+          path: plan-lab
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly123workshop
+          ref: 9bf0ea8b289518ab010d85ffcedd3fdaf54d26bf
+          path: plan-workshop
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly123workshop
+          ref: f702476330aa8b9ee4678e355e8fe7613950adcf
+          path: combined
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly123workshop
+          ref: 6087c0056a4c03db52df6eaf07ce42a3f648188c
+          path: unified
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly123workshop
+          ref: 2300453d3e59ae91b6a1122d93f2d6dc4bce0074
+          path: provisional
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: product
+      - run: npm ci --prefix cloudflare-yparty-worker --ignore-scripts --no-audit --no-fund
+        working-directory: product
+      - name: Compose verified #156 + #157 + #159 + #161 (PASO 1) + #162 (PASO 2) stack
+        run: |
+          PRODUCT_DIR="$PWD/product" LAB_DIR="$PWD/lab" ORDER_DIR="$PWD/order" CUSTODY_DIR="$PWD/custody" PLAN_PRODUCT_DIR="$PWD/plan-product" PLAN_LAB_DIR="$PWD/plan-lab" PLAN_WORKSHOP_DIR="$PWD/plan-workshop" COMBINED_DIR="$PWD/combined" node unified/projects/fiado-unified-v965-20261205/apply.cjs
+          PRODUCT_DIR="$PWD/product" node provisional/projects/fiado-plan-provisional-v965-20261205/apply-provisional-plan.cjs
+          PRODUCT_DIR="$PWD/product" node paso3a/projects/fiado-cross-store-custody-v965-20261205/apply-cross-store-custody.cjs
+          PRODUCT_DIR="$PWD/product" node paso3a/projects/fiado-paso1-stability-v965-20261206/apply-paso1-stability.cjs
+          PRODUCT_DIR="$PWD/product" LAB_SPEED_DIR="$PWD/lab-speed" node paso3a/projects/fiado-paso2-speed-v965-20261206/apply-paso2-speed.cjs
+      - name: Exact-source PASO 3A gate (DEV ABONO reversal, EN/ES fechaEnPalabras, metodoPago, UX)
+        run: PRODUCT_DIR="$PWD/product" node --test projects/fiado-paso3a-ux-v965-20261206/paso3a-ux.test.cjs
+      - name: Apply PASO 3A UX & reversal transforms
+        run: PRODUCT_DIR="$PWD/product" node paso3a/projects/fiado-paso3a-ux-v965-20261206/apply-paso3a-ux.cjs
+      - name: Exact Cartera and PlanPagos RED GREEN
+        run: PRODUCT_DIR="$PWD/product" node --test projects/fiado-reversal-plan-parity-1206/parity.cjs
