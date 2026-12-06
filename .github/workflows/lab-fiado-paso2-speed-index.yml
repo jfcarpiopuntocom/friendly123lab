@@ -1,0 +1,34 @@
+name: Lab PASO 2 fiados speed index benchmark (200 clients / 5000 facts / 3000 sales)
+on:
+  push:
+    branches: [lab/fiado-paso2-speed-index-20261206]
+    paths:
+      - 'projects/fiado-paso2-speed-index-20261206/**'
+      - '.github/workflows/lab-fiado-paso2-speed-index.yml'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        ref:
+          - bb11ca8f84d0064fa8ecea957c9430f37bc45d98
+          - 29ada2ab755befea16191ae529b339860eb6803c
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: ${{ matrix.ref }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run PASO 2 Lab speed benchmark and 200-client cent-for-cent parity gate
+        run: PRODUCT_DIR="$PWD/product" node --test projects/fiado-paso2-speed-index-20261206/paso2-speed.test.cjs
