@@ -100,7 +100,7 @@ jobs:
           PRODUCT_DIR="$PWD/product" node paso3a/projects/fiado-paso1-stability-v965-20261206/apply-paso1-stability.cjs
           PRODUCT_DIR="$PWD/product" LAB_SPEED_DIR="$PWD/lab-speed" node paso3a/projects/fiado-paso2-speed-v965-20261206/apply-paso2-speed.cjs
       - name: Exact-source PASO 3A gate (DEV ABONO reversal, EN/ES fechaEnPalabras, metodoPago, UX)
-        run: PRODUCT_DIR="$PWD/product" node --test projects/fiado-paso3a-ux-v965-20261206/paso3a-ux.test.cjs
+        run: PRODUCT_DIR="$PWD/product" node --test paso3a/projects/fiado-paso3a-ux-v965-20261206/paso3a-ux.test.cjs
       - name: Apply PASO 3A UX & reversal transforms
         run: PRODUCT_DIR="$PWD/product" node paso3a/projects/fiado-paso3a-ux-v965-20261206/apply-paso3a-ux.cjs
       - name: Exact Cartera and PlanPagos RED GREEN
