@@ -1,0 +1,27 @@
+name: Lab fiado allocation line identity v966
+on:
+  push:
+    branches: [lab/fiado-allocation-line-identity-v966]
+    paths:
+      - 'projects/fiado-allocation-line-identity-20261205/**'
+      - '.github/workflows/lab-fiado-allocation-line-identity-v966.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: 3f4fded6821d013560d8a178318ab253fe3c6256
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: PRODUCT_DIR="$PWD/product" node --test projects/fiado-allocation-line-identity-20261205/identity.test.cjs
