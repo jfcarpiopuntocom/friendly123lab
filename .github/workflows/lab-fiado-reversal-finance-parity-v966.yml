@@ -1,0 +1,27 @@
+name: Lab reversal finance parity v966
+on:
+  push:
+    branches: [lab/fiado-reversal-finance-parity-v966]
+    paths:
+      - 'projects/fiado-reversal-finance-parity-v966/**'
+      - '.github/workflows/lab-fiado-reversal-finance-parity-v966.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: e45f6c7cb44ae4a24f67cdad5c8b5e9c9888e899
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: PRODUCT_DIR="$PWD/product" node --test projects/fiado-reversal-finance-parity-v966/witness.test.cjs
