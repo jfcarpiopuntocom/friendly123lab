@@ -1,0 +1,24 @@
+name: Lab v969 double entry reversal
+on:
+  push:
+    branches: [lab/fiado-double-entry-reversal-v969]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: 59f470d52e2dbb80cb11c9d7b2396ab6851a1d19
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: PRODUCT_DIR="$PWD/product" node --test projects/fiado-double-entry-reversal-v969/parity.test.cjs
