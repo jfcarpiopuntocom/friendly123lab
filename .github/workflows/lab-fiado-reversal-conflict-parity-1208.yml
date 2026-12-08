@@ -1,0 +1,25 @@
+name: P0 reversal conflict parity
+on:
+  push:
+    branches: [lab/fiado-reversal-conflict-parity-1208]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: 9eee227b6058af08e2c82a69a12df7fa24d6968a
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: PRODUCT_DIR="$PWD/product" node --test projects/fiado-reversal-conflict-parity-1208/parity.test.cjs
+      - run: test -z "$(git -C product status --porcelain)"
