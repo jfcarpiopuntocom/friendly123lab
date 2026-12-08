@@ -17,8 +17,10 @@ const cases=[
   ['historical money rewrite','v.ubicacionId = r.ubicacionId; n++;','v.ubicacionId = r.ubicacionId; v.precioUnit = 0; n++;','5000 seeded differential']
 ];
 function run(file){
+  const env={...process.env,F123_INVARIANTS_FILE:file};
+  delete env.NODE_TEST_CONTEXT; // Do not inherit the parent node:test worker protocol.
   const r=spawnSync(process.execPath,['--test','--test-reporter=tap',suite],{
-    env:{...process.env,F123_INVARIANTS_FILE:file},encoding:'utf8',timeout:30000,maxBuffer:4*1024*1024
+    env,encoding:'utf8',timeout:30000,maxBuffer:4*1024*1024
   });
   assert.ifError(r.error);
   assert.equal(r.signal,null);
