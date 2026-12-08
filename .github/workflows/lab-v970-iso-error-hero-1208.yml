@@ -1,0 +1,25 @@
+name: Lab v970 ISO and unavailable hero
+on:
+  push:
+    branches: [lab/v970-iso-error-hero-1208]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: 4eb5178d7a6306d14426b9aeb1b29527b7503a13
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: PRODUCT_DIR="$PWD/product" node --test projects/v970-iso-error-hero-1208/review.test.cjs
+      - run: test -z "$(git -C product status --porcelain)"
