@@ -1,0 +1,42 @@
+name: P0 stale unassigned modal generation
+on:
+  push:
+    branches: [lab/v970-unassigned-modal-generation-1208]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: a8ab6da6dd604deaa3aa4efd66bff192e0e51a9d
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: product
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: product
+      - name: Confirm exact source and append native witness
+        run: |
+          test "$(git -C product rev-parse HEAD:docs/plan-pagos-ui.js)" = a1a3a43bc4dc364e0c6809815a24a94e6d71066c
+          PRODUCT_DIR="$PWD/product" node projects/v970-unassigned-modal-generation-1208/apply.cjs --witness
+      - name: RED stale modal duplicate
+        working-directory: product
+        run: EXPECT_RED=1 node --test --test-name-pattern="stale unassigned modal" test/p0-belen-idb-live-browser.test.cjs
+      - name: Apply candidate
+        run: PRODUCT_DIR="$PWD/product" node projects/v970-unassigned-modal-generation-1208/apply.cjs --apply
+      - name: GREEN stale modal no second POST and legitimate new payment
+        working-directory: product
+        run: node --test --test-name-pattern="stale unassigned modal" test/p0-belen-idb-live-browser.test.cjs
+      - name: Existing deterministic lost ACK, stale generation and selected modal regressions
+        working-directory: product
+        run: node --test --test-name-pattern="localStorage full|stale empty observation|simultaneous Pay modals|customer Pay modal" test/p0-belen-idb-live-browser.test.cjs
