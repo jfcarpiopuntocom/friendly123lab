@@ -9,7 +9,7 @@ function transform(source){
     var enCurso = false, apertura, aperturaError;
     var claveFiar = {clientId: String(clienteId), kind: "credit"};
     $("pp-ok").disabled = true;
-    _pagoIDB().then(async function (ctx) {
+    _pagoIDB(true).then(async function (ctx) {
       if (!ctx || !ctx.store) throw new Error("Durable credit storage unavailable.");
       _pagoMismaSesion(ctx);
       var foto = await ctx.store.observe(claveFiar);
@@ -108,7 +108,33 @@ function transform(source){
             : (es ? "No se envió el fiado. Cierra y vuelve a abrir para revisar la referencia. No borres datos." : "Credit not sent. Close and reopen to review the reference. Do not clear data.");
         }
 `+s.slice(d);
- return source.slice(0,start)+s+source.slice(end);
+ let out=source.slice(0,start)+s+source.slice(end);
+ // Reuse the canonical journal only for a positively identified local demo.
+ // Do not turn an ambiguous paid/joined notebook into a demo or weaken abonos.
+ out=once(out,'function _pagoIdentidad() {','function _pagoIdentidad(permitirLocal) {');
+ out=once(out,'    if (!owned || !owned.licenseCode || !owned.instanceId) return null;',`    if (!owned || !owned.licenseCode || !owned.instanceId) {
+      if (!permitirLocal || localStorage.getItem("f123_owned") !== null ||
+          localStorage.getItem("f123_tienda_activa") !== null) return null;
+      var tiendaLocal = global.OCTienda;
+      var rolLocal = global.OCAuth && global.OCAuth.rolActual && global.OCAuth.rolActual();
+      if ((rolLocal !== "dueno" && rolLocal !== "admin") || !tiendaLocal ||
+          typeof tiendaLocal.esUnida !== "function" || tiendaLocal.esUnida() !== false ||
+          typeof tiendaLocal.licenciaActual !== "function" || tiendaLocal.licenciaActual() ||
+          typeof tiendaLocal.cuadernoId !== "function") return null;
+      var localId = String(tiendaLocal.cuadernoId() || "");
+      if (!/^local-[A-Za-z0-9_-]{6,128}$/.test(localId) ||
+          localStorage.getItem("f123_caja_cuaderno_local") !== localId ||
+          localStorage.getItem("f123_owned") !== null ||
+          localStorage.getItem("f123_tienda_activa") !== null) return null;
+      return {identidad:"local-credit" + "\\u0000" + localId, rol:rolLocal, legacyAmbiguo:false, localOnly:true};
+    }`);
+ out=once(out,'async function _pagoIDB() {','async function _pagoIDB(permitirLocal) {');
+ out=once(out,'var activo = _pagoIdentidad(), generacion = generacionSesionPlanes;','var activo = _pagoIdentidad(permitirLocal), generacion = generacionSesionPlanes;');
+ out=once(out,'legacyAmbiguo: activo.legacyAmbiguo, promise: null','legacyAmbiguo: activo.legacyAmbiguo, localOnly: activo.localOnly, promise: null');
+ out=once(out,'legacyAmbiguo: false, store: null','legacyAmbiguo: false, localOnly: activo.localOnly, store: null');
+ out=once(out,'legacyAmbiguo: activo.legacyAmbiguo,\n        store: modulo.createPaymentIntentStore','legacyAmbiguo: activo.legacyAmbiguo, localOnly: activo.localOnly,\n        store: modulo.createPaymentIntentStore');
+ out=once(out,'var ahora = _pagoIdentidad();','var ahora = _pagoIdentidad(ctx.localOnly === true);');
+ return out;
 }
 module.exports={transform,once};
 if(require.main===module){
