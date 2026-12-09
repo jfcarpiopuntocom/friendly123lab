@@ -1,0 +1,63 @@
+name: Lab public stable bytes read-only proof
+on:
+  push:
+    branches: [lab/v969-public-byte-proof-1209]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: 59f470d52e2dbb80cb11c9d7b2396ab6851a1d19
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Compare live public asset bytes to exact frozen Git tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE' | tee public-proof.log
+          import {readFile} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          const sha='59f470d52e2dbb80cb11c9d7b2396ab6851a1d19';
+          const hash=b=>createHash('sha256').update(b).digest('hex');
+          const files=['version.json','version-manifest.json','sw.js','index.html','plan-pagos-ui.min.js','pago-intento-idb.mjs'];
+          const expected=Object.fromEntries(await Promise.all(files.map(async f=>[f,hash(await readFile('product/docs/'+f))])));
+          const origins=[['https://friendly123.com/app/','_release.json'],['https://jfcarpiopuntocom.github.io/friendly-123/','release-proof.json']];
+          const get=async url=>{
+            const r=await fetch(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000),headers:{'Cache-Control':'no-cache'}});
+            assert.equal(r.status,200,url);
+            return Buffer.from(await r.arrayBuffer());
+          };
+          const results=await Promise.allSettled(origins.map(async ([base,proofPath])=>{
+            const proof=JSON.parse(await get(base+proofPath));
+            assert.equal(proof.commit,sha,base+' publication changed: do not certify');
+            assert.equal(proof.shell,'f123-shell-v969');
+            assert.equal(proof.cacheGeneration,'golden507');
+            for(const f of files.slice(0,4))assert.equal(proof.hashes[f],expected[f],base+' '+f+' proof');
+            const checks=await Promise.allSettled(files.map(async f=>{
+              const observed=hash(await get(base+f));
+              console.log(JSON.stringify({url:base+f,observed,expected:expected[f],match:observed===expected[f]}));
+              assert.equal(observed,expected[f],base+f);
+            }));
+            const failures=checks.filter(r=>r.status==='rejected');
+            assert.equal(failures.length,0,failures.map(x=>String(x.reason)).join('\n'));
+            console.log('PASS '+base+' 6/6 actual bytes');
+          }));
+          for(const r of results)if(r.status==='rejected')console.error(String(r.reason));
+          assert.equal(results.filter(r=>r.status==='fulfilled').length,2,'both origins must pass');
+          console.log('PUBLIC BYTE PROOF 12/12; read only; not physical or relay acceptance');
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-byte-proof
+          path: public-proof.log
+          if-no-files-found: ignore
