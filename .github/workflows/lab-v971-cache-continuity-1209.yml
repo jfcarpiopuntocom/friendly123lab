@@ -1,0 +1,29 @@
+name: Lab candidate cache continuity regression
+on:
+  push:
+    branches: [lab/v971-cache-continuity-1209]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: a02258c7a9779ebe000978f19ae72b33761d5d07
+          fetch-depth: 0
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Reuse production validator on both master and previous candidate
+        run: |
+          set -euo pipefail
+          node --test --test-reporter=tap projects/v970-cache-generation-1209/continuity.test.cjs
+          git -C product diff --stat
