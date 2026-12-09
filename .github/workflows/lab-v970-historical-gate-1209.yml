@@ -1,0 +1,36 @@
+name: Lab historical finance gate admission proof
+on:
+  push:
+    branches: [lab/v970-historical-gate-1209]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: a02258c7a9779ebe000978f19ae72b33761d5d07
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Baseline omissions, exact additions and registration mutants
+        run: |
+          set -euo pipefail
+          node projects/v970-allocation-tuples-reuse-1209/historical-selector.cjs product | tee selection.log
+          grep -q '^RED selector omissions: 12$' selection.log
+          grep -q '^GREEN selector 6/6; guard 3/3$' selection.log
+          grep -q '^RESTORED; 2/2 registration mutants detected$' selection.log
+          git -C product diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-selection-evidence
+          path: selection.log
+          if-no-files-found: error
