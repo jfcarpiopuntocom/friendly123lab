@@ -71,10 +71,28 @@ for(const [name,engine,opts] of [['Chromium',chromium,{}],['WebKit iPhone',webki
   assert.deepEqual(await digests(p),expected(0),'existing document retains prior executable bytes');
   const next=await ctx.newPage();await next.goto(url);await identity(next,stages[2].ver);
   assert.deepEqual(await digests(next),expected(2),'fresh navigation executes corrected assets');
+  console.log('GREEN ONLINE '+name+' corrected SHA256 '+expected(2).join(' '));
+  // WebKit's setOffline emulation may prevent the page fetch from reaching its SW.
+  // Retain a separate diagnostic, and make the origin physically unreachable
+  // for both engines; a cached byte assertion must still pass with no server.
   await ctx.setOffline(true);
-  assert.deepEqual(await digests(next),expected(2),'correct bytes durable offline');
-  await ctx.setOffline(false);
-  console.log('GREEN '+name+' corrected SHA256 '+expected(2).join(' '));
+  let emulated;
+  try{emulated=await digests(next);}catch(error){
+   assert.equal(name,'WebKit iPhone','Chromium emulated offline must work');
+   assert.match(String(error),/TypeError: Load failed/);
+   console.log('UNKNOWN WebKit Playwright setOffline fetch: '+String(error));
+   const stored=await next.evaluate(async files=>{
+    const c=await caches.open('f123-shell-v971-golden509');
+    return Promise.all(files.map(async f=>{const r=await c.match('./'+f);if(!r)throw Error('missing '+f);return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');}));
+   },files);
+   assert.deepEqual(stored,expected(2),'exact corrected bytes must remain durable in CacheStorage');
+  }finally{await ctx.setOffline(false);}
+  if(emulated)assert.deepEqual(emulated,expected(2),'emulated offline never returns obsolete bytes');
+  const stop=new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
+  server.closeAllConnections();await stop;
+  await assert.rejects(fetch(url,{cache:'no-store'}),'origin genuinely unreachable without browser SW');
+  assert.deepEqual(await digests(next),expected(2),'correct cached bytes with origin unreachable');
+  console.log('GREEN ORIGIN UNREACHABLE '+name+' corrected SHA256 '+expected(2).join(' '));
   await ctx.close();
- }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
+ }finally{if(browser)await browser.close();if(server.listening)await new Promise(r=>server.close(r));}
 });
