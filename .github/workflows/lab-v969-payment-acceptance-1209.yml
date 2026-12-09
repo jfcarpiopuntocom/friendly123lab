@@ -1,0 +1,49 @@
+name: Stable v969 original payment acceptance
+on:
+  push:
+    branches: [lab/v969-payment-acceptance-1209]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: 59f470d52e2dbb80cb11c9d7b2396ab6851a1d19
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify publicly delivered payment assets
+        working-directory: product
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          const hash=b=>createHash('sha256').update(b).digest('hex');
+          for(const [base,proof] of [['https://jfcarpiopuntocom.github.io/friendly-123/','release-proof.json'],['https://friendly123.com/app/','_release.json']]){
+            const get=async f=>{const r=await fetch(base+f,{cache:'no-store',signal:AbortSignal.timeout(15000)});assert.equal(r.status,200);return r;};
+            assert.equal((await (await get(proof)).json()).commit,'59f470d52e2dbb80cb11c9d7b2396ab6851a1d19');
+            for(const f of ['plan-pagos-ui.min.js','pago-intento-idb.mjs']){
+              const publicBytes=Buffer.from(await (await get(f)).arrayBuffer());
+              const gitBytes=await readFile('docs/'+f);
+              assert.equal(hash(publicBytes),hash(gitBytes),base+f);
+              console.log('PUBLIC EXACT '+base+f+' '+hash(publicBytes));
+            }
+          }
+          NODE
+      - run: npm ci --prefix product --ignore-scripts --no-audit --no-fund
+      - working-directory: product
+        run: npx playwright install --with-deps chromium webkit
+      - name: Original incompatible reference recovery including 10 + 25 on 35 debt
+        working-directory: product
+        run: node --test --test-reporter=tap test/p0-belen-v964-incompatible-allocation.test.cjs
+      - name: Actual customer payment and recovery regression
+        if: always()
+        working-directory: product
+        run: node --test --test-reporter=tap test/customer-payment-recovery.test.js test/customer-payment-browser.test.js
