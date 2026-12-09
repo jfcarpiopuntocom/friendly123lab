@@ -1,0 +1,32 @@
+name: Lab permanent credit P0 gate
+on:
+  push:
+    branches: [lab/v970-credit-permanent-gate-1208]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: 65220e823dc08a3dfbe56ef3ec90213d5be49761
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Prove baseline omission and guard every future candidate
+        env:
+          PRODUCT_DIR: ${{ github.workspace }}/product
+        run: |
+          node projects/v970-credit-custody-1208/permanent-gate.cjs red
+          node projects/v970-credit-custody-1208/permanent-gate.cjs green
+          git -C product diff --check
+          test "$(git -C product diff --name-only | sort | tr '\n' ' ')" = "scripts/p0-hotfix-tests.cjs test/p0-business-guards-selection.test.cjs "
+          git -C product diff
