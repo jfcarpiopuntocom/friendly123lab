@@ -30,30 +30,39 @@ jobs:
           const hash=b=>createHash('sha256').update(b).digest('hex');
           const files=['version.json','version-manifest.json','sw.js','index.html','plan-pagos-ui.min.js','pago-intento-idb.mjs'];
           const expected=Object.fromEntries(await Promise.all(files.map(async f=>[f,hash(await readFile('product/docs/'+f))])));
-          const origins=[['https://friendly123.com/app/','_release.json'],['https://jfcarpiopuntocom.github.io/friendly-123/','release-proof.json']];
-          const get=async url=>{
-            const r=await fetch(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000),headers:{'Cache-Control':'no-cache'}});
-            assert.equal(r.status,200,url);
-            return Buffer.from(await r.arrayBuffer());
+          const pages='https://jfcarpiopuntocom.github.io/friendly-123/';
+          const official='https://friendly123.com/app/';
+          const {serveApp}=await import('./product/sitio-friendly123/official-app.mjs');
+          const noSource=()=>{throw Error('unexpected origin read')};
+          const expectedBridge=hash(Buffer.from(await (await serveApp(new Request(official+'sw.js'),{},noSource)).arrayBuffer()));
+          const expectedRedirect=await serveApp(new Request(official+'index.html'),{},noSource);
+          assert.equal(expectedRedirect.status,307);
+          const get=async(url,status=200)=>{
+            const r=await fetch(url,{cache:'no-store',redirect:'manual',signal:AbortSignal.timeout(15000),headers:{'Cache-Control':'no-cache'}});
+            assert.equal(r.status,status,url);
+            return r;
           };
-          const results=await Promise.allSettled(origins.map(async ([base,proofPath])=>{
-            const proof=JSON.parse(await get(base+proofPath));
+          for(const [base,proofPath] of [[pages,'release-proof.json'],[official,'_release.json']]){
+            const proof=await (await get(base+proofPath)).json();
             assert.equal(proof.commit,sha,base+' publication changed: do not certify');
             assert.equal(proof.shell,'f123-shell-v969');
             assert.equal(proof.cacheGeneration,'golden507');
-            for(const f of files.slice(0,4))assert.equal(proof.hashes[f],expected[f],base+' '+f+' proof');
-            const checks=await Promise.allSettled(files.map(async f=>{
-              const observed=hash(await get(base+f));
-              console.log(JSON.stringify({url:base+f,observed,expected:expected[f],match:observed===expected[f]}));
-              assert.equal(observed,expected[f],base+f);
-            }));
-            const failures=checks.filter(r=>r.status==='rejected');
-            assert.equal(failures.length,0,failures.map(x=>String(x.reason)).join('\n'));
-            console.log('PASS '+base+' 6/6 actual bytes');
-          }));
-          for(const r of results)if(r.status==='rejected')console.error(String(r.reason));
-          assert.equal(results.filter(r=>r.status==='fulfilled').length,2,'both origins must pass');
-          console.log('PUBLIC BYTE PROOF 12/12; read only; not physical or relay acceptance');
+            for(const f of files.slice(0,4))assert.equal(proof.hashes[f],expected[f],base+' '+f+' source proof');
+            for(const f of files){
+              const special=base===official&&f==='sw.js';
+              const url=base+f+(base===official&&f==='index.html'?'?stay=1':'');
+              const observed=hash(Buffer.from(await (await get(url)).arrayBuffer()));
+              const target=special?expectedBridge:expected[f];
+              console.log(JSON.stringify({url,contract:special?'intentional legacy-entry bridge':'exact source bytes',observed,expected:target,match:observed===target}));
+              assert.equal(observed,target,url);
+            }
+            console.log('PASS '+base+' 6/6 bytes by intended contract');
+          }
+          const navigation=await get(official+'index.html',307);
+          assert.equal(navigation.headers.get('location'),expectedRedirect.headers.get('location'));
+          assert.match(navigation.headers.get('cache-control')||'',/no-store/);
+          console.log('REDIRECT 307 exact destination and no-store PASS');
+          console.log('PUBLIC BYTE PROOF 12/12 by intended contract + redirect; not physical or relay acceptance');
           NODE
       - uses: actions/upload-artifact@v4
         if: always()
