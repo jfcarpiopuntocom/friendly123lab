@@ -17,4 +17,7 @@ if(mode==='fixture'){
  ['      function finalizar() {\n        var montoFinal = monto;\n        var saldoRest = saldoAntesDeAbonar != null ? Math.max(0, +(saldoAntesDeAbonar - montoFinal).toFixed(2)) : null;',
   '      function finalizar(resultado) {\n        var montoFinal = monto;\n        // ACK already includes the post-operation balance, also on replay.\n        // An absent or provisional projection is not a verified zero.\n        var saldoRest = resultado && !resultado.saldoProvisional && Number.isFinite(resultado.saldo) ? Math.max(0, -resultado.saldo) : null;']
  ]);
+ edit('test/p0-commerce-integrity.test.cjs',[
+ ["code.indexOf('\\n      function finalizar()', a)","code.indexOf('\\n      function finalizar(', a)"]
+ ]);
 }else throw Error('unknown mode');
