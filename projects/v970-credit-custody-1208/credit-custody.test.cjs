@@ -60,6 +60,16 @@ async function done(p){await p.waitForFunction(()=>!document.getElementById('pp-
 async function send(p){await p.locator('#pp-ok').click();await done(p);}
 async function newPage(ctx,f){const p=await ctx.newPage();await p.goto(f.url);await p.waitForFunction(()=>typeof fiarCliente==='function');return p;}
 async function withFixture(engine,fn){const f=await fixture();let browser;try{browser=await engine.launch();const ctx=await browser.newContext();await fn(ctx,f);}finally{if(browser)await browser.close();await new Promise(r=>f.server.close(r));}}
+async function demo(p,ambiguous=false){
+ await p.evaluate(ambiguous=>{
+  if(ambiguous)localStorage.setItem('f123_owned','{}');else localStorage.removeItem('f123_owned');
+  localStorage.removeItem('f123_tienda_activa');
+  const id='local-synthetic-demo-notebook';
+  localStorage.setItem('f123_caja_cuaderno_local',id);
+  window.OCTienda={licenciaActual:()=>'',cuadernoId:()=>id,esUnida:()=>false};
+  window.OCAuth.esDemo=()=>true;
+ },ambiguous);
+}
 async function abortWrites(p){
  await p.evaluate(()=>{
   const raw=IDBObjectStore.prototype.add;
@@ -90,6 +100,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
  if(mode==='green'){
   check('lost ACK reload resumes same immutable opId',async(ctx,f)=>{const a=await newPage(ctx,f);f.state.loseAck=true;await open(a);await fill(a);await send(a);assert.equal(f.receipts.size,1);const op=f.requests[0].opId;await a.reload();await a.waitForFunction(()=>typeof fiarCliente==='function');await open(a);assert.equal(await a.locator('#pp-monto').inputValue(),'5');assert.equal(await a.locator('#pp-monto').isEditable(),false);assert.equal(await a.locator('#pp-motivo').isEditable(),false);await send(a);assert.deepEqual(f.requests.map(x=>x.opId),[op,op]);assert.equal(f.receipts.size,1);});
   check('no storage blocks modal before submission',async(ctx,f)=>{const p=await newPage(ctx,f);await p.evaluate(()=>Object.defineProperty(window,'indexedDB',{value:undefined}));await p.evaluate(()=>fiarCliente('c1','Synthetic'));await p.waitForFunction(()=>document.getElementById('pp-msg')?.textContent.includes('No se puede guardar'));assert.equal(await p.locator('#pp-ok').isDisabled(),true);assert.equal(f.requests.length,0);});
+  check('unlicensed demo keeps durable recovery and legitimate new credit',async(ctx,f)=>{const p=await newPage(ctx,f);await demo(p);f.state.loseAck=true;await open(p);await fill(p);await send(p);const op=f.requests[0].opId;await p.reload();await p.waitForFunction(()=>typeof fiarCliente==='function');await demo(p);await open(p);assert.equal(await p.locator('#pp-monto').isEditable(),false);await p.locator('#pp-ok').click();await p.waitForFunction(()=>!document.getElementById('pp-modal-fiar'));assert.deepEqual(f.requests.map(x=>x.opId),[op,op]);assert.equal(f.receipts.size,1);await open(p);await fill(p);await send(p);assert.equal(f.receipts.size,2);});
+  check('demo to licensed transition blocks stale modal',async(ctx,f)=>{const p=await newPage(ctx,f);await demo(p);await open(p);await fill(p);await p.evaluate(()=>{localStorage.setItem('f123_owned',JSON.stringify({licenseCode:'F123-SYNTHETIC-LICENSED',instanceId:'synthetic-device-alpha'}));window.OCTienda={licenciaActual:()=>'F123-SYNTHETIC-LICENSED',esUnida:()=>false};window.OCAuth.esDemo=()=>false;});await send(p);assert.equal(f.requests.length,0);});
+  check('ambiguous owned identity is not silently treated as demo',async(ctx,f)=>{const p=await newPage(ctx,f);await demo(p,true);await p.evaluate(()=>fiarCliente('c1','Synthetic'));await p.waitForFunction(()=>document.getElementById('pp-msg')?.textContent.includes('No se puede guardar'));assert.equal(await p.locator('#pp-ok').isDisabled(),true);assert.equal(f.requests.length,0);});
   check('plan failure cannot resubmit confirmed credit',async(ctx,f)=>{const p=await newPage(ctx,f);await p.evaluate(()=>window.__failPlan=true);await open(p);await fill(p);await p.locator('#pp-conplan').check();await send(p);assert.equal(f.receipts.size,1);assert.equal(await p.locator('#pp-ok').isDisabled(),true);assert.match(await p.locator('#pp-msg').textContent(),/Fiado confirmado/);assert.equal(await p.evaluate(()=>window.__plans.length),1);});
  }
 }
