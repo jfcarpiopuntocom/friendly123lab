@@ -49,7 +49,7 @@ jobs:
           CREDIT_MODE=red node --test --test-reporter=tap projects/v970-credit-custody-1208/credit-custody.test.cjs | tee red.tap
           grep -q '^# pass 6$' red.tap
           node --test --test-reporter=tap projects/v970-credit-custody-1208/credit-custody.test.cjs | tee green.tap
-          grep -q '^# pass 24$' green.tap
+          grep -q '^# pass 26$' green.tap
           grep -q '^# fail 0$' green.tap
       - name: Mutation gate — distinguish assertion failures from infrastructure errors
         env:

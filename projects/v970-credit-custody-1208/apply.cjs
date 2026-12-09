@@ -114,7 +114,7 @@ function transform(source){
  out=once(out,'function _pagoIdentidad() {','function _pagoIdentidad(permitirLocal) {');
  out=once(out,'    if (!owned || !owned.licenseCode || !owned.instanceId) return null;',`    if (!owned || !owned.licenseCode || !owned.instanceId) {
       if (!permitirLocal || localStorage.getItem("f123_owned") !== null ||
-          localStorage.getItem("f123_tienda_activa") !== null) return null;
+          localStorage.getItem("f123_tienda_activa")) return null;
       var tiendaLocal = global.OCTienda;
       var rolLocal = global.OCAuth && global.OCAuth.rolActual && global.OCAuth.rolActual();
       if ((rolLocal !== "dueno" && rolLocal !== "admin") || !tiendaLocal ||
@@ -125,7 +125,7 @@ function transform(source){
       if (!/^local-[A-Za-z0-9_-]{6,128}$/.test(localId) ||
           localStorage.getItem("f123_caja_cuaderno_local") !== localId ||
           localStorage.getItem("f123_owned") !== null ||
-          localStorage.getItem("f123_tienda_activa") !== null) return null;
+          localStorage.getItem("f123_tienda_activa")) return null;
       return {identidad:"local-credit" + "\\u0000" + localId, rol:rolLocal, legacyAmbiguo:false, localOnly:true};
     }`);
  out=once(out,'async function _pagoIDB() {','async function _pagoIDB(permitirLocal) {');
