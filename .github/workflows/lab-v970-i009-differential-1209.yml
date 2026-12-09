@@ -1,0 +1,44 @@
+name: Lab I009 independent differential oracle
+on:
+  push:
+    branches: [lab/v970-i009-differential-1209]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: a02258c7a9779ebe000978f19ae72b33761d5d07
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Run existing historical gate and materialize exact candidate
+        run: |
+          set -euo pipefail
+          cp product/docs/cartera.js product/docs/cartera.original.js
+          PRODUCT_DIR="$PWD/product" APPLY_CANDIDATE=1 node --test projects/v970-allocation-tuples-reuse-1209/tuples.test.cjs | tee tuples.tap
+          grep -q '^# pass 7$' tuples.tap
+          grep -q '^# fail 0$' tuples.tap
+      - name: Independent oracle with 1000 histories and two separate mutations
+        run: |
+          set -euo pipefail
+          PRODUCT_DIR="$PWD/product" node --test projects/v970-allocation-tuples-reuse-1209/differential.test.cjs | tee differential.tap
+          grep -q '^# pass 3$' differential.tap
+          grep -q '^# fail 0$' differential.tap
+          grep -q '^# skipped 0$' differential.tap
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: i009-differential-evidence
+          path: |
+            tuples.tap
+            differential.tap
