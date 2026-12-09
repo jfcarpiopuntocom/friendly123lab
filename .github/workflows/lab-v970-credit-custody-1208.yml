@@ -49,39 +49,7 @@ jobs:
           CREDIT_MODE=red node --test --test-reporter=tap projects/v970-credit-custody-1208/credit-custody.test.cjs | tee red.tap
           grep -q '^# pass 6$' red.tap
           node --test --test-reporter=tap projects/v970-credit-custody-1208/credit-custody.test.cjs | tee green.tap
-          grep -q '^# pass 24
-          grep -q '^# fail 0$' green.tap
-      - name: Mutation gate — distinguish assertion failures from infrastructure errors
-        env:
-          PRODUCT_DIR: ${{ github.workspace }}/product
-        shell: bash
-        run: |
-          set -euo pipefail
-          for mutant in wrong-ack skip-cleanup skip-session skip-readback skip-generation; do
-            set +e
-            CREDIT_MODE="$mutant" node --test --test-reporter=tap projects/v970-credit-custody-1208/credit-custody.test.cjs > "$mutant.tap" 2>&1
-            status=$?
-            set -e
-            cat "$mutant.tap"
-            test "$status" = 1
-            grep -q '^# fail 2$' "$mutant.tap"
-            test "$(grep -c "code: 'ERR_ASSERTION'" "$mutant.tap")" = 2
-            echo "KILLED in both engines: $mutant"
-          done
-          CREDIT_MODE=ignore-abort node --test --test-reporter=tap projects/v970-credit-custody-1208/credit-custody.test.cjs | tee ignore-abort.tap
-          grep -q '^# pass 2$' ignore-abort.tap
-          echo 'Single ignore-abort mutant survives because independent exact readback still blocks dispatch.'
-      - name: Apply only UI graft and run existing native payment suite
-        env:
-          PRODUCT_DIR: ${{ github.workspace }}/product
-        run: |
-          node projects/v970-credit-custody-1208/apply.cjs
-          node --check product/docs/plan-pagos-ui.js
-          test "$(git -C product diff --name-only)" = docs/plan-pagos-ui.js
-          git -C product diff --check
-          cd product
-          node --test --test-reporter=tap test/p0-belen-idb-live-browser.test.cjs
- green.tap
+          grep -q '^# pass 24$' green.tap
           grep -q '^# fail 0$' green.tap
       - name: Mutation gate — distinguish assertion failures from infrastructure errors
         env:
