@@ -26,6 +26,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]])for(const s
    else {await a.locator('#pp-ab-ok').click();await a.waitForFunction(()=>typeof window.__releaseCross==='function');await b.locator('#pp-ab-ok').click();await b.waitForFunction(()=>typeof window.__releaseCross==='function');await a.evaluate(()=>window.__releaseCross());await closePay(a);await b.evaluate(()=>window.__releaseCross());}
    if(redCross){await closePay(b);assert.equal(f.requests.length,2,'RED duplicate payment POST');assert.equal(f.receipts.size,2,'RED two economic receipts');return;}
    await blockedCross(b);assert.equal(f.requests.length,1);assert.equal(f.receipts.size,1);assert.equal(f.allocations.size,0);
+   await b.unroute('**/pago-intento-idb.mjs'); // one-shot fault injection, not a second artificial stall
    await b.reload();await b.waitForFunction(()=>typeof window.abonarCliente==='function');await quota(b);await b.evaluate(id=>abonarCliente(id,'Synthetic cross-kind'),client);await b.waitForFunction(()=>!document.getElementById('pp-ab-ok').disabled);
    if(scenario==='after-allocation-write'){
     assert.equal(await b.locator('#pp-ab-monto').isDisabled(),true,'persisted stale allocation stays visible');
