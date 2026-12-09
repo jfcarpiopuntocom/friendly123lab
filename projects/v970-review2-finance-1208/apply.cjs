@@ -14,7 +14,8 @@ patch('docs/plan-pagos-ui.js',[
  ['abonoId: null, partes: partes, monto: monto, motivo: motivo\n        };',
  'abonoId: null, partes: partes, monto: monto, motivo: motivo\n        };\n        if (observacionPago.ctx && observacionPago.ctx.store) pendienteAsignacion.paymentGeneration = observacionPago.generation;']
 ]);
-patch('docs/pago-intento-idb.mjs',[
+assert.ok(fs.readFileSync(path.join(root,'src/pago-intento-idb.mjs')).equals(fs.readFileSync(path.join(root,'docs/pago-intento-idb.mjs'))),'baseline source/shipped parity');
+patch('src/pago-intento-idb.mjs',[
  [`              const put=store.add({key:k,value});
               put.onsuccess=()=>result({created:true,value});
               put.onerror=()=>fail(put.error||new Error('Payment intent write failed'));`,
@@ -39,3 +40,5 @@ patch('docs/pago-intento-idb.mjs',[
                 };
               }else insert();`]
 ]);
+
+fs.copyFileSync(path.join(root,'src/pago-intento-idb.mjs'),path.join(root,'docs/pago-intento-idb.mjs'));

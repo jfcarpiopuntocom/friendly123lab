@@ -47,6 +47,28 @@ jobs:
           node --check product/docs/plan-pagos-ui.js
           node --check product/docs/pago-intento-idb.mjs
           node --check product/docs/core/ledger.js
+          cmp product/src/pago-intento-idb.mjs product/docs/pago-intento-idb.mjs
+          cat projects/v970-review2-finance-1208/idb-contract.cjs >> product/test/p0-belen-payment-intent-idb.test.cjs
+      - name: Source and shipped bytes, exact direct atomic contract
+        working-directory: product
+        run: |
+          set -euo pipefail
+          node scripts/gen-manifest.js
+          node --test --test-reporter=tap test/p0-belen-payment-intent-idb.test.cjs | tee ../idb.tap
+          grep -q '^# pass 8$' ../idb.tap
+          grep -q '^# fail 0$' ../idb.tap
+          grep -q '^# skipped 0$' ../idb.tap
+          # Remove exactly the new atomic generation comparison: unit oracle must fail.
+          cp src/pago-intento-idb.mjs /tmp/review2-original.mjs
+          node -e 'const fs=require("node:fs"),a=require("node:assert/strict"),p="src/pago-intento-idb.mjs",s=fs.readFileSync(p,"utf8"),x="generationOf(pg.result)!==value.paymentGeneration";a.equal(s.split(x).length,2);fs.writeFileSync(p,s.replace(x,"false"));'
+          set +e
+          node --test --test-name-pattern='^review2 allocation' test/p0-belen-payment-intent-idb.test.cjs > ../idb-mutant.tap 2>&1
+          status=$?
+          set -e
+          cp /tmp/review2-original.mjs src/pago-intento-idb.mjs
+          test "$status" = 1
+          grep -q 'Missing expected rejection' ../idb-mutant.tap
+          cmp src/pago-intento-idb.mjs docs/pago-intento-idb.mjs
       - name: GREEN cross-kind and prior native regressions
         working-directory: product
         run: |
@@ -61,3 +83,5 @@ jobs:
           path: |
             red.tap
             green.tap
+            idb.tap
+            idb-mutant.tap
