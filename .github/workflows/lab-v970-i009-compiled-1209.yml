@@ -1,0 +1,85 @@
+name: Lab I009 served asset and financial consumers
+on:
+  push:
+    branches: [lab/v970-i009-compiled-1209]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: a02258c7a9779ebe000978f19ae72b33761d5d07
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm ci --prefix product --ignore-scripts --no-audit --no-fund
+      - run: npm ci --prefix product/cloudflare-yparty-worker --ignore-scripts --no-audit --no-fund
+      - name: Apply previously verified exact I009 proposal in disposable checkout
+        run: |
+          set -euo pipefail
+          PRODUCT_DIR="$PWD/product" node projects/v970-allocation-tuples-reuse-1209/prepare-permanent.cjs
+          PRODUCT_DIR="$PWD/product" APPLY_CANDIDATE=1 node --test projects/v970-allocation-tuples-reuse-1209/tuples.test.cjs | tee source.tap
+          grep -q '^# pass 7$' source.tap
+          cd product
+          test "$(git hash-object docs/cartera.js)" = 46a8b9cefc020c4fb7f1703a2ceec2e781b8086f
+          test "$(git hash-object test/p0-commerce-integrity.test.cjs)" = 8b3d6bd8ce9f477ee10951eec7b23415db3fd47e
+      - name: Build actual served minified asset and check reproducibility
+        working-directory: product
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$PWD/cloudflare-yparty-worker/node_modules"
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          test "$(git diff --name-only)" = "$(printf 'docs/cartera.js\ndocs/cartera.min.js\ntest/p0-commerce-integrity.test.cjs')"
+          grep -q 'cartera.min.js' docs/index.html
+          grep -q 'cartera.min.js' docs/sw.js
+          sha256sum docs/cartera.js docs/cartera.min.js test/p0-commerce-integrity.test.cjs
+          wc -c docs/cartera.js docs/cartera.min.js
+          git show HEAD:docs/cartera.min.js | wc -c
+      - run: cd product && npx playwright install --with-deps chromium webkit
+      - name: Source and compiled I009 properties and native commerce tests
+        working-directory: product
+        run: |
+          set -euo pipefail
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/p0-commerce-integrity.test.cjs | tee ../source-commerce.tap
+          grep -q '^# pass 13$' ../source-commerce.tap
+          grep -q '^# fail 0$' ../source-commerce.tap
+          grep -q '^# skipped 0$' ../source-commerce.tap
+          grep -q '^# cancelled 0$' ../source-commerce.tap
+          # Swap only in the ephemeral checkout so existing native and independent
+          # oracle tests execute the exact generated JS instead of its source.
+          cp docs/cartera.js ../cartera-source.tmp
+          trap 'cp ../cartera-source.tmp docs/cartera.js; rm -f ../cartera-source.tmp' EXIT
+          cp docs/cartera.min.js docs/cartera.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/p0-commerce-integrity.test.cjs | tee ../compiled-commerce.tap
+          grep -q '^# pass 13$' ../compiled-commerce.tap
+          grep -q '^# fail 0$' ../compiled-commerce.tap
+          grep -q '^# skipped 0$' ../compiled-commerce.tap
+          grep -q '^# cancelled 0$' ../compiled-commerce.tap
+      - name: Neighboring financial consumers and custody regression
+        working-directory: product
+        run: |
+          set -euo pipefail
+          test "$(git hash-object docs/cartera.js)" = 46a8b9cefc020c4fb7f1703a2ceec2e781b8086f
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-concurrency=2 --test-timeout=120000 test/cartera-plan-dashboard-fijacion-2026-10-08.test.js test/fiados-pagado-por-consumo-v557.test.js test/risk75-cartera-batch.test.cjs test/p0-belen-v964-incompatible-allocation.test.cjs test/p0-v970-credit-real-ledger.test.cjs test/p0-belen-payment-intent-idb.test.cjs test/p0-belen-idb-live-browser.test.cjs | tee ../consumers.tap
+          grep -q '^# fail 0$' ../consumers.tap
+          grep -q '^# skipped 0$' ../consumers.tap
+          grep -q '^# cancelled 0$' ../consumers.tap
+          git diff --check
+          test "$(git diff --name-only)" = "$(printf 'docs/cartera.js\ndocs/cartera.min.js\ntest/p0-commerce-integrity.test.cjs')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: i009-compiled-evidence-not-release
+          path: |
+            *.tap
+          if-no-files-found: error
