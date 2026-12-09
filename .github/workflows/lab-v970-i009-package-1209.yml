@@ -1,0 +1,120 @@
+name: Lab I009 six-file QA package and historical gate
+on:
+  push:
+    branches: [lab/v970-i009-package-1209]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: a02258c7a9779ebe000978f19ae72b33761d5d07
+          path: product
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm ci --prefix product --ignore-scripts --no-audit --no-fund
+      - run: npm ci --prefix product/cloudflare-yparty-worker --ignore-scripts --no-audit --no-fund
+      - run: cd product && npx playwright install --with-deps chromium webkit
+      - name: Apply previously verified exact I009 proposal in disposable checkout
+        run: |
+          set -euo pipefail
+          PRODUCT_DIR="$PWD/product" node projects/v970-allocation-tuples-reuse-1209/prepare-permanent.cjs
+          PRODUCT_DIR="$PWD/product" APPLY_CANDIDATE=1 node --test projects/v970-allocation-tuples-reuse-1209/tuples.test.cjs | tee source.tap
+          grep -q '^# pass 7$' source.tap
+          cd product
+          test "$(git hash-object docs/cartera.js)" = 46a8b9cefc020c4fb7f1703a2ceec2e781b8086f
+          test "$(git hash-object test/p0-commerce-integrity.test.cjs)" = 8b3d6bd8ce9f477ee10951eec7b23415db3fd47e
+      - name: Build actual served minified asset and check reproducibility
+        working-directory: product
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$PWD/cloudflare-yparty-worker/node_modules"
+          node scripts/build-min-scripts.cjs
+          node scripts/build-min-scripts.cjs --check
+          test "$(git diff --name-only)" = "$(printf 'docs/cartera.js\ndocs/cartera.min.js\ntest/p0-commerce-integrity.test.cjs')"
+          grep -q 'cartera.min.js' docs/index.html
+          grep -q 'cartera.min.js' docs/sw.js
+          sha256sum docs/cartera.js docs/cartera.min.js test/p0-commerce-integrity.test.cjs
+          wc -c docs/cartera.js docs/cartera.min.js
+          git show HEAD:docs/cartera.min.js | wc -c
+      - name: Source and compiled I009 properties and native commerce tests
+        working-directory: product
+        run: |
+          set -euo pipefail
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/p0-commerce-integrity.test.cjs | tee ../source-commerce.tap
+          grep -q '^# pass 13$' ../source-commerce.tap
+          grep -q '^# fail 0$' ../source-commerce.tap
+          grep -q '^# skipped 0$' ../source-commerce.tap
+          grep -q '^# cancelled 0$' ../source-commerce.tap
+          # Swap only in the ephemeral checkout so existing native and independent
+          # oracle tests execute the exact generated JS instead of its source.
+          cp docs/cartera.js ../cartera-source.tmp
+          trap 'cp ../cartera-source.tmp docs/cartera.js; rm -f ../cartera-source.tmp' EXIT
+          cp docs/cartera.min.js docs/cartera.js
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap test/p0-commerce-integrity.test.cjs | tee ../compiled-commerce.tap
+          grep -q '^# pass 13$' ../compiled-commerce.tap
+          grep -q '^# fail 0$' ../compiled-commerce.tap
+          grep -q '^# skipped 0$' ../compiled-commerce.tap
+          grep -q '^# cancelled 0$' ../compiled-commerce.tap
+      - name: Neighboring financial consumers and custody regression
+        working-directory: product
+        run: |
+          set -euo pipefail
+          test "$(git hash-object docs/cartera.js)" = 46a8b9cefc020c4fb7f1703a2ceec2e781b8086f
+          node ../projects/v970-allocation-tuples-reuse-1209/stale-contract.cjs .
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-reporter=tap --test-concurrency=2 --test-timeout=120000 test/cartera-plan-dashboard-fijacion-2026-10-08.test.js test/fiados-pagado-por-consumo-v557.test.js test/risk75-cartera-batch.test.cjs test/p0-belen-v964-incompatible-allocation.test.cjs test/p0-v970-credit-real-ledger.test.cjs test/p0-belen-payment-intent-idb.test.cjs test/p0-belen-idb-live-browser.test.cjs | tee ../consumers.tap
+          grep -q '^# fail 0$' ../consumers.tap
+          grep -q '^# skipped 0$' ../consumers.tap
+          grep -q '^# cancelled 0$' ../consumers.tap
+          grep -q '^# pass 66$' ../consumers.tap
+      - name: Apply verified mandatory selection and produce exact six-file QA package
+        working-directory: product
+        run: |
+          set -euo pipefail
+          APPLY_VERIFIED_SELECTOR=1 node ../projects/v970-allocation-tuples-reuse-1209/historical-selector.cjs . | tee ../selection.log
+          grep -q '^RESTORED; 2/2 registration mutants detected$' ../selection.log
+          grep -q '^APPLIED exact verified selector and guard$' ../selection.log
+          node --test --test-reporter=tap test/p0-business-guards-selection.test.cjs | tee ../guard.tap
+          grep -q '^# pass 3$' ../guard.tap
+          grep -q '^# fail 0$' ../guard.tap
+          grep -q '^# skipped 0$' ../guard.tap
+          grep -q '^# cancelled 0$' ../guard.tap
+          git diff --check
+          printf '%s\n' docs/cartera.js docs/cartera.min.js scripts/p0-hotfix-tests.cjs test/p0-belen-v964-incompatible-allocation.test.cjs test/p0-business-guards-selection.test.cjs test/p0-commerce-integrity.test.cjs > ../expected-files.txt
+          git diff --name-only | diff - ../expected-files.txt
+          mkdir -p ../qa-package
+          while IFS= read -r f; do
+            mkdir -p "../qa-package/$(dirname "$f")"
+            cp "$f" "../qa-package/$f"
+          done < ../expected-files.txt
+          cd ../qa-package
+          xargs -d '\n' sha256sum < ../expected-files.txt > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          grep -q '^85a6713396bfda8e3ad67932f8d0c1a64455959e7f949d9a7f74bf682f3178aa  docs/cartera.js$' SHA256SUMS
+          grep -q '^a6a7c0bd628f9da77f1c3345bb7b0f0e1b3fd833336181c18cf06b77a66692d9  docs/cartera.min.js$' SHA256SUMS
+          grep -q '^8ed1c8c782e2c009dfcbf8c9d475e0801a80f80c9963361b53045d1ddcf1a680  test/p0-commerce-integrity.test.cjs$' SHA256SUMS
+          printf '%s\n' a02258c7a9779ebe000978f19ae72b33761d5d07 > BASE_SHA
+          printf '%s\n' 'QA ONLY. Unsealed; not a release or authorization to publish.' > STATUS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: i009-six-file-qa-package-not-release
+          path: qa-package/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: i009-package-evidence
+          path: |
+            *.tap
+            selection.log
+          if-no-files-found: error
