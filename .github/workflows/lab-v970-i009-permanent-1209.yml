@@ -1,0 +1,69 @@
+name: Lab I009 mandatory commerce regression
+on:
+  push:
+    branches: [lab/v970-i009-permanent-1209]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: a02258c7a9779ebe000978f19ae72b33761d5d07
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm ci --prefix product --ignore-scripts --no-audit --no-fund
+      - name: Prepare exact mandatory test and demonstrate RED before runtime patch
+        run: |
+          set -euo pipefail
+          PRODUCT_DIR="$PWD/product" node projects/v970-allocation-tuples-reuse-1209/prepare-permanent.cjs
+          set +e
+          (cd product && node --test --test-reporter=tap --test-name-pattern='^I009 ' test/p0-commerce-integrity.test.cjs) > red.tap 2>&1
+          status=$?
+          set -e
+          cat red.tap
+          test "$status" -eq 1
+          grep -q '^# fail 2$' red.tap
+          grep -q '^not ok [0-9]* - I009 exact historical pair collision' red.tap
+          grep -q '^not ok [0-9]* - I009 1000 seeded' red.tap
+          test "$(grep -c "code: 'ERR_ASSERTION'" red.tap)" -eq 2
+      - name: Apply already-proven Lab candidate to isolated checkout
+        run: |
+          set -euo pipefail
+          PRODUCT_DIR="$PWD/product" APPLY_CANDIDATE=1 node --test projects/v970-allocation-tuples-reuse-1209/tuples.test.cjs | tee tuples.tap
+          grep -q '^# pass 7$' tuples.tap
+          grep -q '^# fail 0$' tuples.tap
+      - run: cd product && npx playwright install --with-deps chromium webkit
+      - name: Full mandatory commerce suite including both native engines
+        run: |
+          set -euo pipefail
+          (cd product && node --test --test-reporter=tap test/p0-commerce-integrity.test.cjs) | tee green.tap
+          grep -q '^# pass 13$' green.tap
+          grep -q '^# fail 0$' green.tap
+          grep -q '^# skipped 0$' green.tap
+          grep -q '^# cancelled 0$' green.tap
+          git -C product diff --check
+          test "$(git -C product diff --name-only)" = "$(printf 'docs/cartera.js\ntest/p0-commerce-integrity.test.cjs')"
+          git -C product diff --stat
+          mkdir -p proposal/docs proposal/test
+          cp product/docs/cartera.js proposal/docs/
+          cp product/test/p0-commerce-integrity.test.cjs proposal/test/
+          (cd proposal && sha256sum docs/cartera.js test/p0-commerce-integrity.test.cjs > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: i009-permanent-lab-evidence
+          path: |
+            red.tap
+            green.tap
+            tuples.tap
+            proposal/
