@@ -1,0 +1,63 @@
+name: P0 v970 cross-kind allocation and timestamp review
+on:
+  push:
+    branches: [lab/v970-review2-finance-1208]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: 8b1ba75cc7f19df937cc9bce276eb7c3f9dbb9fb
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: product
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: product
+      - name: Prepare exact baseline fixture
+        run: |
+          test "$(git -C product rev-parse HEAD:docs/plan-pagos-ui.js)" = c3e58fa9f0fa7bb987ede6432ae2db64f7ca1c06
+          test "$(git -C product rev-parse HEAD:docs/core/ledger.js)" = e9b5002c30c750e12bf99cc746e9fd00a3dbc15d
+          cp product/test/p0-belen-idb-live-browser.test.cjs product/test/review2-cross.test.cjs
+          cat projects/v970-review2-finance-1208/cross-tests.cjs >> product/test/review2-cross.test.cjs
+          cp projects/v970-review2-finance-1208/date-tests.cjs product/test/review2-date.test.cjs
+          node --check product/test/review2-cross.test.cjs
+      - name: RED actual duplicate receipts and invalid time order
+        working-directory: product
+        run: |
+          set -o pipefail
+          REVIEW2_RED=1 node --require ./test/helpers/sin-red-produccion.cjs --test --test-name-pattern='^review2' --test-concurrency=2 test/review2-cross.test.cjs test/review2-date.test.cjs | tee ../red.tap
+          grep -q '^# pass 7$' ../red.tap
+          grep -q '^# fail 0$' ../red.tap
+      - name: Minimal candidate and syntax
+        run: |
+          MODE=green PRODUCT_DIR="$PWD/product" node projects/v970-review2-finance-1208/apply.cjs
+          git -C product diff --check
+          node --check product/docs/plan-pagos-ui.js
+          node --check product/docs/pago-intento-idb.mjs
+          node --check product/docs/core/ledger.js
+      - name: GREEN cross-kind and prior native regressions
+        working-directory: product
+        run: |
+          set -o pipefail
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-concurrency=2 test/review2-cross.test.cjs test/review2-date.test.cjs test/p0-belen-idb-live-payment.test.cjs test/p0-v970-credit-custody.test.cjs test/p0-v970-credit-real-ledger.test.cjs test/p0-v970-review-fixes.test.cjs test/ledger-v1.test.js | tee ../green.tap
+          grep -q '^# fail 0$' ../green.tap
+          grep -q '^# skipped 0$' ../green.tap
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review2-evidence
+          path: |
+            red.tap
+            green.tap
