@@ -1,0 +1,48 @@
+name: Lab exact finance E2E performance and integrity
+on:
+  push:
+    branches: [lab/v970-finance-e2e-benchmark-1209]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: 59f470d52e2dbb80cb11c9d7b2396ab6851a1d19
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: ccdcdd4ff011dbd23faf10eda57d2897df73d383
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify pinned inputs and dependency parity
+        run: |
+          test "$(git -C baseline rev-parse HEAD)" = 59f470d52e2dbb80cb11c9d7b2396ab6851a1d19
+          test "$(git -C candidate rev-parse HEAD)" = ccdcdd4ff011dbd23faf10eda57d2897df73d383
+          cmp baseline/package-lock.json candidate/package-lock.json
+          node --check projects/v970-finance-e2e-benchmark-1209/benchmark.cjs
+      - run: npm ci --prefix candidate --ignore-scripts --no-audit --no-fund
+      - run: cd candidate && npx playwright install --with-deps chromium webkit
+      - name: Paired full demo PIN and finance benchmark
+        run: |
+          set -o pipefail
+          node projects/v970-finance-e2e-benchmark-1209/benchmark.cjs baseline candidate | tee finance-e2e.log
+          test "$(grep -c '^FINANCE_E2E_SUMMARY ' finance-e2e.log)" = 2
+          test "$(grep -c '^FINANCE_E2E_SAMPLE ' finance-e2e.log)" = 24
+      - uses: actions/upload-artifact@v4
+        with:
+          name: finance-e2e-benchmark
+          path: finance-e2e.log
+          if-no-files-found: error
