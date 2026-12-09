@@ -1,0 +1,48 @@
+name: Lab candidate cache generation RED GREEN
+on:
+  push:
+    branches: [lab/v970-cache-generation-1209]
+permissions:
+  contents: read
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: a02258c7a9779ebe000978f19ae72b33761d5d07
+          fetch-depth: 2
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm ci --prefix product --ignore-scripts --no-audit --no-fund
+      - run: cd product && npx playwright install --with-deps chromium webkit
+      - name: Seal isolated candidate identity; verify manifest and exact scope
+        run: node projects/v970-cache-generation-1209/seal.cjs product
+      - name: Real native SW RED and GREEN using actual historical payment asset bytes
+        run: node --test --test-reporter=tap projects/v970-cache-generation-1209/cache-handoff.test.cjs
+      - name: Focused product identity contracts
+        run: |
+          cd product
+          node --test --test-reporter=tap test/p0-sw-identity-protocol.test.cjs test/p0-belen-payment-intent-idb.test.cjs test/p0-sw-install-manifest.test.cjs
+      - name: Preserve only reviewed identity files
+        run: |
+          mkdir -p evidence
+          cd product
+          git diff --exit-code -- docs/plan-pagos-ui.min.js docs/pago-intento-idb.mjs src/pago-intento-idb.mjs
+          git diff -- docs/dashboard.html docs/sw.js docs/version-manifest.json docs/version.json > ../evidence/seal.patch
+          cp docs/{dashboard.html,sw.js,version-manifest.json,version.json} ../evidence/
+          cd ../evidence
+          sha256sum dashboard.html sw.js version-manifest.json version.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v971-identity-experiment
+          path: evidence/
+          if-no-files-found: error
