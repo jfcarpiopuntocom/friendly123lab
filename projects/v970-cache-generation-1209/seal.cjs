@@ -1,0 +1,26 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const root=path.resolve(process.argv[2]||'product'),d=path.join(root,'docs');
+const read=f=>fs.readFileSync(path.join(d,f),'utf8'),write=(f,t)=>fs.writeFileSync(path.join(d,f),t);
+const old=JSON.parse(read('version.json'));assert.equal(old.version,'v0.9.70');assert.equal(old.cacheGeneration,'golden508');
+const next={...old,version:'v0.9.71',releaseName:'v0.9.71',shell:'f123-shell-v971',cacheGeneration:'golden509',fecha:'2026-12-09'};
+const once=(t,a,b)=>{assert.equal(t.split(a).length,2,a);return t.replace(a,()=>b)};
+write('version.json',JSON.stringify(next,null,2)+'\n');
+write('sw.js',once(once(read('sw.js'),'const CACHE = "f123-shell-v970";','const CACHE = "f123-shell-v971";'),'const CACHE_GENERACION = "-golden508";','const CACHE_GENERACION = "-golden509";'));
+let dash=read('dashboard.html');
+dash=once(dash,'name="dashboard-shell" content="f123-shell-v970"','name="dashboard-shell" content="f123-shell-v971"');
+dash=once(dash,'name="dashboard-release" content="v0.9.70"','name="dashboard-release" content="v0.9.71"');
+dash=once(dash,'>Dashboard v0.9.70<','>Dashboard v0.9.71<');
+write('dashboard.html',dash);
+execFileSync(process.execPath,['scripts/gen-manifest.js'],{cwd:root,stdio:'inherit'});
+const {validateIdentity,validateDashboardIdentity}=require(path.join(root,'scripts/release-control.cjs'));
+assert.deepEqual(validateIdentity(next,read('sw.js'),old,true),[]);
+assert.deepEqual(validateDashboardIdentity(next,read('dashboard.html')),[]);
+const paths=execFileSync('git',['diff','--name-only'],{cwd:root,encoding:'utf8'}).trim().split('\n').sort();
+assert.deepEqual(paths,['docs/dashboard.html','docs/sw.js','docs/version-manifest.json','docs/version.json']);
+const sha=require('node:crypto').createHash;
+const man=JSON.parse(read('version-manifest.json'));
+assert.equal(man.version,next.version);assert.equal(man.shell,next.shell);
+for(const [f,v] of Object.entries(man.files)){let bytes=fs.readFileSync(path.join(d,f));if(/\.(html|js|mjs|json|css)$/.test(f))bytes=Buffer.from(bytes.toString('utf8').replace(/\r\n/g,'\n'));assert.equal(v,'sha256-'+sha('sha256').update(bytes).digest('hex'),f);}
+console.log('SEALED 4 files; '+Object.keys(man.files).length+' manifest digests verified');
