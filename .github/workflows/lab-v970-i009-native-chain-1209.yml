@@ -1,0 +1,46 @@
+name: Lab I009 native causal chain reachability
+on:
+  push:
+    branches: [lab/v970-i009-native-chain-1209]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: a02258c7a9779ebe000978f19ae72b33761d5d07
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm ci --prefix product --ignore-scripts --no-audit --no-fund
+      - run: cd product && npx playwright install --with-deps chromium webkit
+      - name: Reuse historical candidate on exact current source
+        run: |
+          set -euo pipefail
+          cp product/docs/cartera.js product/docs/cartera.original.js
+          PRODUCT_DIR="$PWD/product" APPLY_CANDIDATE=1 node --test projects/v970-allocation-tuples-reuse-1209/tuples.test.cjs | tee tuples.tap
+          grep -q '^# pass 7$' tuples.tap
+          grep -q '^# fail 0$' tuples.tap
+      - name: Native ledger import and cold reload
+        run: |
+          set -euo pipefail
+          PRODUCT_DIR="$PWD/product" node --test projects/v970-allocation-tuples-reuse-1209/native-chain.test.cjs | tee native.tap
+          grep -q '^# pass 2$' native.tap
+          grep -q '^# fail 0$' native.tap
+          grep -q '^# skipped 0$' native.tap
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: i009-native-chain-evidence
+          path: |
+            tuples.tap
+            native.tap
