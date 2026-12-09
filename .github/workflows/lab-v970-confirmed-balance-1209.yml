@@ -68,4 +68,5 @@ jobs:
             product/docs/version-manifest.json
             product/test/p0-belen-idb-live-browser.test.cjs
             product/test/p0-belen-payment-intent-idb.test.cjs
+            product/test/p0-commerce-integrity.test.cjs
           if-no-files-found: error
