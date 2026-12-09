@@ -30,6 +30,8 @@ jobs:
       - name: Reuse original Engineering Factory gate
         working-directory: factory
         run: npm run test:lab:mutation
+      - name: Bounded independent state model and causal mutants
+        run: node --test --test-reporter=tap projects/v970-credit-custody-1208/credit-model.test.cjs
       - name: Confirm exact candidate and verify syntax
         run: |
           test "$(git -C product rev-parse HEAD:docs/plan-pagos-ui.js)" = 468a7250dee8eb113a1c6ffd6322a26965dafcc6
