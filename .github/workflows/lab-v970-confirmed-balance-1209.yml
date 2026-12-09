@@ -1,0 +1,71 @@
+name: Lab exact post-ACK receipt balance
+on:
+  push:
+    branches: [lab/v970-confirmed-balance-1209]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: ccdcdd4ff011dbd23faf10eda57d2897df73d383
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix product --ignore-scripts --no-audit --no-fund
+      - run: npm ci --prefix product/cloudflare-yparty-worker --ignore-scripts --no-audit --no-fund
+      - run: cd product && npx playwright install --with-deps chromium webkit
+      - name: RED receipt projection on already-green Review3 graft
+        working-directory: product
+        run: |
+          set -euo pipefail
+          node ../projects/v970-adopted-receipt-1209/apply.cjs .
+          cat ../projects/v970-adopted-receipt-1209/native.append.cjs >> test/p0-belen-idb-live-browser.test.cjs
+          cat ../projects/v970-adopted-receipt-1209/idb.append.cjs >> test/p0-belen-payment-intent-idb.test.cjs
+          node ../projects/v970-confirmed-balance-1209/apply.cjs . fixture
+          cat ../projects/v970-confirmed-balance-1209/native.append.cjs >> test/p0-belen-idb-live-browser.test.cjs
+          BALANCE_RED=1 node --require ./test/helpers/sin-red-produccion.cjs --test --test-name-pattern='review3 balance' test/p0-belen-idb-live-browser.test.cjs | tee ../red.tap
+          grep -q '^# pass 6$' ../red.tap
+          grep -q '^# fail 0$' ../red.tap
+      - name: GREEN source, shipped and regressions
+        working-directory: product
+        run: |
+          set -euo pipefail
+          node ../projects/v970-confirmed-balance-1209/apply.cjs . fix
+          export NODE_PATH="$PWD/cloudflare-yparty-worker/node_modules"
+          node scripts/build-min-scripts.cjs
+          node scripts/gen-manifest.js
+          node scripts/build-min-scripts.cjs --check
+          cmp src/pago-intento-idb.mjs docs/pago-intento-idb.mjs
+          node --require ./test/helpers/sin-red-produccion.cjs --test --test-concurrency=2 test/p0-belen-idb-live-browser.test.cjs test/p0-belen-payment-intent-idb.test.cjs test/p0-v970-credit-custody.test.cjs test/p0-v970-credit-demo-app.test.cjs test/p0-v970-credit-real-ledger.test.cjs test/p0-commerce-integrity.test.cjs test/customer-payment-browser.test.js | tee ../green.tap
+          grep -q '^# pass 85$' ../green.tap
+          grep -q '^# fail 0$' ../green.tap
+          grep -q '^# skipped 0$' ../green.tap
+          F123_TEST_COMPILED=1 node --require ./test/helpers/sin-red-produccion.cjs --test test/p0-belen-idb-live-browser.test.cjs | tee ../compiled.tap
+          grep -q '^# pass 30$' ../compiled.tap
+          grep -q '^# fail 0$' ../compiled.tap
+          grep -q '^# skipped 0$' ../compiled.tap
+      - uses: actions/upload-artifact@v4
+        with:
+          name: confirmed-balance-lab-review-only
+          path: |
+            red.tap
+            green.tap
+            compiled.tap
+            product/docs/plan-pagos-ui.js
+            product/docs/plan-pagos-ui.min.js
+            product/src/pago-intento-idb.mjs
+            product/docs/pago-intento-idb.mjs
+            product/docs/version-manifest.json
+            product/test/p0-belen-idb-live-browser.test.cjs
+            product/test/p0-belen-payment-intent-idb.test.cjs
+          if-no-files-found: error
