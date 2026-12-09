@@ -1,0 +1,37 @@
+name: Lab receipt handoff finite model and mutation gate
+on:
+  push:
+    branches: [lab/v970-receipt-mutation-1209]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jfcarpiopuntocom/friendly-123
+          ref: a02258c7a9779ebe000978f19ae72b33761d5d07
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm ci --prefix product --ignore-scripts --no-audit --no-fund
+      - name: Reuse finite model and expose counterexamples
+        run: node projects/v970-adopted-receipt-1209/handoff-model.cjs
+      - name: Test actual canonical IDB source against seven guard-removal mutants
+        run: |
+          set -euo pipefail
+          node projects/v970-adopted-receipt-1209/receipt-mutations.cjs product | tee mutation.log
+          grep -q '^MUTATION 7/7; RESTORED 10/10$' mutation.log
+          git -C product diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: receipt-mutation-evidence
+          path: mutation.log
+          if-no-files-found: error
