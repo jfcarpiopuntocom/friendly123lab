@@ -32,6 +32,7 @@ jobs:
           test "$(git -C product diff --name-only)" = docs/cartera.js
       - run: npm ci --prefix product --ignore-scripts --no-audit --no-fund
       - run: npm ci --prefix product/cloudflare-yparty-worker --ignore-scripts --no-audit --no-fund
+      - run: cd product && npx playwright install --with-deps chromium webkit
       - name: Build served candidate and run existing financial regressions
         working-directory: product
         run: |
@@ -39,13 +40,18 @@ jobs:
           node scripts/build-min-scripts.cjs
           node scripts/gen-manifest.js
           node scripts/build-min-scripts.cjs --check
-          node --require ./test/helpers/sin-red-produccion.cjs --test test/customer-debt-double-entry.test.js test/fiados-pagado-por-consumo-v557.test.js test/cartera-plan-dashboard-fijacion-2026-10-08.test.js test/p0-commerce-integrity.test.cjs test/p0-v970-review-fixes.test.cjs
+          set -o pipefail
+          node --require ./test/helpers/sin-red-produccion.cjs --test test/customer-debt-double-entry.test.js test/fiados-pagado-por-consumo-v557.test.js test/cartera-plan-dashboard-fijacion-2026-10-08.test.js test/p0-commerce-integrity.test.cjs test/p0-v970-review-fixes.test.cjs | tee ../regressions.tap
+          grep -q '^# pass 44$' ../regressions.tap
+          grep -q '^# fail 0$' ../regressions.tap
+          grep -q '^# skipped 0$' ../regressions.tap
           node -e 'const a=require("node:assert/strict"),fs=require("node:fs"),cp=require("node:child_process"),crypto=require("node:crypto");a.deepEqual(cp.execSync("git diff --name-only",{encoding:"utf8"}).trim().split("\n").sort(),["docs/cartera.js","docs/cartera.min.js","docs/version-manifest.json"]);a.equal(JSON.parse(fs.readFileSync("docs/version-manifest.json")).files["./cartera.min.js"],"sha256-"+crypto.createHash("sha256").update(fs.readFileSync("docs/cartera.min.js")).digest("hex"));'
       - uses: actions/upload-artifact@v4
         with:
           name: tuples-lab-review-only
           path: |
             tuples.tap
+            regressions.tap
             product/docs/cartera.js
             product/docs/cartera.min.js
             product/docs/version-manifest.json
