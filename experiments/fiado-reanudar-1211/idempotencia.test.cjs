@@ -1,0 +1,7 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+function setup(){const w={};vm.runInNewContext(fs.readFileSync(__dirname+'/plan-pagos.js','utf8'),{window:w});let facts=[],q=Promise.resolve();w.AMG.Hechos={registrar(tipo,datos,opciones){const run=q.then(()=>{const existing=opciones?.repetido(facts);if(existing)return existing;const fact={tipo,datos,ts:Date.now()};facts.push(fact);return fact;});q=run.catch(()=>null);return q;}};return {w,facts};}
+const data={montoTotal:100,numCuotas:4,frecuencia:'semanal',primerVencimiento:new Date('2027-01-01T00:00:00Z'),referenciaFiado:'synthetic-1',soloSiSinPlan:true};
+test('two tabs and a retry create one plan for a credit',async()=>{const {w,facts}=setup();await Promise.all([w.AMG.PlanPagos.crearPlan('client',data),w.AMG.PlanPagos.crearPlan('client',data)]);await w.AMG.PlanPagos.crearPlan('client',data);assert.equal(facts.length,1);});
+test('a changed plan with the same reference is rejected',async()=>{const {w,facts}=setup();await w.AMG.PlanPagos.crearPlan('client',data);await assert.rejects(w.AMG.PlanPagos.crearPlan('client',{...data,numCuotas:5}),/guard/);assert.equal(facts.length,1);});
+test('another active plan blocks automatic recovery',async()=>{const {w,facts}=setup();await w.AMG.PlanPagos.crearPlan('client',{...data,referenciaFiado:'other'});await assert.rejects(w.AMG.PlanPagos.crearPlan('client',data),/guard/);assert.equal(facts.length,1);});
