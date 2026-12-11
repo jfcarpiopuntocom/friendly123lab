@@ -3,13 +3,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const cp = require('node:child_process');
 const source = fs.readFileSync(process.argv[2] || path.resolve(__dirname,'../../docs/plan-pagos.js'),'utf8');
 const guard = 'if (!r || !r.id) throw new Error("plan-pagos: guardado no confirmado");';
 function candidate(s) {
   for (const type of ['TIPO_CREADO','TIPO_ANULADO']) {
-    const needle = 'global.AMG.Hechos.registrar('+type+', payload).then(function (r) {';
-    assert.equal(s.split(needle).length,2,'exactly one write boundary '+type);
+    const needles = ['global.AMG.Hechos.registrar('+type+', payload).then(function (r) {','global.AMG.Hechos.registrar('+type+',payload).then(function(r){'];
+    const found = needles.filter(n=>s.split(n).length===2);
+    assert.equal(found.length,1,'exactly one write boundary '+type);
+    const needle=found[0];
     s=s.replace(needle,needle+'\n        '+guard);
   }
   return s;
