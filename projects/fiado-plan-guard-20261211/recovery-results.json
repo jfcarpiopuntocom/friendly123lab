@@ -1,0 +1,13 @@
+{
+  "sourceBlob": "bc786093a76762f8d0a744be3ca170c0e10265be",
+  "legacy": [
+    1,
+    0,
+    true,
+    10000,
+    1
+  ],
+  "candidatePassed": 27,
+  "interleavings": 20,
+  "limits": "Atomic in-memory model; no IndexedDB or remote readback; charge lookup and plan append atomicity are assumptions requiring actual adapter verification."
+}
