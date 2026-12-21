@@ -1,0 +1,665 @@
+{
+  "timestamp": "2026-12-21T18:30:20.708Z",
+  "node": "v22.23.5",
+  "prodHead": "2558774",
+  "scores": {
+    "f123-naive": {
+      "pass": 6,
+      "fail": 6,
+      "details": [
+        "V02_binary_half_up_1.005: got 100, want 101",
+        "V03_binary_half_up_35.855: got 3585, want 3586",
+        "V04_tax_0.50_x_1.15: got 57, want 58",
+        "V09_split_100_3ways_sum: got 9999, want 10000",
+        "V10_split_neg_100_3ways_sum: got -9999, want -10000",
+        "V11_beyond_2p53_precision: got 9007199254740992, want 9007199254740994"
+      ]
+    },
+    "f123-core": {
+      "pass": 11,
+      "fail": 1,
+      "details": [
+        "V11_beyond_2p53_precision: got 9007199254740992, want 9007199254740994"
+      ]
+    },
+    "dinero-v2-num": {
+      "pass": 11,
+      "fail": 1,
+      "details": [
+        "V11_beyond_2p53_precision: got 9007199254740992, want 9007199254740994"
+      ]
+    },
+    "dinero-v2-bigint": {
+      "pass": 12,
+      "fail": 0,
+      "details": []
+    },
+    "big.js": {
+      "pass": 12,
+      "fail": 0,
+      "details": []
+    },
+    "decimal.js": {
+      "pass": 12,
+      "fail": 0,
+      "details": []
+    },
+    "currency.js": {
+      "pass": 10,
+      "fail": 2,
+      "details": [
+        "V08_qty_3_x_0.335: got 102, want 101",
+        "V11_beyond_2p53_precision: got 9007199254740996, want 9007199254740994"
+      ]
+    }
+  },
+  "vectorResults": [
+    {
+      "id": "V01_classic_0.1_plus_0.2",
+      "desc": "0.10 + 0.20 == 30¢",
+      "expected": 30,
+      "results": {
+        "f123-naive": {
+          "actual": 30,
+          "ok": true
+        },
+        "f123-core": {
+          "actual": 30,
+          "ok": true
+        },
+        "dinero-v2-num": {
+          "actual": 30,
+          "ok": true
+        },
+        "dinero-v2-bigint": {
+          "actual": 30,
+          "ok": true
+        },
+        "big.js": {
+          "actual": 30,
+          "ok": true
+        },
+        "decimal.js": {
+          "actual": 30,
+          "ok": true
+        },
+        "currency.js": {
+          "actual": 30,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "V02_binary_half_up_1.005",
+      "desc": "1.005 rounded half-up == 101¢",
+      "expected": 101,
+      "results": {
+        "f123-naive": {
+          "actual": 100,
+          "ok": false
+        },
+        "f123-core": {
+          "actual": 101,
+          "ok": true
+        },
+        "dinero-v2-num": {
+          "actual": 101,
+          "ok": true
+        },
+        "dinero-v2-bigint": {
+          "actual": 101,
+          "ok": true
+        },
+        "big.js": {
+          "actual": 101,
+          "ok": true
+        },
+        "decimal.js": {
+          "actual": 101,
+          "ok": true
+        },
+        "currency.js": {
+          "actual": 101,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "V03_binary_half_up_35.855",
+      "desc": "35.855 rounded half-up == 3586¢",
+      "expected": 3586,
+      "results": {
+        "f123-naive": {
+          "actual": 3585,
+          "ok": false
+        },
+        "f123-core": {
+          "actual": 3586,
+          "ok": true
+        },
+        "dinero-v2-num": {
+          "actual": 3586,
+          "ok": true
+        },
+        "dinero-v2-bigint": {
+          "actual": 3586,
+          "ok": true
+        },
+        "big.js": {
+          "actual": 3586,
+          "ok": true
+        },
+        "decimal.js": {
+          "actual": 3586,
+          "ok": true
+        },
+        "currency.js": {
+          "actual": 3586,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "V04_tax_0.50_x_1.15",
+      "desc": "0.50 × 1.15 (IVA 15% Ecuador) half-up == 58¢",
+      "expected": 58,
+      "results": {
+        "f123-naive": {
+          "actual": 57,
+          "ok": false
+        },
+        "f123-core": {
+          "actual": 58,
+          "ok": true
+        },
+        "dinero-v2-num": {
+          "actual": 58,
+          "ok": true
+        },
+        "dinero-v2-bigint": {
+          "actual": 58,
+          "ok": true
+        },
+        "big.js": {
+          "actual": 58,
+          "ok": true
+        },
+        "decimal.js": {
+          "actual": 58,
+          "ok": true
+        },
+        "currency.js": {
+          "actual": 58,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "V05_price_19.99_x_1.15",
+      "desc": "19.99 × 1.15 (IVA 15% Ecuador) half-up == 2299¢",
+      "expected": 2299,
+      "results": {
+        "f123-naive": {
+          "actual": 2299,
+          "ok": true
+        },
+        "f123-core": {
+          "actual": 2299,
+          "ok": true
+        },
+        "dinero-v2-num": {
+          "actual": 2299,
+          "ok": true
+        },
+        "dinero-v2-bigint": {
+          "actual": 2299,
+          "ok": true
+        },
+        "big.js": {
+          "actual": 2299,
+          "ok": true
+        },
+        "decimal.js": {
+          "actual": 2299,
+          "ok": true
+        },
+        "currency.js": {
+          "actual": 2299,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "V06_assistant_10c_x_15pct",
+      "desc": "Asistente: 10¢ × 15% half-up == 2¢ (no 1¢)",
+      "expected": 2,
+      "results": {
+        "f123-naive": {
+          "actual": 2,
+          "ok": true
+        },
+        "f123-core": {
+          "actual": 2,
+          "ok": true
+        },
+        "dinero-v2-num": {
+          "actual": 2,
+          "ok": true
+        },
+        "dinero-v2-bigint": {
+          "actual": 2,
+          "ok": true
+        },
+        "big.js": {
+          "actual": 2,
+          "ok": true
+        },
+        "decimal.js": {
+          "actual": 2,
+          "ok": true
+        },
+        "currency.js": {
+          "actual": 2,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "V07_tiny_exp_1e-7",
+      "desc": "Tiny exponent float 1e-7 == 0¢ (not NaN)",
+      "expected": 0,
+      "results": {
+        "f123-naive": {
+          "actual": 0,
+          "ok": true
+        },
+        "f123-core": {
+          "actual": 0,
+          "ok": true
+        },
+        "dinero-v2-num": {
+          "actual": 0,
+          "ok": true
+        },
+        "dinero-v2-bigint": {
+          "actual": 0,
+          "ok": true
+        },
+        "big.js": {
+          "actual": 0,
+          "ok": true
+        },
+        "decimal.js": {
+          "actual": 0,
+          "ok": true
+        },
+        "currency.js": {
+          "actual": 0,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "V08_qty_3_x_0.335",
+      "desc": "3 × 0.335 half-up == 101¢",
+      "expected": 101,
+      "results": {
+        "f123-naive": {
+          "actual": 101,
+          "ok": true
+        },
+        "f123-core": {
+          "actual": 101,
+          "ok": true
+        },
+        "dinero-v2-num": {
+          "actual": 101,
+          "ok": true
+        },
+        "dinero-v2-bigint": {
+          "actual": 101,
+          "ok": true
+        },
+        "big.js": {
+          "actual": 101,
+          "ok": true
+        },
+        "decimal.js": {
+          "actual": 101,
+          "ok": true
+        },
+        "currency.js": {
+          "actual": 102,
+          "ok": false
+        }
+      }
+    },
+    {
+      "id": "V09_split_100_3ways_sum",
+      "desc": "Split $100.00 / 3 exact conservation (sum === 10000¢)",
+      "expected": 10000,
+      "results": {
+        "f123-naive": {
+          "actual": 9999,
+          "ok": false
+        },
+        "f123-core": {
+          "actual": 10000,
+          "ok": true
+        },
+        "dinero-v2-num": {
+          "actual": 10000,
+          "ok": true
+        },
+        "dinero-v2-bigint": {
+          "actual": 10000,
+          "ok": true
+        },
+        "big.js": {
+          "actual": 10000,
+          "ok": true
+        },
+        "decimal.js": {
+          "actual": 10000,
+          "ok": true
+        },
+        "currency.js": {
+          "actual": 10000,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "V10_split_neg_100_3ways_sum",
+      "desc": "Negative split -$100.00 / 3 (devolución) conservation (sum === -10000¢)",
+      "expected": -10000,
+      "results": {
+        "f123-naive": {
+          "actual": -9999,
+          "ok": false
+        },
+        "f123-core": {
+          "actual": -10000,
+          "ok": true
+        },
+        "dinero-v2-num": {
+          "actual": -10000,
+          "ok": true
+        },
+        "dinero-v2-bigint": {
+          "actual": -10000,
+          "ok": true
+        },
+        "big.js": {
+          "actual": -10000,
+          "ok": true
+        },
+        "decimal.js": {
+          "actual": -10000,
+          "ok": true
+        },
+        "currency.js": {
+          "actual": -10000,
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "V11_beyond_2p53_precision",
+      "desc": "Safe integer overflow (> 2^53): 9007199254740993 + 1 == 9007199254740994",
+      "expected": "9007199254740994",
+      "results": {
+        "f123-naive": {
+          "actual": "9007199254740992",
+          "ok": false
+        },
+        "f123-core": {
+          "actual": "9007199254740992",
+          "ok": false
+        },
+        "dinero-v2-num": {
+          "actual": "9007199254740992",
+          "ok": false
+        },
+        "dinero-v2-bigint": {
+          "actual": "9007199254740994",
+          "ok": true
+        },
+        "big.js": {
+          "actual": "9007199254740994",
+          "ok": true
+        },
+        "decimal.js": {
+          "actual": "9007199254740994",
+          "ok": true
+        },
+        "currency.js": {
+          "actual": "9007199254740996",
+          "ok": false
+        }
+      }
+    },
+    {
+      "id": "V12_discount_255_x_10pct_then_sum",
+      "desc": "0.1 + 0.1 + 0.1 (x10) == 100¢",
+      "expected": 100,
+      "results": {
+        "f123-naive": {
+          "actual": 100,
+          "ok": true
+        },
+        "f123-core": {
+          "actual": 100,
+          "ok": true
+        },
+        "dinero-v2-num": {
+          "actual": 100,
+          "ok": true
+        },
+        "dinero-v2-bigint": {
+          "actual": 100,
+          "ok": true
+        },
+        "big.js": {
+          "actual": 100,
+          "ok": true
+        },
+        "decimal.js": {
+          "actual": 100,
+          "ok": true
+        },
+        "currency.js": {
+          "actual": 100,
+          "ok": true
+        }
+      }
+    }
+  ],
+  "splitResults": {
+    "dinero-v2-num": {
+      "okSum": 1900,
+      "total": 1900,
+      "zeroInstallments": 190
+    },
+    "dinero-v2-bigint": {
+      "okSum": 1900,
+      "total": 1900,
+      "zeroInstallments": 190
+    },
+    "currency.js": {
+      "okSum": 1900,
+      "total": 1900,
+      "zeroInstallments": 190
+    },
+    "f123-plan-pagos-naive": {
+      "okSum": 1900,
+      "total": 1900,
+      "zeroInstallments": 190
+    }
+  },
+  "jcsDiffs": [
+    {
+      "name": "key_order",
+      "ref": "{\"a\":2,\"m\":{\"a\":4,\"b\":3},\"z\":1}",
+      "f123CanonicalJson": "{\"a\":2,\"m\":{\"a\":4,\"b\":3},\"z\":1}",
+      "f123StableJSON": "{\"a\":2,\"m\":{\"a\":4,\"b\":3},\"z\":1}",
+      "matchC": true,
+      "matchS": true
+    },
+    {
+      "name": "neg_zero",
+      "ref": "{\"x\":0}",
+      "f123CanonicalJson": "{\"x\":0}",
+      "f123StableJSON": "{\"x\":0}",
+      "matchC": true,
+      "matchS": true
+    },
+    {
+      "name": "undef_prop",
+      "ref": "{\"a\":1,\"c\":3}",
+      "f123CanonicalJson": "{\"a\":1,\"c\":3}",
+      "f123StableJSON": "{\"a\":1,\"b\":undefined,\"c\":3}",
+      "matchC": true,
+      "matchS": false
+    },
+    {
+      "name": "undef_array",
+      "ref": "[1,null,3]",
+      "f123CanonicalJson": "[1,null,3]",
+      "f123StableJSON": "[1,,3]",
+      "matchC": true,
+      "matchS": false
+    },
+    {
+      "name": "nan_inf",
+      "ref": "ERR:NaN is not allowed",
+      "f123CanonicalJson": "{\"a\":null,\"b\":null}",
+      "f123StableJSON": "{\"a\":null,\"b\":null}",
+      "matchC": false,
+      "matchS": false
+    }
+  ],
+  "perfAdd": [
+    {
+      "label": "f123-core (int +)",
+      "ms": 2.26,
+      "opsSec": 88615441
+    },
+    {
+      "label": "currency.js add",
+      "ms": 268.43,
+      "opsSec": 745082
+    },
+    {
+      "label": "dinero-v2-num add",
+      "ms": 152.13,
+      "opsSec": 1314650
+    },
+    {
+      "label": "dinero-v2-bigint add",
+      "ms": 144.47,
+      "opsSec": 1384347
+    },
+    {
+      "label": "big.js plus",
+      "ms": 27.5,
+      "opsSec": 7271630
+    },
+    {
+      "label": "decimal.js plus",
+      "ms": 63.85,
+      "opsSec": 3132406
+    }
+  ],
+  "perfAlloc": [
+    {
+      "label": "f123-core (int split/3)",
+      "ms": 1.43,
+      "opsSec": 34953376
+    },
+    {
+      "label": "currency.js distribute(3)",
+      "ms": 258.95,
+      "opsSec": 193084
+    },
+    {
+      "label": "dinero-v2-num allocate",
+      "ms": 220.31,
+      "opsSec": 226952
+    },
+    {
+      "label": "dinero-v2-bigint alloc",
+      "ms": 204.68,
+      "opsSec": 244284
+    }
+  ],
+  "perfJcs": [
+    {
+      "label": "ledger.canonicalJson",
+      "ms": 285.42,
+      "opsSec": 175179
+    },
+    {
+      "label": "payout.stableJSON",
+      "ms": 296.35,
+      "opsSec": 168721
+    },
+    {
+      "label": "npm canonicalize",
+      "ms": 258.22,
+      "opsSec": 193634
+    }
+  ],
+  "sizes": [
+    {
+      "label": "f123 ledger.min.js",
+      "rawBytes": 21058,
+      "gzipBytes": 6903
+    },
+    {
+      "label": "f123 payout-ledger.min.js",
+      "rawBytes": 17330,
+      "gzipBytes": 5101
+    },
+    {
+      "label": "f123 cartera.min.js",
+      "rawBytes": 43280,
+      "gzipBytes": 11939
+    },
+    {
+      "label": "f123 plan-pagos.min.js",
+      "rawBytes": 15081,
+      "gzipBytes": 4521
+    },
+    {
+      "label": "dinero.js v2.0.2 UMD prod",
+      "rawBytes": 19041,
+      "gzipBytes": 5259
+    },
+    {
+      "label": "dinero.js v2.0.2 UMD bigint prod",
+      "rawBytes": 19239,
+      "gzipBytes": 5204
+    },
+    {
+      "label": "currency.js v2.0.4 min",
+      "rawBytes": 2400,
+      "gzipBytes": 1139
+    },
+    {
+      "label": "big.js v7.0.1 (unminified mjs)",
+      "rawBytes": 24311,
+      "gzipBytes": 6852
+    },
+    {
+      "label": "decimal.js v10.6.0 (unmin mjs)",
+      "rawBytes": 127787,
+      "gzipBytes": 32041
+    },
+    {
+      "label": "canonicalize v5.1.0 (unmin js)",
+      "rawBytes": 7145,
+      "gzipBytes": 2322
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "f123-money-benchmark",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "big.js": "^7.0.1",
+    "canonicalize": "^5.1.0",
+    "currency.js": "^2.0.4",
+    "decimal.js": "^10.6.0",
+    "dinero.js": "^2.0.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
